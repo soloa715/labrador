@@ -2,7 +2,7 @@
 
 A loyal remote for your homelab.
 
-Labrador is a single app for **Android, iOS, Windows, macOS and Linux** that controls your whole homelab. It has a **Tailscale node built in**, so your phone reaches your servers without installing or configuring anything else, and it speaks the native APIs of the services you run: the arr stack, download clients, Jellyfin/Plex, Proxmox, Docker, your router, Pi-hole, Home Assistant and more. Anything without an integration still opens in a built-in browser tab over your tailnet.
+Labrador is a single app for **Android, iOS, Windows, macOS and Linux** that controls anyone's homelab. It has **Tailscale and WireGuard built in** (or uses your public URL), so your phone reaches your servers without installing or configuring anything else, and it speaks the native APIs of the apps self-hosters run most: Docker, Home Assistant, Jellyfin, Plex, Proxmox, Immich, Nextcloud, Pi-hole, the arr stack and more. Anything without an integration still opens in a built-in browser tab, and anyone can add an app with a simple definition file.
 
 > Status: planning and design. No code yet.
 
@@ -13,4 +13,4 @@ Labrador is a single app for **Android, iOS, Windows, macOS and Linux** that con
 
 Free and open source under the [MIT licence](LICENSE).
 
-Works with Tailscale and Headscale. Labrador is not affiliated with Tailscale Inc.
+Works with Tailscale, Headscale and WireGuard. Labrador is not affiliated with Tailscale Inc.
