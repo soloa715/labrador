@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  core:
+    name: Go core (vet, test -race)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: core } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Cross-compile check (no cgo)
+        run: |
+          for t in windows/amd64 darwin/arm64 android/arm64 ios/arm64; do
+            echo "== $t"
+            GOOS=${t%/*} GOARCH=${t#*/} CGO_ENABLED=0 go build -tags ts_omit_logtail ./router ./proxy ./wg ./tailnet ./engine
+          done
+
+  dart-core:
+    name: Dart bindings (real native library)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app/packages/labrador_core } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - run: dart pub get
+      - run: dart analyze --fatal-infos
+      - run: dart test
+
+  linux:
+    name: Linux app + end-to-end test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build xvfb
+      - working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: End-to-end against a fake lab (tailnet + WireGuard)
+        run: tools/e2e-linux.sh
+      - working-directory: app
+        run: flutter build linux --release
+      - uses: actions/upload-artifact@v5
+        with:
+          name: labrador-linux-x64
+          path: app/build/linux/x64/release/bundle
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - working-directory: app
+        run: flutter build apk --release --split-per-abi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: labrador-android
+          path: app/build/app/outputs/flutter-apk/*.apk
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - name: Check cgo compiler
+        run: gcc --version
+      - working-directory: app
+        run: flutter build windows --release
+      - uses: actions/upload-artifact@v5
+        with:
+          name: labrador-windows-x64
+          path: app/build/windows/x64/runner/Release
+
+  macos:
+    name: macOS app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - working-directory: app
+        run: flutter build macos --release
+      - run: cd app/build/macos/Build/Products/Release && ditto -c -k --keepParent labrador.app labrador-macos.zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: labrador-macos
+          path: app/build/macos/Build/Products/Release/labrador-macos.zip
+
+  ios:
+    name: iOS app (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - working-directory: app
+        run: |
+          flutter build ios --release --no-codesign
+          flutter build ios --simulator --debug
+      - run: cd app/build/ios/iphoneos && ditto -c -k --keepParent Runner.app labrador-ios-unsigned.zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: labrador-ios-unsigned
+          path: app/build/ios/iphoneos/labrador-ios-unsigned.zip

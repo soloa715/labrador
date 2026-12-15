@@ -101,7 +101,7 @@ Endpoint = 127.0.0.1:%d
 	if err != nil {
 		t.Fatal(err)
 	}
-	ht, err := startOnPort(home, srvPort, t.Logf)
+	ht, err := StartListening(home, srvPort, t.Logf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ Endpoint = 127.0.0.1:%d
 	if err != nil {
 		t.Fatal(err)
 	}
-	pt, err := startOnPort(phone, cliPort, t.Logf)
+	pt, err := StartListening(phone, cliPort, t.Logf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,16 +152,3 @@ Endpoint = 127.0.0.1:%d
 	_ = context.Background
 }
 
-// startOnPort is Start with a fixed listen port so the two test peers can
-// find each other.
-func startOnPort(cfg *Config, port int, logf func(string, ...any)) (*Tunnel, error) {
-	t, err := Start(cfg, logf)
-	if err != nil {
-		return nil, err
-	}
-	if err := t.dev.IpcSet(fmt.Sprintf("listen_port=%d\n", port)); err != nil {
-		t.Close()
-		return nil, err
-	}
-	return t, nil
-}

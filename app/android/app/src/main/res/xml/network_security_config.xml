@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Homelab services are often plain HTTP on private or tailnet addresses,
+     and web tabs load from the core's 127.0.0.1 forwarder. User-installed CAs
+     are trusted so self-signed lab certificates work. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

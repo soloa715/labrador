@@ -136,6 +136,20 @@ func mustPort(s string) uint16 {
 	return n
 }
 
+// StartListening is Start with a fixed UDP listen port, for the server side
+// of a tunnel (tests and the fake lab).
+func StartListening(cfg *Config, port int, logf func(string, ...any)) (*Tunnel, error) {
+	t, err := Start(cfg, logf)
+	if err != nil {
+		return nil, err
+	}
+	if err := t.dev.IpcSet(fmt.Sprintf("listen_port=%d\n", port)); err != nil {
+		t.Close()
+		return nil, err
+	}
+	return t, nil
+}
+
 // Name implements router.Transport.
 func (t *Tunnel) Name() string { return Name }
 
