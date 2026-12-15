@@ -228,9 +228,15 @@ func (n *Node) Status(ctx context.Context) (Status, error) {
 		}
 	}
 	sort.Slice(out.Peers, func(i, j int) bool { return out.Peers[i].Name < out.Peers[j].Name })
+	// Keep the last known names when a status read comes back without
+	// them (for example mid-reconnect), so routing doesn't flap to direct.
 	n.mu.Lock()
-	n.suffix = strings.ToLower(out.MagicDNSSuffix)
-	n.shortName = short
+	if out.MagicDNSSuffix != "" {
+		n.suffix = strings.ToLower(out.MagicDNSSuffix)
+	}
+	if len(short) > 0 {
+		n.shortName = short
+	}
 	n.mu.Unlock()
 	return out, nil
 }

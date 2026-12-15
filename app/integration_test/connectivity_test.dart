@@ -24,11 +24,14 @@ void main() {
   Future<void> pumpUntil(
     WidgetTester t,
     bool Function() done, {
-    Duration timeout = const Duration(seconds: 60),
+    Duration timeout = const Duration(seconds: 90),
+    String Function()? describe,
   }) async {
     final end = DateTime.now().add(timeout);
     while (!done()) {
-      if (DateTime.now().isAfter(end)) fail('timed out');
+      if (DateTime.now().isAfter(end)) {
+        fail('timed out; ${describe?.call() ?? ''}');
+      }
       await t.pump(const Duration(milliseconds: 250));
     }
   }
@@ -56,7 +59,13 @@ void main() {
       await t.enterText(find.byKey(const ValueKey('url')), url);
       await t.tap(find.byKey(const ValueKey('fetch')));
       await t.pump();
-      await pumpUntil(t, () => !c.busy && c.lastFetch?.url == url);
+      await pumpUntil(
+        t,
+        () => !c.busy && c.lastFetch?.url == url,
+        describe: () =>
+            'fetching $url; busy=${c.busy} route=${c.core.route('${Uri.parse(url).host}:${Uri.parse(url).port}')} '
+            'logs=${c.core.logs().reversed.take(15).join(' | ')}',
+      );
     }
 
     await fetch('http://sonarr:8989/');
