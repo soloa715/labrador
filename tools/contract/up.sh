@@ -68,12 +68,20 @@ if [ "$(curl -fsS "$J/Library/VirtualFolders" -H "$U" | json '.__len__()')" = "0
   curl -fsS -XPOST "$J/Library/VirtualFolders?name=Movies&collectionType=movies&paths=%2Fmedia%2Fmovies&refreshLibrary=true" -H "$U" -H "$CT" -d '{"LibraryOptions":{}}'
   curl -fsS -XPOST "$J/Library/VirtualFolders?name=Shows&collectionType=tvshows&paths=%2Fmedia%2Ftv&refreshLibrary=true" -H "$U" -H "$CT" -d '{"LibraryOptions":{}}'
 fi
-for _ in $(seq 1 90); do
-  # Both libraries, so the shows scan has finished too.
+# Both libraries scanned. A library added while the first-run scan is still
+# going can be skipped, so ask for another scan now and then.
+for i in $(seq 1 90); do
   C=$(curl -fsS "$J/Items/Counts" -H "$U")
   [ "$(echo "$C" | json '["MovieCount"]')/$(echo "$C" | json '["SeriesCount"]')" = "1/1" ] && break
+  [ $((i % 10)) = 1 ] && curl -fsS -XPOST "$J/Library/Refresh" -H "$U"
   sleep 2
 done
+if [ "$(echo "$C" | json '["MovieCount"]')" = "0" ]; then
+  echo "Jellyfin found no movie: $C" >&2
+  curl -fsS "$J/Library/VirtualFolders" -H "$U" >&2
+  docker compose logs --tail 80 jellyfin >&2
+  exit 1
+fi
 MOVIE=$(curl -fsS "$J/Items?Recursive=true&IncludeItemTypes=Movie" -H "$U" | json '["Items"][0]["Id"]')
 curl -fsS -XPOST $J/Sessions/Capabilities/Full -H "$U" -H "$CT" \
   -d '{"PlayableMediaTypes":["Video"],"SupportedCommands":["DisplayMessage"],"SupportsMediaControl":true}'
