@@ -1,13 +1,16 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:labrador/data/config_store.dart';
 import 'package:labrador/data/secrets.dart';
 import 'package:labrador/design/widgets.dart';
+import 'package:labrador/integrations/api.dart';
 import 'package:labrador/model/service.dart';
 import 'package:labrador/net/backend.dart';
 import 'package:labrador/net/health.dart';
 import 'package:labrador/state/providers.dart';
+import 'package:labrador/state/services.dart';
 import 'package:labrador_core/labrador_core.dart';
 
 /// A labrador-core stand-in: no native library, no network.
@@ -124,12 +127,41 @@ class FakeHealth extends HealthController {
   Future<HealthResult?> check(ServiceInstance s) async => state[s.id];
 }
 
+/// A service API stand-in: answers from [routes], keyed by
+/// `METHOD /path` (query ignored), with JSON bodies. Unknown routes get 404.
+class FakeTransport implements Transport {
+  FakeTransport([Map<String, Object?>? routes]) : routes = routes ?? {};
+  final Map<String, Object?> routes;
+  final requests = <ApiRequest>[];
+
+  @override
+  Future<ApiResponse> send(ApiRequest r) async {
+    requests.add(r);
+    final key = '${r.method} ${r.url.path}';
+    if (!routes.containsKey(key)) return const ApiResponse(404, '');
+    final v = routes[key];
+    if (v is ApiResponse) return v;
+    if (v is Object? Function(ApiRequest)) {
+      return ApiResponse(200, jsonEncode(v(r)));
+    }
+    return ApiResponse(200, v == null ? '' : jsonEncode(v));
+  }
+
+  /// The requests made to [method] [path].
+  List<ApiRequest> calls(String method, String path) => [
+    for (final r in requests)
+      if (r.method == method && r.url.path == path) r,
+  ];
+}
+
 List<Override> overridesFor({
   AppConfig config = const AppConfig(),
   FakeBackend? backend,
   Map<String, HealthResult> health = const {},
   SecretStore? secrets,
+  FakeTransport? transport,
 }) => [
+  transportProvider.overrideWithValue(transport ?? FakeTransport()),
   initialConfigProvider.overrideWithValue(config),
   configStoreProvider.overrideWithValue(MemoryConfigStore(config)),
   secretsProvider.overrideWithValue(secrets ?? MemorySecretStore()),

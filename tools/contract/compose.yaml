@@ -1,0 +1,44 @@
+# Real self-hosted apps for Labrador's contract tests. Not for production:
+# fixed API keys, no volumes, ports on localhost only.
+# Started by tools/contract/up.sh, used by app/test/contract.
+name: labrador-contract
+x-arr-env: &arr
+  PUID: "1000"
+  PGID: "1000"
+  TZ: Etc/UTC
+services:
+  sonarr:
+    image: linuxserver/sonarr:latest
+    environment:
+      <<: *arr
+      SONARR__AUTH__APIKEY: 50a0000000000000000000000000000a
+      SONARR__AUTH__METHOD: External
+    volumes: [./media/tv:/tv]
+    ports: ["127.0.0.1:8989:8989"]
+  radarr:
+    image: linuxserver/radarr:latest
+    environment:
+      <<: *arr
+      RADARR__AUTH__APIKEY: 7ad0000000000000000000000000000a
+      RADARR__AUTH__METHOD: External
+    volumes: [./media/movies:/movies]
+    ports: ["127.0.0.1:7878:7878"]
+  prowlarr:
+    image: linuxserver/prowlarr:latest
+    environment:
+      <<: *arr
+      PROWLARR__AUTH__APIKEY: 9a0000000000000000000000000000aa
+      PROWLARR__AUTH__METHOD: External
+    ports: ["127.0.0.1:9696:9696"]
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    volumes: [./media:/media]
+    ports: ["127.0.0.1:8096:8096"]
+  home-assistant:
+    image: homeassistant/home-assistant:stable
+    volumes: [./ha:/config]
+    ports: ["127.0.0.1:8123:8123"]
+  fake-indexer:
+    image: python:3-alpine
+    command: ["python", "/srv/fake_newznab.py"]
+    volumes: [./fake_newznab.py:/srv/fake_newznab.py:ro]

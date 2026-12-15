@@ -5,6 +5,7 @@ import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../state/providers.dart';
 import 'home.dart';
+import 'media.dart';
 import 'network.dart';
 import 'settings.dart';
 
@@ -25,12 +26,18 @@ const _dests = [
     Icons.space_dashboard,
     'nav-home',
   ),
+  _Dest(
+    'Media',
+    Icons.video_library_outlined,
+    Icons.video_library,
+    'nav-media',
+  ),
   _Dest('Network', Icons.hub_outlined, Icons.hub, 'nav-network'),
   _Dest('Settings', Icons.tune_outlined, Icons.tune, 'nav-settings'),
 ];
 
 /// Adaptive app shell: bottom tab bar on phones, sidebar on tablets and
-/// desktops. Media, Downloads and Servers join in Phase 2.
+/// desktops. Downloads and Servers join later in Phase 2.
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
 
@@ -46,7 +53,8 @@ class ShellState extends ConsumerState<Shell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onOpenNetwork: () => go(1)),
+      HomeScreen(onOpenNetwork: () => go(2)),
+      const MediaScreen(),
       const NetworkScreen(),
       const SettingsScreen(),
     ];
@@ -111,7 +119,7 @@ class ShellState extends ConsumerState<Shell> {
                   const Spacer(),
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _ConnectionBadge(onTap: () => go(1)),
+                    child: _ConnectionBadge(onTap: () => go(2)),
                   ),
                 ],
               ),

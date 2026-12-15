@@ -1,0 +1,253 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
+
+import '../net/http.dart' show joinUrl;
+
+/// One HTTP request an integration makes to a service.
+class ApiRequest {
+  const ApiRequest(
+    this.method,
+    this.url, {
+    this.headers = const {},
+    this.body,
+    this.trustSelfSigned = false,
+    this.timeout = const Duration(seconds: 15),
+  });
+  final String method;
+  final Uri url;
+  final Map<String, String> headers;
+
+  /// JSON (or form) text; null for no body.
+  final String? body;
+  final bool trustSelfSigned;
+  final Duration timeout;
+
+  @override
+  String toString() => '$method $url';
+}
+
+class ApiResponse {
+  const ApiResponse(this.status, this.body, {this.headers = const {}});
+  final int status;
+  final String body;
+  final Map<String, String> headers;
+}
+
+/// Sends requests. The app's transport goes through the lab connection
+/// (labrador-core's loopback proxy); tests swap in a fake one.
+abstract interface class Transport {
+  Future<ApiResponse> send(ApiRequest r);
+}
+
+/// The real transport: a dart:io [HttpClient] from labrador-core, so
+/// tailnet names, WireGuard addresses and public URLs all work.
+class HttpTransport implements Transport {
+  HttpTransport(this.clients);
+  final HttpClient Function() clients;
+
+  /// Largest body read. Libraries of a few thousand items fit easily.
+  static const maxBytes = 64 * 1024 * 1024;
+
+  @override
+  Future<ApiResponse> send(ApiRequest r) async {
+    final client = clients();
+    if (r.trustSelfSigned) client.badCertificateCallback = (_, _, _) => true;
+    client.connectionTimeout = r.timeout;
+    try {
+      final req = await client.openUrl(r.method, r.url).timeout(r.timeout);
+      req.followRedirects = r.method == 'GET';
+      r.headers.forEach(req.headers.set);
+      if (r.body != null) {
+        final bytes = utf8.encode(r.body!);
+        req.contentLength = bytes.length;
+        req.add(bytes);
+      }
+      final resp = await req.close().timeout(r.timeout);
+      final out = BytesBuilder(copy: false);
+      await for (final chunk in resp.timeout(r.timeout)) {
+        out.add(chunk);
+        if (out.length > maxBytes) {
+          throw const ApiException(0, 'Response too large');
+        }
+      }
+      final h = <String, String>{};
+      resp.headers.forEach((k, v) => h[k] = v.join(', '));
+      return ApiResponse(
+        resp.statusCode,
+        utf8.decode(out.takeBytes(), allowMalformed: true),
+        headers: h,
+      );
+    } on TimeoutException {
+      throw ApiException(0, 'Timed out reaching ${r.url.host}');
+    } on SocketException catch (e) {
+      throw ApiException(0, e.osError?.message ?? e.message);
+    } on HandshakeException {
+      throw const ApiException(
+        0,
+        'Untrusted certificate. Turn on "Trust self-signed certificate" for this service if you expect this.',
+      );
+    } on HttpException catch (e) {
+      throw ApiException(0, e.message);
+    } finally {
+      client.close(force: true);
+    }
+  }
+}
+
+/// A request that failed: [status] is 0 when the service wasn't reached.
+class ApiException implements Exception {
+  const ApiException(this.status, this.message);
+  final int status;
+  final String message;
+
+  bool get unauthorized => status == 401 || status == 403;
+
+  @override
+  String toString() => message;
+}
+
+/// A service's API, at the address that last answered, with its
+/// credential. Every integration talks to its service through this.
+class ServiceApi {
+  ServiceApi({
+    required this.base,
+    required this.transport,
+    this.headers = const {},
+    this.trustSelfSigned = false,
+  });
+
+  /// Base URL, e.g. `http://nas:8989`.
+  final String base;
+  final Transport transport;
+
+  /// Credential headers and anything else every request carries.
+  final Map<String, String> headers;
+  final bool trustSelfSigned;
+
+  Uri uri(String path, [Map<String, Object?>? query]) {
+    final u = joinUrl(base, path);
+    final q = <String, String>{
+      ...u.queryParameters,
+      if (query != null)
+        for (final e in query.entries)
+          if (e.value != null) e.key: '${e.value}',
+    };
+    return q.isEmpty ? u : u.replace(queryParameters: q);
+  }
+
+  Future<Object?> get(String path, {Map<String, Object?>? query}) =>
+      _call('GET', path, query: query);
+  Future<Object?> post(
+    String path, {
+    Object? body,
+    Map<String, Object?>? query,
+  }) => _call('POST', path, body: body, query: query);
+  Future<Object?> put(
+    String path, {
+    Object? body,
+    Map<String, Object?>? query,
+  }) => _call('PUT', path, body: body, query: query);
+  Future<Object?> delete(String path, {Map<String, Object?>? query}) =>
+      _call('DELETE', path, query: query);
+
+  Future<Object?> _call(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, Object?>? query,
+  }) async {
+    final r = await transport.send(
+      ApiRequest(
+        method,
+        uri(path, query),
+        headers: {
+          'Accept': 'application/json',
+          if (body != null) 'Content-Type': 'application/json',
+          ...headers,
+        },
+        body: body == null ? null : jsonEncode(body),
+        trustSelfSigned: trustSelfSigned,
+      ),
+    );
+    if (r.status < 200 || r.status >= 300) {
+      throw ApiException(r.status, _errorText(r));
+    }
+    if (r.body.trim().isEmpty) return null;
+    try {
+      return jsonDecode(r.body);
+    } on FormatException {
+      return r.body;
+    }
+  }
+
+  static String _errorText(ApiResponse r) {
+    String? msg;
+    try {
+      final j = jsonDecode(r.body);
+      if (j is Map) {
+        msg = (j['message'] ?? j['Message'] ?? j['title'] ?? j['error'])
+            ?.toString();
+      } else if (j is List && j.isNotEmpty && j.first is Map) {
+        // arr validation errors: [{propertyName, errorMessage}]
+        msg = (j.first as Map)['errorMessage']?.toString();
+      }
+    } on FormatException {
+      final t = r.body.trim();
+      if (t.isNotEmpty && t.length < 300 && !t.startsWith('<')) msg = t;
+    }
+    final prefix = switch (r.status) {
+      401 || 403 => 'The service rejected the API key',
+      404 => 'Not found on this server (is the app up to date?)',
+      _ => 'HTTP ${r.status}',
+    };
+    return msg == null || msg.isEmpty ? prefix : '$prefix: $msg';
+  }
+}
+
+/// Reading helpers for decoded JSON.
+extension JsonRead on Object? {
+  Map<String, Object?> get asMap =>
+      this is Map ? (this as Map).cast<String, Object?>() : const {};
+  List<Object?> get asList => this is List ? this as List<Object?> : const [];
+}
+
+extension JsonMap on Map<String, Object?> {
+  String str(String k, [String fallback = '']) =>
+      this[k]?.toString() ?? fallback;
+  String? strOrNull(String k) => this[k]?.toString();
+  int integer(String k, [int fallback = 0]) => switch (this[k]) {
+    final int v => v,
+    final num v => v.toInt(),
+    final String v => int.tryParse(v) ?? fallback,
+    _ => fallback,
+  };
+  double number(String k, [double fallback = 0]) => switch (this[k]) {
+    final num v => v.toDouble(),
+    final String v => double.tryParse(v) ?? fallback,
+    _ => fallback,
+  };
+  bool boolean(String k, [bool fallback = false]) =>
+      this[k] is bool ? this[k] as bool : fallback;
+  DateTime? date(String k) {
+    final v = this[k];
+    if (v is! String || v.startsWith('0001-')) return null;
+    return DateTime.tryParse(v)?.toLocal();
+  }
+
+  Map<String, Object?> obj(String k) => this[k].asMap;
+  List<Object?> list(String k) => this[k].asList;
+}
+
+/// Runs requests side by side; fails with the first error (not a
+/// ParallelWaitError), so screens can show the service's own message.
+Future<(A, B)> both<A, B>(Future<A> a, Future<B> b) async {
+  final r = await Future.wait<Object?>([a, b]);
+  return (r[0] as A, r[1] as B);
+}
+
+Future<(A, B, C)> all3<A, B, C>(Future<A> a, Future<B> b, Future<C> c) async {
+  final r = await Future.wait<Object?>([a, b, c]);
+  return (r[0] as A, r[1] as B, r[2] as C);
+}
