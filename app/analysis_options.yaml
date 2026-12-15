@@ -13,7 +13,7 @@ analyzer:
   exclude:
     - build/**
     - android/**
-    - ios/**
+    - packages/**  # analysed on its own in CI (dart-core job)
     - windows/**
     - macos/**
     - linux/**
