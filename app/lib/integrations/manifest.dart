@@ -1,0 +1,110 @@
+/// What an integration is, as data. Phase 1 ships every catalogue entry at
+/// capability L0 (open the web UI over the lab connection) and L1 (health
+/// and version). Native screens (L2–L4) arrive with Phase 2.
+library;
+
+enum Category {
+  smartHome('Smart home'),
+  media('Media'),
+  mediaAutomation('Media automation'),
+  downloads('Downloads'),
+  photos('Photos'),
+  files('Files'),
+  containers('Containers'),
+  hypervisor('Servers'),
+  network('Network and DNS'),
+  monitoring('Monitoring'),
+  other('Other');
+
+  const Category(this.label);
+  final String label;
+}
+
+/// How a service takes its credential.
+enum AuthKind {
+  none,
+
+  /// `X-Api-Key: <key>` (the arr stack, Seerr).
+  apiKeyHeader,
+
+  /// `Authorization: Bearer <token>` (Home Assistant long-lived tokens,
+  /// Immich API keys use x-api-key but accept this too in newer versions).
+  bearer,
+}
+
+/// Which part of a response a fingerprint looks at.
+enum FpField { body, title, headers }
+
+/// One request discovery makes to recognise a service. The service matches
+/// when the response at [path] has a status in [statuses] (any, if empty)
+/// and its [field] contains [contains] (case-insensitive). Page-title
+/// matches are used for web UIs, so a dashboard that merely mentions
+/// "Sonarr" isn't taken for Sonarr.
+class Fingerprint {
+  const Fingerprint({
+    this.path = '/',
+    required this.contains,
+    this.field = FpField.body,
+    this.statuses = const {},
+  });
+  const Fingerprint.title(this.contains, {this.path = '/'})
+    : field = FpField.title,
+      statuses = const {};
+  final String path;
+  final String contains;
+  final FpField field;
+  final Set<int> statuses;
+}
+
+/// Reads a version number from a JSON response, for L1 health.
+class VersionProbe {
+  const VersionProbe(this.path, this.field, {this.needsAuth = false});
+  final String path;
+
+  /// Dotted path into the JSON body, e.g. `version` or `Version`.
+  final String field;
+  final bool needsAuth;
+}
+
+class IntegrationManifest {
+  const IntegrationManifest({
+    required this.id,
+    required this.name,
+    required this.category,
+    this.ports = const [],
+    this.https = false,
+    this.fingerprints = const [],
+    this.healthPath = '/',
+    this.version,
+    this.auth = AuthKind.none,
+    this.authHint,
+    this.hasWebUi = true,
+    this.webPath = '/',
+    this.level = 1,
+  });
+
+  final String id;
+  final String name;
+  final Category category;
+
+  /// Ports the app usually listens on (first is the default).
+  final List<int> ports;
+
+  /// Serves HTTPS by default (Proxmox, Portainer 9443).
+  final bool https;
+  final List<Fingerprint> fingerprints;
+
+  /// Path for the health check. Any answer below 500 means the service is
+  /// up; 401/403 means up but the app has no (valid) key.
+  final String healthPath;
+  final VersionProbe? version;
+  final AuthKind auth;
+
+  /// Where to find the API key, shown under the field.
+  final String? authHint;
+  final bool hasWebUi;
+  final String webPath;
+
+  /// Highest capability level this build implements (0–4).
+  final int level;
+}

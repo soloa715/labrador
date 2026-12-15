@@ -1,0 +1,130 @@
+import 'dart:async';
+import 'dart:io';
+
+import '../design/widgets.dart' show Health;
+import '../integrations/catalog.dart';
+import '../model/service.dart';
+import 'http.dart';
+
+/// The outcome of checking one service.
+class HealthResult {
+  HealthResult({
+    required this.health,
+    this.label,
+    this.address,
+    this.latency,
+    this.version,
+    this.detail,
+    DateTime? checkedAt,
+  }) : checkedAt = checkedAt ?? DateTime.now();
+
+  final Health health;
+
+  /// Replaces the pill's word, e.g. "Key rejected".
+  final String? label;
+
+  /// The address that answered (the one web tabs and actions use).
+  final ServiceAddress? address;
+  final Duration? latency;
+  final String? version;
+
+  /// What went wrong, in words, for the detail screen.
+  final String? detail;
+  final DateTime checkedAt;
+
+  bool get reachable => address != null;
+}
+
+typedef ClientFactory = HttpClient Function();
+
+/// Request headers carrying the service's credential, if it has one.
+Map<String, String> authHeaders(IntegrationManifest m, String? credential) {
+  if (credential == null || credential.isEmpty) return const {};
+  return switch (m.auth) {
+    AuthKind.apiKeyHeader => {'X-Api-Key': credential},
+    AuthKind.bearer => {'Authorization': 'Bearer $credential'},
+    AuthKind.none => const {},
+  };
+}
+
+/// L1 health: tries the service's addresses in order and reports the first
+/// that answers, with its latency and (where the API offers it) version.
+Future<HealthResult> checkHealth(
+  ServiceInstance s, {
+  required ClientFactory clients,
+  String? credential,
+}) async {
+  final m = manifestFor(s.integrationId);
+  if (s.addresses.isEmpty) {
+    return HealthResult(health: Health.unknown, detail: 'No address');
+  }
+  final failures = <String>[];
+  for (final a in s.addresses) {
+    final client = clients();
+    if (s.trustSelfSigned) client.badCertificateCallback = (_, _, _) => true;
+    client.connectionTimeout = a.kind == AddressKind.lan
+        ? const Duration(seconds: 2)
+        : const Duration(seconds: 8);
+    try {
+      final r = await labGet(
+        client,
+        joinUrl(a.url, m.healthPath),
+        headers: authHeaders(m, credential),
+        timeout: a.kind == AddressKind.lan
+            ? const Duration(seconds: 3)
+            : const Duration(seconds: 10),
+      );
+      String? version;
+      final v = m.version;
+      if (v != null && (!v.needsAuth || (credential ?? '').isNotEmpty)) {
+        try {
+          final vr = await labGet(
+            client,
+            joinUrl(a.url, v.path),
+            headers: authHeaders(m, credential),
+          );
+          if (vr.status == 200) {
+            final got = jsonPath(vr.json(), v.field);
+            if (got != null) version = '$got';
+          }
+        } catch (_) {
+          // The version is a nice-to-have.
+        }
+      }
+      final keyed = (credential ?? '').isNotEmpty;
+      final (health, label) = switch (r.status) {
+        401 || 403 when keyed && m.auth != AuthKind.none => (
+          Health.degraded,
+          'Key rejected',
+        ),
+        >= 500 => (Health.degraded, 'Error ${r.status}'),
+        _ => (Health.healthy, null),
+      };
+      return HealthResult(
+        health: health,
+        label: label,
+        address: a,
+        latency: r.elapsed,
+        version: version,
+        detail: label == null ? null : 'HTTP ${r.status} from ${a.url}',
+      );
+    } on HandshakeException catch (e) {
+      failures.add(
+        '${a.url}: untrusted certificate (${e.message}). Turn on "Trust self-signed certificate" if you expect this.',
+      );
+    } on TlsException catch (e) {
+      failures.add('${a.url}: TLS error (${e.message})');
+    } on TimeoutException {
+      failures.add('${a.url}: timed out');
+    } on SocketException catch (e) {
+      failures.add('${a.url}: ${e.osError?.message ?? e.message}');
+    } on HttpException catch (e) {
+      failures.add('${a.url}: ${e.message}');
+    } catch (e) {
+      failures.add('${a.url}: $e');
+    } finally {
+      client.close(force: true);
+    }
+  }
+  return HealthResult(health: Health.down, detail: failures.join('\n'));
+}

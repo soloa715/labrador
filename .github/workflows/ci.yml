@@ -57,7 +57,7 @@ jobs:
           cache-dependency-path: core/go.sum
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
-      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build xvfb
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libsecret-1-dev ninja-build xvfb
       - working-directory: app
         run: |
           flutter pub get
@@ -70,7 +70,7 @@ jobs:
       - name: Smoke-test the bundle on Debian 12
         run: |
           docker run --rm -v "$PWD/app/build/linux/x64/release/bundle:/app:ro" debian:12 bash -ec '
-            apt-get update -qq && apt-get install -y -qq libgtk-3-0 libegl1 libgles2 xvfb xauth >/dev/null
+            apt-get update -qq && apt-get install -y -qq libgtk-3-0 libsecret-1-0 libegl1 libgles2 xvfb xauth >/dev/null
             set +e; timeout 10 xvfb-run -a /app/labrador; code=$?
             echo "exit $code (124 means it was still running after 10s)"; test $code -eq 124'
       - uses: actions/upload-artifact@v5

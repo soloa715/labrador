@@ -39,6 +39,9 @@ type Config struct {
 	// StateDir holds node state (machine and node keys). Empty keeps state
 	// in memory only, which makes the node forget its login on restart.
 	StateDir string
+	// StateKey, when set (32 bytes), encrypts the node state in StateDir
+	// with AES-256-GCM. The app keeps the key in the OS keychain.
+	StateKey []byte
 	// Ephemeral nodes are removed from the tailnet when they go offline.
 	Ephemeral bool
 	Logf      func(string, ...any)
@@ -96,6 +99,13 @@ func Start(cfg Config) (*Node, error) {
 			return nil, err
 		}
 		srv.Dir = cfg.StateDir
+		if len(cfg.StateKey) > 0 {
+			st, err := NewEncryptedStore(cfg.StateDir, cfg.StateKey)
+			if err != nil {
+				return nil, err
+			}
+			srv.Store = st
+		}
 	} else {
 		dir, err := os.MkdirTemp("", "labrador-tsnet-*")
 		if err != nil {

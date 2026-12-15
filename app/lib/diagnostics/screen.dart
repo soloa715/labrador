@@ -3,11 +3,11 @@ import 'package:labrador_core/labrador_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../theme.dart';
+import 'colors.dart';
 import 'controller.dart';
-import 'web_tab.dart';
+import '../ui/web_tab.dart';
 
-/// The Phase 0 test bench: connect by tailnet or WireGuard, see peers, fetch
+/// Diagnostics (the Phase 0 test bench): connect by tailnet or WireGuard, see peers, fetch
 /// a URL through the proxy, open a web UI, and read runtime numbers.
 class SpikeScreen extends StatefulWidget {
   const SpikeScreen({super.key, required this.controller});
@@ -40,7 +40,7 @@ class _SpikeScreenState extends State<SpikeScreen> {
         return Scaffold(
           appBar: AppBar(
             backgroundColor: Lab.bg,
-            title: const Text('Labrador · connectivity spike'),
+            title: const Text('Diagnostics'),
             actions: [
               IconButton(
                 tooltip: 'Copy diagnostics',

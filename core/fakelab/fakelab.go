@@ -3,8 +3,9 @@
 //
 //   - a coordination server (Tailscale's testcontrol, standing in for
 //     Tailscale or Headscale) with a DERP relay,
-//   - a tailnet machine called "sonarr" serving HTTP on :8989,
-//   - a WireGuard server at 10.99.0.1 serving HTTP on :8096, with a client
+//   - a tailnet machine called "sonarr" serving a Sonarr look-alike on :8989,
+//   - a WireGuard server at 10.99.0.1 serving a Jellyfin look-alike on
+//     :8096, with a client
 //     config ready to paste into the app.
 //
 // It is test infrastructure, not part of the app.
@@ -28,8 +29,8 @@ import (
 	"tailscale.com/ipn/store/mem"
 	"tailscale.com/net/netns"
 	"tailscale.com/tailcfg"
-	"tailscale.com/tstest/integration/testcontrol"
 	"tailscale.com/tsnet"
+	"tailscale.com/tstest/integration/testcontrol"
 	"tailscale.com/types/key"
 	"tailscale.com/types/logger"
 
@@ -108,7 +109,7 @@ func Start(ctx context.Context, logf logger.Logf) (*Lab, error) {
 		l.Close()
 		return nil, err
 	}
-	go http.Serve(ln, page("Sonarr (fake) over the tailnet"))
+	go http.Serve(ln, sonarr())
 
 	// WireGuard "router" with a service behind it.
 	srvPriv, srvPub := keypair()
@@ -136,7 +137,7 @@ func Start(ctx context.Context, logf logger.Logf) (*Lab, error) {
 		l.Close()
 		return nil, err
 	}
-	go http.Serve(wln, page("Jellyfin (fake) over WireGuard"))
+	go http.Serve(wln, jellyfin())
 	l.WireGuardClientConfig = fmt.Sprintf("[Interface]\nPrivateKey = %s\nAddress = 10.99.0.2/32\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.99.0.0/24\nEndpoint = 127.0.0.1:%d\nPersistentKeepalive = 25\n", cliPriv, srvPub, port)
 	return l, nil
 }
@@ -147,6 +148,41 @@ func page(title string) http.Handler {
 		w.Header().Set("Server", "fakelab")
 		fmt.Fprintf(w, `<!doctype html><title>%s</title><body style="font-family:sans-serif;background:#0e1014;color:#e8eaf0;padding:2rem"><h1>%s</h1><p>Host: %s · Path: %s</p></body>`, title, title, r.Host, r.URL.Path)
 	})
+}
+
+// sonarr answers like Sonarr v4 does to an unauthenticated client, so the
+// app's discovery can fingerprint it: /ping is open, the API needs a key.
+func sonarr() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"status":"OK"}`)
+	})
+	mux.HandleFunc("/api/v3/system/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Header.Get("X-Api-Key") != FakeAPIKey {
+			w.WriteHeader(http.StatusUnauthorized)
+			io.WriteString(w, `{"message":"Unauthorized"}`)
+			return
+		}
+		io.WriteString(w, `{"appName":"Sonarr","instanceName":"Sonarr","version":"4.0.15.2941"}`)
+	})
+	mux.Handle("/", page("Sonarr"))
+	return mux
+}
+
+// FakeAPIKey is the API key the fake services accept.
+const FakeAPIKey = "fakelab-api-key"
+
+// jellyfin answers /System/Info/Public like Jellyfin 10.x.
+func jellyfin() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/System/Info/Public", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"LocalAddress":"http://10.99.0.1:8096","ServerName":"fakelab","Version":"10.11.0","ProductName":"Jellyfin Server","Id":"fakelab","StartupWizardCompleted":true}`)
+	})
+	mux.Handle("/", page("Jellyfin"))
+	return mux
 }
 
 func keypair() (priv, pub string) {

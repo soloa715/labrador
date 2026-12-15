@@ -80,7 +80,8 @@ class SpikeController extends ChangeNotifier {
 
   Future<String> _stateDir() async {
     final base = await getApplicationSupportDirectory();
-    return '${base.path}${Platform.pathSeparator}tailnet';
+    // Its own folder, so a test node here never touches the app's node.
+    return '${base.path}${Platform.pathSeparator}tailnet-diagnostics';
   }
 
   Future<void> _run(Future<void> Function() f) async {

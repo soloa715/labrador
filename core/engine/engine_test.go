@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -14,9 +15,9 @@ import (
 	"tailscale.com/ipn/store/mem"
 	"tailscale.com/net/netns"
 	"tailscale.com/tailcfg"
+	"tailscale.com/tsnet"
 	"tailscale.com/tstest/integration"
 	"tailscale.com/tstest/integration/testcontrol"
-	"tailscale.com/tsnet"
 	"tailscale.com/types/logger"
 
 	"github.com/soloa715/labrador/core/tailnet"
@@ -106,7 +107,7 @@ func TestTailnetEndToEnd(t *testing.T) {
 	pu, _ := url.Parse(pi.HTTPURL)
 	client := &http.Client{Transport: &http.Transport{Proxy: http.ProxyURL(pu)}, Timeout: 30 * time.Second}
 	for _, target := range []string{
-		"http://" + labIP + ":8989/",            // 100.x IP
+		"http://" + labIP + ":8989/",           // 100.x IP
 		"http://sonarr." + magicDNS + ":8989/", // MagicDNS FQDN
 		"http://sonarr:8989/",                  // bare MagicDNS name
 	} {
@@ -184,5 +185,36 @@ func TestDispatch(t *testing.T) {
 	call("nope", "")
 	if env.OK {
 		t.Fatal("unknown method accepted")
+	}
+}
+
+func TestScanFindsOpenPorts(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			c.Close()
+		}
+	}()
+	closed, _ := net.Listen("tcp", "127.0.0.1:0")
+	closedAddr := closed.Addr().String()
+	closed.Close()
+
+	e := New()
+	open := ln.Addr().String()
+	got := e.Scan(context.Background(), []string{closedAddr, open, open}, time.Second)
+	if len(got) != 1 || got[0] != open {
+		t.Fatalf("scan = %v, want [%s]", got, open)
+	}
+	res := Dispatch(e, "scan", []byte(`{"targets":["`+open+`"],"timeoutMs":500}`))
+	if !strings.Contains(string(res), open) {
+		t.Fatalf("dispatch scan: %s", res)
 	}
 }

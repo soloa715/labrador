@@ -19,12 +19,13 @@ import (
 //	start                                    -> ProxyInfo
 //	stop                                     -> {}
 //	status                                   -> Status
-//	tailnet.up   {controlURL,authKey,hostname,stateDir,ephemeral} -> {}
+//	tailnet.up   {controlURL,authKey,hostname,stateDir,stateKey,ephemeral} -> {}
 //	tailnet.down {logout}                    -> {}
 //	wireguard.up {config}                    -> {}
 //	wireguard.down                           -> {}
 //	forward      {target}                    -> ForwardInfo
 //	probe        {url}                       -> ProbeResult
+//	scan         {targets,timeoutMs}         -> {"open":[host:port…]}
 //	route        {address}                   -> {"route"}
 //	logs                                     -> {"lines":[…]}
 //	hostnet.set  [{name,index,addresses}]    -> {"applied":bool}
@@ -66,12 +67,13 @@ func dispatch(e *Engine, method string, args []byte) (any, error) {
 			AuthKey    string `json:"authKey"`
 			Hostname   string `json:"hostname"`
 			StateDir   string `json:"stateDir"`
+			StateKey   []byte `json:"stateKey"` // base64 in JSON
 			Ephemeral  bool   `json:"ephemeral"`
 		}
 		if err := json.Unmarshal(args, &a); err != nil {
 			return nil, err
 		}
-		return empty{}, e.TailnetUp(tailnet.Config{ControlURL: a.ControlURL, AuthKey: a.AuthKey, Hostname: a.Hostname, StateDir: a.StateDir, Ephemeral: a.Ephemeral})
+		return empty{}, e.TailnetUp(tailnet.Config{ControlURL: a.ControlURL, AuthKey: a.AuthKey, Hostname: a.Hostname, StateDir: a.StateDir, StateKey: a.StateKey, Ephemeral: a.Ephemeral})
 	case "tailnet.down":
 		var a struct {
 			Logout bool `json:"logout"`
@@ -108,6 +110,21 @@ func dispatch(e *Engine, method string, args []byte) (any, error) {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		return e.Probe(ctx, a.URL), nil
+	case "scan":
+		var a struct {
+			Targets   []string `json:"targets"`
+			TimeoutMs int      `json:"timeoutMs"`
+		}
+		if err := json.Unmarshal(args, &a); err != nil {
+			return nil, err
+		}
+		t := time.Duration(a.TimeoutMs) * time.Millisecond
+		if t <= 0 {
+			t = 1500 * time.Millisecond
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		return map[string]any{"open": e.Scan(ctx, a.Targets, t)}, nil
 	case "route":
 		var a struct {
 			Address string `json:"address"`
