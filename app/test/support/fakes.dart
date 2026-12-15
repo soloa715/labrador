@@ -142,7 +142,9 @@ class FakeTransport implements Transport {
     final v = routes[key];
     if (v is ApiResponse) return v;
     if (v is Object? Function(ApiRequest)) {
-      return ApiResponse(200, jsonEncode(v(r)));
+      final out = v(r);
+      if (out is ApiResponse) return out;
+      return ApiResponse(200, jsonEncode(out));
     }
     return ApiResponse(200, v == null ? '' : jsonEncode(v));
   }

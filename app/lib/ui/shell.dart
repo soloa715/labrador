@@ -7,7 +7,14 @@ import '../state/providers.dart';
 import 'home.dart';
 import 'media.dart';
 import 'network.dart';
+import 'service_tab.dart';
 import 'settings.dart';
+
+/// Index of the Network tab.
+const networkTab = 4;
+
+/// Index of the Settings tab (sidebar only).
+const settingsTab = 5;
 
 /// Width at which the phone tab bar becomes a sidebar.
 const desktopBreakpoint = 840.0;
@@ -32,12 +39,15 @@ const _dests = [
     Icons.video_library,
     'nav-media',
   ),
+  _Dest('Downloads', Icons.download_outlined, Icons.download, 'nav-downloads'),
+  _Dest('Servers', Icons.dns_outlined, Icons.dns, 'nav-servers'),
   _Dest('Network', Icons.hub_outlined, Icons.hub, 'nav-network'),
   _Dest('Settings', Icons.tune_outlined, Icons.tune, 'nav-settings'),
 ];
 
 /// Adaptive app shell: bottom tab bar on phones, sidebar on tablets and
-/// desktops. Downloads and Servers join later in Phase 2.
+/// desktops. Phones have room for five tabs, so Settings opens from a
+/// button on Home there.
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
 
@@ -50,24 +60,48 @@ class ShellState extends ConsumerState<Shell> {
 
   void go(int i) => setState(() => index = i);
 
+  void _openSettings(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(appBar: AppBar(), body: const SettingsScreen()),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= desktopBreakpoint;
     final pages = [
-      HomeScreen(onOpenNetwork: () => go(2)),
+      HomeScreen(
+        onOpenNetwork: () => go(networkTab),
+        onOpenSettings: wide ? null : () => _openSettings(context),
+      ),
       const MediaScreen(),
+      const ServiceTab(
+        key: ValueKey('downloadsTab'),
+        title: 'Downloads',
+        integrationIds: {'qbittorrent', 'sabnzbd'},
+        emptyTitle: 'No download clients yet',
+        emptyBody: 'Add qBittorrent or SABnzbd to see speeds, pause, resume and remove downloads and set a speed limit here.',
+      ),
+      const ServiceTab(
+        key: ValueKey('serversTab'),
+        title: 'Servers',
+        integrationIds: {'docker', 'portainer', 'proxmox'},
+        emptyTitle: 'No servers yet',
+        emptyBody: 'Add Docker, Portainer or Proxmox to start, stop and restart containers and VMs and read their logs here.',
+      ),
       const NetworkScreen(),
       const SettingsScreen(),
     ];
-    final body = IndexedStack(index: index, children: pages);
-    final wide = MediaQuery.sizeOf(context).width >= desktopBreakpoint;
+    final shown = !wide && index == settingsTab ? 0 : index;
+    final body = IndexedStack(index: shown, children: pages);
     if (!wide) {
       return Scaffold(
         body: SafeArea(bottom: false, child: body),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: index,
+          selectedIndex: shown,
           onDestinationSelected: go,
           destinations: [
-            for (final d in _dests)
+            for (final d in _dests.take(settingsTab))
               NavigationDestination(
                 key: ValueKey(d.key),
                 icon: Icon(d.icon),
@@ -119,7 +153,7 @@ class ShellState extends ConsumerState<Shell> {
                   const Spacer(),
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _ConnectionBadge(onTap: () => go(2)),
+                    child: _ConnectionBadge(onTap: () => go(networkTab)),
                   ),
                 ],
               ),

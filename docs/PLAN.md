@@ -2,7 +2,7 @@
 
 Labrador is one app for Android, Windows, macOS and Linux (Debian and other distributions) that controls anyone's homelab, not one particular setup. It carries its own Tailscale and WireGuard clients inside the app, so a phone reaches the lab without installing anything else or turning on a system VPN, and it speaks the native APIs of the self-hosted services people actually run, chosen by how widely the self-hosting community uses them.
 
-Status: Phase 0 (spikes) and Phase 1 (foundation) are built; Phase 2 is in progress, starting with the arr stack, Jellyfin and Home Assistant. See [`docs/spikes/phase0.md`](spikes/phase0.md), [`docs/phase1.md`](phase1.md) and [`docs/phase2.md`](phase2.md). This document is the source of truth for scope and architecture; decisions are recorded as ADRs in [`docs/adr`](adr/).
+Status: Phase 0 (spikes) and Phase 1 (foundation) are built; Phase 2 is in progress: the arr stack, Jellyfin, Home Assistant, download clients, Docker, Portainer and Proxmox are done. See [`docs/spikes/phase0.md`](spikes/phase0.md), [`docs/phase1.md`](phase1.md) and [`docs/phase2.md`](phase2.md). This document is the source of truth for scope and architecture; decisions are recorded as ADRs in [`docs/adr`](adr/).
 
 Design: see [`design/`](../design/) in this repo, the [Labrador design system](https://claude.ai/artifact/WRcooARi3F7uNrZEt5YXoe) and the [app screens canvas](https://claude.ai/artifact/HmfaWY6qKqdDYSqK2PVkCv).
 

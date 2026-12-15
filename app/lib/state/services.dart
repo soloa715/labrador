@@ -46,18 +46,45 @@ final serviceApiProvider = FutureProvider.family<ServiceApi, String>((
   if (address == null) throw const NotReady('This service has no address.');
   final m = manifestFor(s.integrationId);
   final key = await ref.watch(secretsProvider).read(s.secretKey);
+  final user = s.options['username'] as String?;
   if (m.auth != AuthKind.none && (key ?? '').isEmpty) {
     throw NotReady(
-      'Add ${m.name}\'s API key to see more. ${m.authHint ?? ''}'.trim(),
+      'Add ${m.name}\'s ${m.secretLabel.toLowerCase()} to see more. ${m.authHint ?? ''}'
+          .trim(),
     );
   }
-  return ServiceApi(
+  if (m.usernameLabel != null && (user ?? '').isEmpty) {
+    throw NotReady('Add the ${m.usernameLabel!.toLowerCase()} for ${s.name}.');
+  }
+  return apiFor(
+    m,
     base: address.url,
     transport: ref.watch(transportProvider),
-    headers: authHeaders(m, key),
+    key: key,
+    username: user,
     trustSelfSigned: s.trustSelfSigned,
   );
 }, retry: noRetry);
+
+/// A [ServiceApi] that signs in the way [m]'s app expects.
+ServiceApi apiFor(
+  IntegrationManifest m, {
+  required String base,
+  required Transport transport,
+  String? key,
+  String? username,
+  bool trustSelfSigned = false,
+}) => ServiceApi(
+  base: base,
+  transport: transport,
+  headers: authHeaders(m, key, username: username),
+  query: m.auth == AuthKind.apiKeyQuery && key != null
+      ? {'apikey': key}
+      : const {},
+  trustSelfSigned: trustSelfSigned,
+  username: username,
+  secret: key,
+);
 
 /// Bumped to reload everything a service's screens show.
 class RefreshTick extends Notifier<int> {

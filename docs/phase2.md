@@ -1,4 +1,4 @@
-# Phase 2: native integrations (first slice)
+# Phase 2: native integrations
 
 Status: in progress. This slice brings Sonarr, Radarr, Prowlarr, Jellyfin and Home Assistant to L4 (native screens), adds live numbers to their Home tiles and a Media tab. Every screen was run against the real apps in Docker; see "Tests".
 
@@ -54,6 +54,35 @@ The Media screenshot shows the sandbox's limit, not the app's: the containers th
 
 Running the real app found two bugs the fakes didn't: Media search failures went unreported for cards scrolled out of view, and parallel requests surfaced as "ParallelWaitError" instead of the app's message. Both fixed.
 
+## Second slice: Downloads and Servers
+
+Two new tabs, each gathering every service of its kind under the service's name.
+
+- **Downloads** (qBittorrent, SABnzbd): live speeds (every 3 seconds), connection warnings such as "Firewalled", pause or resume one item or everything, a download speed limit, remove with or without the files, and SABnzbd's recent history with why a job failed.
+- **Servers** (Docker, Portainer, Proxmox VE): containers grouped by compose project or Portainer environment, VMs and LXCs grouped by Proxmox node with CPU and memory, start, stop, restart, shut down and reboot (anything that interrupts asks first), and container logs. Home tiles show running and stopped counts, unhealthy containers, guests up and node CPU.
+- **Phones** have room for five tabs, so Settings moved to a button on Home there. The desktop sidebar still lists it.
+
+| Desktop | Phone |
+| --- | --- |
+| ![Downloads](phase2/downloads.png) | ![Downloads on a phone](phase2/downloads-phone.png) |
+| ![Servers](phase2/servers.png) | ![Servers on a phone](phase2/servers-phone.png) |
+
+![Container logs](phase2/container-logs.png)
+
+How each app signs in, as checked against the real apps:
+
+| App | Sign-in | Notes |
+| --- | --- | --- |
+| qBittorrent 4.1+ | Web UI user name and password; Labrador keeps the session cookie and signs in again when it expires. | 5.x renamed pause/resume to stop/start and the cookie to `QBT_SID_<port>`; both versions work. Too many wrong passwords get the address banned, and Labrador says so. |
+| SABnzbd | API key, sent in the URL as SABnzbd requires. | Errors arrive as HTTP 200 with `status: false`; Labrador shows the message. A speed limit needs "Maximum line speed" set in SABnzbd, and Labrador says so instead of failing silently. |
+| Docker | None; point Labrador at a socket proxy (for example `tecnativa/docker-socket-proxy` with `CONTAINERS=1`, `POST=1`), never the raw socket. | Logs are decoded from Docker's multiplexed stream. |
+| Portainer | API key (`X-API-Key`), made under My account, Access tokens. | Containers on every Docker environment through Portainer's proxy; Kubernetes environments are skipped. |
+| Proxmox VE | API token: `user@realm!name` plus the secret. | No real Proxmox runs in Docker, so it's tested against recorded responses only. Templates are hidden. |
+
+Tests added: 8 screen tests with recorded responses (including Proxmox and qBittorrent's expired session), and 13 contract tests against real qBittorrent 5.3, SABnzbd 5.2, Docker and Portainer CE 2.45 in the lab, which now also queues a torrent and an NZB and runs a scratch container to restart and stop.
+
+Running against the real apps caught: qBittorrent 5 answering a good sign-in with 204 and no body, SABnzbd silently ignoring a speed limit without a line speed, and SABnzbd 5 using plain UUIDs for job ids.
+
 ## Next in Phase 2
 
-Downloads tab (qBittorrent, SABnzbd), Servers tab (Docker, Portainer, Proxmox), Seerr requests, Plex, Immich, Nextcloud, Pi-hole and AdGuard Home, Uptime Kuma; public-URL extras (basic auth, client certificates, Cloudflare Access); the declarative integration format; then the closed beta.
+Seerr requests, Plex, Immich, Nextcloud, Pi-hole and AdGuard Home, Uptime Kuma; public-URL extras (basic auth, client certificates, Cloudflare Access); the declarative integration format; then the closed beta.
