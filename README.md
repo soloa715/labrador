@@ -11,4 +11,6 @@ Labrador is a single app for **Android, iOS, Windows, macOS and Linux** that con
 - **Design system** (tokens, components, brand book): [design/system](design/system)
 - **Brand**: [design/brand](design/brand)
 
+Free and open source under the [MIT licence](LICENSE).
+
 Works with Tailscale and Headscale. Labrador is not affiliated with Tailscale Inc.

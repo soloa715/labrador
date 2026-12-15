@@ -197,8 +197,11 @@ labrador/
 | Service APIs change | Generated clients, contract tests, nightly drift job. |
 | Credentials stored in app | Keychain only, app lock, no cloud, export encrypted with a passphrase. |
 
-Open questions for Kareem:
+Decided:
 
-1. Licence: open source (e.g. AGPL-3.0 or MIT) or closed with a free tier?
-2. Distribution: paid app, free, or free with a supporter tier?
-3. MVP focus: is the arr + Jellyfin + router set above the right first slice for you?
+- **Free.** No paid tier, no ads, no accounts.
+- **Licence: MIT** (see `LICENSE`). Anyone can use, fork and reuse the code. Compatible with Tailscale's BSD-3 `tsnet`.
+
+Open question:
+
+1. MVP focus: is the arr + Jellyfin + router set above the right first slice?
