@@ -170,8 +170,13 @@ class ServiceApi {
     return q.isEmpty ? u : u.replace(queryParameters: q);
   }
 
-  Future<Object?> get(String path, {Map<String, Object?>? query}) =>
-      _call('GET', path, query: query);
+  /// [timeout] for calls the service answers by asking someone else
+  /// (an arr's metadata lookups), which can take longer than usual.
+  Future<Object?> get(
+    String path, {
+    Map<String, Object?>? query,
+    Duration? timeout,
+  }) => _call('GET', path, query: query, timeout: timeout);
   Future<Object?> post(
     String path, {
     Object? body,
@@ -217,6 +222,7 @@ class ServiceApi {
     String? text,
     String? contentType,
     Map<String, String> extraHeaders = const {},
+    Duration? timeout,
   }) => transport.send(
     ApiRequest(
       method,
@@ -230,6 +236,7 @@ class ServiceApi {
       },
       body: text,
       trustSelfSigned: trustSelfSigned,
+      timeout: timeout ?? const Duration(seconds: 15),
     ),
   );
 
@@ -262,11 +269,13 @@ class ServiceApi {
     Map<String, Object?>? query,
     String? text,
     String? contentType,
+    Duration? timeout,
   }) async {
     Future<ApiResponse> go() => send(
       method,
       path,
       query: query,
+      timeout: timeout,
       text: text ?? (body == null ? null : jsonEncode(body)),
       contentType: contentType ?? (body == null ? null : 'application/json'),
     );

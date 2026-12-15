@@ -21,6 +21,7 @@ class RadarrIntegration extends ArrIntegration {
     for (final r in (await api.get(
       '/api/v3/movie/lookup',
       query: {'term': term},
+      timeout: lookupTimeout,
     )).asList)
       MediaHit(
         kind: MediaKind.movie,

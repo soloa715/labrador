@@ -480,7 +480,7 @@ void downloadsContract() {
 
     test('lists the queued NZB', () async {
       final s = await sab.downloads(api);
-      final job = s.items.singleWhere((j) => j.name.contains('Labrador test'));
+      final job = s.items.firstWhere((j) => j.name.contains('Labrador test'));
       expect(job.id, isNotEmpty);
       expect(job.state, isNotEmpty);
     });

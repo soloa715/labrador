@@ -68,8 +68,10 @@ if [ "$(curl -fsS "$J/Library/VirtualFolders" -H "$U" | json '.__len__()')" = "0
   curl -fsS -XPOST "$J/Library/VirtualFolders?name=Movies&collectionType=movies&paths=%2Fmedia%2Fmovies&refreshLibrary=true" -H "$U" -H "$CT" -d '{"LibraryOptions":{}}'
   curl -fsS -XPOST "$J/Library/VirtualFolders?name=Shows&collectionType=tvshows&paths=%2Fmedia%2Ftv&refreshLibrary=true" -H "$U" -H "$CT" -d '{"LibraryOptions":{}}'
 fi
-for _ in $(seq 1 60); do
-  [ "$(curl -fsS "$J/Items/Counts" -H "$U" | json '["MovieCount"]')" = "1" ] && break
+for _ in $(seq 1 90); do
+  # Both libraries, so the shows scan has finished too.
+  C=$(curl -fsS "$J/Items/Counts" -H "$U")
+  [ "$(echo "$C" | json '["MovieCount"]')/$(echo "$C" | json '["SeriesCount"]')" = "1/1" ] && break
   sleep 2
 done
 MOVIE=$(curl -fsS "$J/Items?Recursive=true&IncludeItemTypes=Movie" -H "$U" | json '["Items"][0]["Id"]')
@@ -118,7 +120,9 @@ for _ in $(seq 1 60); do
 done
 
 # qBittorrent: replace the temporary password from the log with ours, then
-# add a torrent (no peers here, so it sits fetching metadata).
+# add a torrent. Its hash matches nothing, so it never finds peers and sits
+# fetching metadata, with or without internet (a real torrent would start
+# downloading in CI and change state under the tests).
 Q=http://127.0.0.1:8080
 QJ=$(mktemp)
 # 4.x answers 200 "Ok.", 5.x 204; both set a session cookie.
@@ -137,7 +141,7 @@ if ! qlogin labrador-test; then
 fi
 if [ "$(curl -fsS -b "$QJ" -H "Referer: $Q" $Q/api/v2/torrents/info)" = "[]" ]; then
   curl -fsS -b "$QJ" -H "Referer: $Q" $Q/api/v2/torrents/add \
-    --data-urlencode 'urls=magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny' \
+    --data-urlencode 'urls=magnet:?xt=urn:btih:1abe1ad0c0ffee000000000000000000000c0de0&dn=Big+Buck+Bunny' \
     --data-urlencode category=movies >/dev/null
 fi
 rm -f "$QJ"
