@@ -1,4 +1,4 @@
-# ADR 0001: Flutter for all five platforms
+# ADR 0001: Flutter for all platforms
 
 Status: Proposed · 2026-12-15
 
@@ -20,3 +20,6 @@ Flutter, with Riverpod, go_router and drift. Native code only for OS widgets, tr
 - One UI codebase and one test suite; golden tests cover every platform's layout.
 - Platform-native look is traded for a consistent Labrador look (we want that).
 - Team needs Dart and a little Swift/Kotlin for widgets.
+
+## Update 2026-12-15: iOS dropped
+Platforms are now Android, Windows, macOS and Linux. Sharing an iPhone app needs the paid Apple Developer Program, which doesn't fit a free app. The decision for Flutter stands; iOS could be added later without changing it.

@@ -1,0 +1,17 @@
+# Go
+/core/build/
+*.so
+*.dylib
+*.dll
+*.a
+*.xcframework/
+liblabrador_core.h
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+*.iml
+.idea/
