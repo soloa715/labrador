@@ -9,3 +9,5 @@ flutter run -d linux        # or windows, macos, an Android device
 flutter test
 ../tools/e2e-linux.sh       # end-to-end against a fake lab
 ```
+
+Linux runtime packages (Debian/Ubuntu): `libgtk-3-0 libegl1 libgles2`. Release builds are made on Ubuntu 22.04 so they also run on Debian 12.
