@@ -51,7 +51,9 @@ jobs:
 
   linux:
     name: Linux (Debian) app + end-to-end test
-    runs-on: ubuntu-latest
+    # Build on 22.04 (glib 2.72): a bundle built on 24.04 links glib 2.80
+    # symbols and won't start on Debian 12 (glib 2.74).
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6

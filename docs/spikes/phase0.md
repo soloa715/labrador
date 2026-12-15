@@ -28,7 +28,7 @@ Platforms: Android, Windows, macOS, Linux (Debian and others). iOS is out of sco
 | Core library size (linux/amd64, stripped) | about 25 MB (35 MB unstripped) |
 | Go memory with tailnet + WireGuard up, idle (Linux) | about 22 MB heap, 34 MB reserved, ~110 goroutines |
 | Android, Windows, macOS release builds | Built by CI on every PR (`.github/workflows/ci.yml`) |
-| Debian | Linux bundle is started on a clean `debian:12` container in CI |
+| Debian | Linux bundle is started on a clean `debian:12` container in CI. A bundle built on Ubuntu 24.04 failed there (`undefined symbol: g_once_init_enter_pointer`, glib 2.80 vs Debian 12's 2.74), so Linux builds are made on Ubuntu 22.04 |
 
 ## Decisions
 
