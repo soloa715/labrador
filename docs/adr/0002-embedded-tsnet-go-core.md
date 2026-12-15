@@ -21,3 +21,6 @@ Labrador targets every homelab, and many self-hosters use plain WireGuard (64% i
 - The node only runs while the app runs; background alerts need the optional agent.
 - Adds Go toolchain to the build; CI publishes prebuilt core binaries.
 - If the device already runs Tailscale, a "Use system network" toggle bypasses the embedded node.
+
+## Update 2026-12-15: Phase 0 result
+The spike kept our own thin core rather than adopting the `tailscale` pub.dev package (0.9.0): that package has no Windows support, carries only Tailscale traffic (no WireGuard or direct routes) and exposes typed Dart sockets rather than one proxy that web views can also use. Its Android interface workaround and build-hook toolchain handling were reused (both MIT). The core is built with the `ts_omit_logtail` tag so it never uploads logs to Tailscale. iOS is out of scope (see ADR 0001), so there is no `c-archive` build. Details: [`docs/spikes/phase0.md`](../spikes/phase0.md).

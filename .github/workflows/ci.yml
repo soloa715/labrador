@@ -28,7 +28,7 @@ jobs:
       - run: go test -race -count=1 ./...
       - name: Cross-compile check (no cgo)
         run: |
-          for t in windows/amd64 darwin/arm64 android/arm64 ios/arm64; do
+          for t in windows/amd64 darwin/arm64 darwin/amd64 android/arm64 android/arm; do
             echo "== $t"
             GOOS=${t%/*} GOARCH=${t#*/} CGO_ENABLED=0 go build -tags ts_omit_logtail ./router ./proxy ./wg ./tailnet ./engine
           done
@@ -50,7 +50,7 @@ jobs:
       - run: dart test
 
   linux:
-    name: Linux app + end-to-end test
+    name: Linux (Debian) app + end-to-end test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -70,6 +70,12 @@ jobs:
         run: tools/e2e-linux.sh
       - working-directory: app
         run: flutter build linux --release
+      - name: Smoke-test the bundle on Debian 12
+        run: |
+          docker run --rm -v "$PWD/app/build/linux/x64/release/bundle:/app:ro" debian:12 bash -ec '
+            apt-get update -qq && apt-get install -y -qq libgtk-3-0 xvfb xauth >/dev/null
+            set +e; timeout 10 xvfb-run -a /app/labrador; code=$?
+            echo "exit $code (124 means it was still running after 10s)"; test $code -eq 124'
       - uses: actions/upload-artifact@v5
         with:
           name: labrador-linux-x64
@@ -133,24 +139,3 @@ jobs:
         with:
           name: labrador-macos
           path: app/build/macos/Build/Products/Release/labrador-macos.zip
-
-  ios:
-    name: iOS app (unsigned)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: core/go.mod
-          cache-dependency-path: core/go.sum
-      - uses: subosito/flutter-action@v2
-        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
-      - working-directory: app
-        run: |
-          flutter build ios --release --no-codesign
-          flutter build ios --simulator --debug
-      - run: cd app/build/ios/iphoneos && ditto -c -k --keepParent Runner.app labrador-ios-unsigned.zip
-      - uses: actions/upload-artifact@v5
-        with:
-          name: labrador-ios-unsigned
-          path: app/build/ios/iphoneos/labrador-ios-unsigned.zip
