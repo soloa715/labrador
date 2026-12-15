@@ -210,7 +210,8 @@ void main() {
         containsAll(['Movies', 'Shows']),
       );
       final latest = await j.latest();
-      expect(latest.map((l) => l.$1), contains('Big Buck Bunny (2008)'));
+      // With internet, Jellyfin renames items from TMDB metadata.
+      expect(latest.map((l) => l.$1), contains(startsWith('Big Buck Bunny')));
       expect(latest.map((l) => l.$1), contains('Labrador Test Show'));
     });
 
@@ -272,7 +273,7 @@ void main() {
       Iterable<JellyfinSession> mine(List<JellyfinSession> all) =>
           all.where((s) => s.playing && s.device == 'contract-test');
       final s = mine(await j.sessions()).single;
-      expect(s.title, 'Big Buck Bunny (2008)');
+      expect(s.title, startsWith('Big Buck Bunny'));
       expect(s.user, 'labrador');
       expect(s.position, const Duration(minutes: 1));
       expect(s.runtime, const Duration(minutes: 10));
