@@ -12,6 +12,9 @@ Status: Proposed · 2026-12-15
 - Generic integrations (HTTP JSON tile, Prometheus tile, config import from Homepage/Homarr/Dashy) cover services without a plugin.
 - Each plugin ships contract fixtures recorded against a real container.
 
+- **Declarative integrations**: a JSON/YAML definition (endpoints, auth, tile fields, simple actions) loaded at runtime as data, never code. A public `labrador-integrations` catalogue with a signed index lets the community add apps between releases.
+
 ## Consequences
-- Community contributions have a clear, small surface to implement.
-- Plugins are compiled in (no runtime code loading), which keeps App Store review simple; adding one needs an app release.
+- Community contributions have a clear, small surface: a definition file for most apps, a Dart plugin for deep native screens.
+- Code plugins are compiled in (no runtime code loading), which keeps App Store review simple; declarative definitions are data and update without an app release.
+- Priorities follow survey data on what self-hosters run (see PLAN section 4), refreshed yearly.
