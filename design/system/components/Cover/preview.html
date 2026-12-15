@@ -1,0 +1,34 @@
+<!-- @dsCard height=288 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Inter:wght@400&display=swap">
+<style>
+body{margin:0;background:var(--ground,#101214)}
+.c{position:relative;width:960px;height:288px;overflow:hidden;background:var(--ground,#101214)}
+svg{position:absolute;left:480px;top:0}
+.brand{fill:var(--brand,#F0B44C)} .net{fill:var(--tailnet,#6EA8FE)} .raised{fill:var(--surface-raised,#22262B)} .ink{fill:var(--ink,#F3EEE4)}
+.dot{fill:var(--ground,#101214)} .dot2{fill:var(--brand,#F0B44C)}
+.r-lg{rx:20px} .r-md{rx:12px}
+.t{position:absolute;left:48px;bottom:40px;max-width:440px}
+.n{margin:0;font:700 88px/0.92 "Bricolage Grotesque",Inter,sans-serif;color:var(--ink,#F3EEE4)}
+.g{margin:12px 0 0;font:400 14px Inter,sans-serif;color:var(--ink-muted,#A9A398)}
+</style>
+<div class="c">
+<svg width="480" height="288" viewBox="0 0 480 288" aria-hidden="true">
+<!-- blocks: brand 216x240 (space-6 multiples), tailnet 144x120, surface-raised 144x96, ink 72x72; radius-lg / radius-md
+     arrangement: one tall gold slab bleeding off the top, blue and raised satellites stacked at its right, ink square bleeding right
+     pattern: dot grid = tailnet nodes; "precise, technical, mono numbers" row, at space-6 pitch, cut out of the gold slab
+     steps: space-6 (24px) pitch and gaps; radii radius-lg, radius-md -->
+<rect class="brand r-lg" x="48" y="-24" width="216" height="240"/>
+<rect class="net r-md" x="288" y="24" width="144" height="120"/>
+<rect class="raised r-md" x="288" y="168" width="144" height="96"/>
+<rect class="ink r-md" x="432" y="216" width="72" height="72"/>
+<g class="dot">
+<circle cx="84" cy="36" r="3"/><circle cx="108" cy="36" r="3"/><circle cx="132" cy="36" r="3"/><circle cx="156" cy="36" r="3"/><circle cx="180" cy="36" r="3"/><circle cx="204" cy="36" r="3"/><circle cx="228" cy="36" r="3"/>
+<circle cx="84" cy="60" r="3"/><circle cx="108" cy="60" r="3"/><circle cx="132" cy="60" r="3"/><circle cx="156" cy="60" r="3"/><circle cx="180" cy="60" r="3"/><circle cx="204" cy="60" r="3"/><circle cx="228" cy="60" r="3"/>
+<circle cx="84" cy="84" r="3"/><circle cx="108" cy="84" r="3"/><circle cx="132" cy="84" r="3"/><circle cx="156" cy="84" r="3"/><circle cx="180" cy="84" r="3"/><circle cx="204" cy="84" r="3"/><circle cx="228" cy="84" r="3"/>
+<circle cx="84" cy="108" r="3"/><circle cx="108" cy="108" r="3"/><circle cx="132" cy="108" r="3"/><circle cx="156" cy="108" r="3"/><circle cx="180" cy="108" r="3"/><circle cx="204" cy="108" r="3"/><circle cx="228" cy="108" r="3"/>
+<circle cx="84" cy="132" r="3"/><circle cx="108" cy="132" r="3"/><circle cx="132" cy="132" r="3"/><circle cx="156" cy="132" r="3"/><circle cx="180" cy="132" r="3"/><circle cx="204" cy="132" r="3"/><circle cx="228" cy="132" r="3"/>
+</g>
+<g class="dot2"><circle cx="312" cy="252" r="3"/><circle cx="336" cy="252" r="3"/><circle cx="360" cy="252" r="3"/><circle cx="384" cy="252" r="3"/><circle cx="408" cy="252" r="3"/></g>
+</svg>
+<div class="t"><h1 class="n">Labrador</h1><p class="g">A loyal remote for your homelab.</p></div>
+</div>
