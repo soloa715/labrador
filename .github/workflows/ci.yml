@@ -26,12 +26,7 @@ jobs:
           cache-dependency-path: core/go.sum
       - run: go vet ./...
       - run: go test -race -count=1 ./...
-      - name: Cross-compile check (no cgo)
-        run: |
-          for t in windows/amd64 darwin/arm64 darwin/amd64 android/arm64 android/arm; do
-            echo "== $t"
-            GOOS=${t%/*} GOARCH=${t#*/} CGO_ENABLED=0 go build -tags ts_omit_logtail ./router ./proxy ./wg ./tailnet ./engine
-          done
+      # Windows, macOS and Android builds of the core happen in the app jobs.
 
   dart-core:
     name: Dart bindings (real native library)
