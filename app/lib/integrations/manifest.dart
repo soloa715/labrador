@@ -1,6 +1,6 @@
-/// What an integration is, as data. Phase 1 ships every catalogue entry at
-/// capability L0 (open the web UI over the lab connection) and L1 (health
-/// and version). Native screens (L2–L4) arrive with Phase 2.
+/// What an integration is, as data. Every catalogue entry has capability
+/// L0 (open the web UI over the lab connection) and L1 (health and
+/// version). Entries with code in `lib/integrations/<id>/` go up to L4.
 library;
 
 enum Category {
@@ -30,6 +30,10 @@ enum AuthKind {
   /// `Authorization: Bearer <token>` (Home Assistant long-lived tokens,
   /// Immich API keys use x-api-key but accept this too in newer versions).
   bearer,
+
+  /// `Authorization: MediaBrowser Token="<key>"` (Jellyfin, Emby). Jellyfin
+  /// 10.11 and later reject the older `X-Emby-Token` header by default.
+  mediaBrowser,
 }
 
 /// Which part of a response a fingerprint looks at.
@@ -105,6 +109,7 @@ class IntegrationManifest {
   final bool hasWebUi;
   final String webPath;
 
-  /// Highest capability level this build implements (0–4).
+  /// Highest capability level this build implements: 0 link, 1 health,
+  /// 2 live numbers, 3 controls, 4 native screens.
   final int level;
 }

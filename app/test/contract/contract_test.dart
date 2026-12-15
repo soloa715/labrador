@@ -1,0 +1,371 @@
+/// Contract tests: Labrador's integration code against the real apps.
+///
+/// Start the lab first (Docker): `tools/contract/up.sh`. Without it these
+/// tests are skipped. CI runs them in the `contract` job.
+@Tags(['contract'])
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:labrador/integrations/api.dart';
+import 'package:labrador/integrations/arr/arr_integration.dart';
+import 'package:labrador/integrations/arr/radarr.dart';
+import 'package:labrador/integrations/arr/sonarr.dart';
+import 'package:labrador/integrations/catalog.dart';
+import 'package:labrador/integrations/home_assistant/home_assistant.dart';
+import 'package:labrador/integrations/integration.dart';
+import 'package:labrador/integrations/jellyfin/jellyfin.dart';
+import 'package:labrador/integrations/prowlarr/prowlarr.dart';
+import 'package:labrador/net/health.dart' show authHeaders;
+
+Map<String, Object?>? _loadLab() {
+  final f = File(
+    Platform.environment['LABRADOR_CONTRACT_LAB'] ??
+        '../tools/contract/lab.json',
+  );
+  if (!f.existsSync()) return null;
+  return (jsonDecode(f.readAsStringSync()) as Map).cast();
+}
+
+final lab = _loadLab();
+final skip = lab == null
+    ? 'contract lab is not running (tools/contract/up.sh)'
+    : false;
+
+String url(String id) => (lab![id] as Map)['url'] as String;
+
+ServiceApi apiFor(String id) => ServiceApi(
+  base: url(id),
+  transport: HttpTransport(HttpClient.new),
+  headers: authHeaders(manifestFor(id), (lab![id] as Map)['key'] as String),
+);
+
+/// Metadata lookups need the internet (TheTVDB/TMDB via the arr's own
+/// servers). CI has it; a sandbox may not.
+Future<List<MediaHit>?> lookupOrNull(
+  MediaManager m,
+  ServiceApi api,
+  String term,
+) async {
+  try {
+    return await m.lookup(api, term);
+  } on ApiException catch (e) {
+    if (e.message.contains('resolve') ||
+        e.message.contains('SkyHook') ||
+        e.message.contains('radarr.video')) {
+      markTestSkipped('metadata servers unreachable: ${e.message}');
+      return null;
+    }
+    rethrow;
+  }
+}
+
+void arrContract(ArrIntegration arr, String term, String folder) {
+  late ServiceApi api;
+  setUp(() => api = apiFor(arr.id));
+
+  test('dashboard numbers', () async {
+    final m = await arr.dashboard(api);
+    expect(m.map((e) => e.label), containsAll(['Downloading', 'Missing']));
+    expect(int.parse(m.first.value), greaterThanOrEqualTo(0));
+  });
+
+  test('health, queue, calendar and library load', () async {
+    await arr.client(api).health();
+    final now = DateTime.now();
+    await arr.upcoming(api, now, now.add(const Duration(days: 7)));
+    await arr.queue(api);
+    await arr.library(api);
+    expect(await arr.missingCount(api), greaterThanOrEqualTo(0));
+  });
+
+  test('add choices list quality profiles and root folders', () async {
+    final c = await arr.addChoices(api);
+    expect(c.profiles.map((p) => p.name), contains('Any'));
+    expect(c.folders.map((f) => f.id), contains(folder));
+  });
+
+  test('commands are accepted', () async {
+    await arr.client(api).command('RssSync');
+    await arr.client(api).command(arr.missingSearchCommand);
+  });
+
+  test('a rejected key says so', () async {
+    final bad = ServiceApi(
+      base: url(arr.id),
+      transport: HttpTransport(HttpClient.new),
+      headers: const {'X-Api-Key': 'wrong'},
+    );
+    await expectLater(
+      arr.client(bad).health(),
+      throwsA(isA<ApiException>().having((e) => e.unauthorized, '401', true)),
+    );
+  });
+
+  test('look up and add a title', () async {
+    final hits = await lookupOrNull(arr, api, term);
+    if (hits == null) return;
+    expect(hits, isNotEmpty);
+    final hit = hits.firstWhere((h) => !h.inLibrary, orElse: () => hits.first);
+    if (!hit.inLibrary) {
+      final c = await arr.addChoices(api);
+      await arr.add(
+        api,
+        hit,
+        AddRequest(
+          profileId: c.profiles.first.id as int,
+          rootFolder: folder,
+          searchNow: false,
+        ),
+      );
+    }
+    final lib = await arr.library(api);
+    expect(lib.map((i) => i.title), contains(hit.title));
+    final again = await arr.lookup(api, term);
+    expect(again.firstWhere((h) => h.title == hit.title).inLibrary, isTrue);
+  });
+}
+
+void main() {
+  group('Sonarr', skip: skip, () {
+    arrContract(SonarrIntegration(), 'The Expanse', '/tv');
+  });
+
+  group('Radarr', skip: skip, () {
+    arrContract(RadarrIntegration(), 'Big Buck Bunny', '/movies');
+  });
+
+  group('Prowlarr', skip: skip, () {
+    late ProwlarrClient p;
+    setUp(() => p = ProwlarrClient(apiFor('prowlarr')));
+
+    test('indexers with status and stats', () async {
+      final list = await p.indexers();
+      final i = list.firstWhere((i) => i.name == 'Test Usenet');
+      expect(i.enabled, isTrue);
+      expect(i.protocol, 'usenet');
+      expect(i.failing, isFalse);
+    });
+
+    test('test all passes', () async {
+      expect(await p.testAll(), isEmpty);
+    });
+
+    test('search every indexer', () async {
+      final r = await p.search('bunny');
+      expect(r, isNotEmpty);
+      expect(r.first.indexer, 'Test Usenet');
+      expect(r.first.size, greaterThan(0));
+    });
+
+    test('grab without a download client explains why', () async {
+      final r = (await p.search('bunny')).first;
+      await expectLater(
+        p.grab(r),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('Download client'),
+          ),
+        ),
+      );
+    });
+
+    test('disable and enable an indexer', () async {
+      final i = (await p.indexers()).firstWhere((i) => i.name == 'Test Usenet');
+      await p.setEnabled(i.id, false);
+      expect(
+        (await p.indexers()).firstWhere((x) => x.id == i.id).enabled,
+        isFalse,
+      );
+      await p.setEnabled(i.id, true);
+      expect(
+        (await p.indexers()).firstWhere((x) => x.id == i.id).enabled,
+        isTrue,
+      );
+    });
+
+    test('dashboard, health and apps', () async {
+      final m = await ProwlarrIntegration().dashboard(apiFor('prowlarr'));
+      expect(m.first.label, 'Indexers');
+      expect(int.parse(m.first.value), greaterThanOrEqualTo(1));
+      await p.health();
+      expect(await p.applications(), isA<List<(String, String)>>());
+    });
+  });
+
+  group('Jellyfin', skip: skip, () {
+    late JellyfinClient j;
+    setUp(() => j = JellyfinClient(apiFor('jellyfin')));
+
+    test('library counts, libraries and recently added', () async {
+      final n = await j.counts();
+      expect(n['MovieCount'], 1);
+      expect(n['SeriesCount'], 1);
+      expect(
+        (await j.libraries()).map((l) => l.$1),
+        containsAll(['Movies', 'Shows']),
+      );
+      final latest = await j.latest();
+      expect(latest.map((l) => l.$1), contains('Big Buck Bunny (2008)'));
+      expect(latest.map((l) => l.$1), contains('Labrador Test Show'));
+    });
+
+    test('search the library', () async {
+      final hits = await j.search('bunny');
+      expect(hits.single.type, 'Movie');
+      expect(hits.single.year, 2008);
+    });
+
+    test('server info and activity', () async {
+      expect((await j.info()).str('Version'), isNotEmpty);
+      expect(await j.activity(), isNotEmpty);
+    });
+
+    test('see a stream, pause it, stop it', () async {
+      // Play the movie as the test user, like a TV client would.
+      final c = HttpClient();
+      addTearDown(c.close);
+      const dev =
+          'MediaBrowser Client="Labrador contract", Device="contract-test", DeviceId="labrador-contract-test", Version="1"';
+      Future<Map<String, Object?>> post(
+        String path,
+        Object body, {
+        String? token,
+      }) async {
+        final rq = await c.postUrl(Uri.parse('${url('jellyfin')}$path'));
+        rq.headers.set(
+          'Authorization',
+          token == null ? dev : '$dev, Token="$token"',
+        );
+        rq.headers.contentType = ContentType.json;
+        rq.write(jsonEncode(body));
+        final rs = await rq.close();
+        final text = await rs.transform(utf8.decoder).join();
+        expect(rs.statusCode, lessThan(300), reason: text);
+        return text.isEmpty ? const {} : (jsonDecode(text) as Map).cast();
+      }
+
+      final auth = await post('/Users/AuthenticateByName', {
+        'Username': 'labrador',
+        'Pw': 'labrador-test',
+      });
+      final token = auth['AccessToken'] as String;
+      await post('/Sessions/Capabilities/Full', {
+        'PlayableMediaTypes': ['Video'],
+        'SupportedCommands': ['DisplayMessage'],
+        'SupportsMediaControl': true,
+      }, token: token);
+      final movie = (await apiFor('jellyfin').get(
+        '/Items',
+        query: {'Recursive': true, 'IncludeItemTypes': 'Movie'},
+      )).asMap.list('Items').first.asMap.str('Id');
+      await post('/Sessions/Playing', {
+        'ItemId': movie,
+        'PositionTicks': 600000000,
+        'CanSeek': true,
+      }, token: token);
+
+      Iterable<JellyfinSession> mine(List<JellyfinSession> all) =>
+          all.where((s) => s.playing && s.device == 'contract-test');
+      final s = mine(await j.sessions()).single;
+      expect(s.title, 'Big Buck Bunny (2008)');
+      expect(s.user, 'labrador');
+      expect(s.position, const Duration(minutes: 1));
+      expect(s.runtime, const Duration(minutes: 10));
+      expect(s.progress, closeTo(.1, .001));
+
+      final metrics = await JellyfinIntegration().dashboard(apiFor('jellyfin'));
+      expect(int.parse(metrics.first.value), greaterThanOrEqualTo(1));
+
+      // The test client doesn't act on commands, but Jellyfin must accept them.
+      await j.playState(s.id, 'Pause');
+      await j.message(s.id, 'Hello from Labrador');
+
+      await post('/Sessions/Playing/Stopped', {
+        'ItemId': movie,
+        'PositionTicks': 600000000,
+      }, token: token);
+      expect(mine(await j.sessions()), isEmpty);
+    });
+  });
+
+  group('Home Assistant', skip: skip, () {
+    late HomeAssistantClient ha;
+    setUp(() => ha = HomeAssistantClient(apiFor('home-assistant')));
+
+    Future<HaEntity> entity(String id) async =>
+        (await ha.states()).firstWhere((e) => e.id == id);
+
+    Future<void> waitFor(String id, String state) async {
+      for (var i = 0; i < 20; i++) {
+        if ((await entity(id)).state == state) return;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      expect((await entity(id)).state, state);
+    }
+
+    test('config and states', () async {
+      final cfg = await ha.config();
+      expect(cfg['location_name'], 'Labrador Test Home');
+      final all = await ha.states();
+      final light = all.firstWhere((e) => e.id == 'light.ceiling_lights');
+      expect(light.name, 'Ceiling Lights');
+      expect(light.domain, 'light');
+      final temp = all.firstWhere(
+        (e) =>
+            e.domain == 'sensor' && e.attributes['unit_of_measurement'] == '°C',
+      );
+      expect(temp.stateText, endsWith('°C'));
+    });
+
+    test('toggle a light', () async {
+      await ha.call('light', 'turn_off', 'light.ceiling_lights');
+      await waitFor('light.ceiling_lights', 'off');
+      await ha.call('light', 'turn_on', 'light.ceiling_lights');
+      await waitFor('light.ceiling_lights', 'on');
+    });
+
+    test('lock and unlock', () async {
+      await ha.call('lock', 'unlock', 'lock.front_door');
+      await waitFor('lock.front_door', 'unlocked');
+      await ha.call('lock', 'lock', 'lock.front_door');
+      await waitFor('lock.front_door', 'locked');
+    });
+
+    test('run a script and activate a scene', () async {
+      await ha.call('script', 'turn_on', 'script.movie_night');
+      await waitFor('input_boolean.guest_mode', 'on');
+      await ha.call('scene', 'turn_on', 'scene.bedtime');
+      await waitFor('input_boolean.guest_mode', 'off');
+    });
+
+    test('cover and climate', () async {
+      await ha.call('cover', 'close_cover', 'cover.hall_window');
+      final c = await entity('climate.hvac');
+      final t = (c.attributes['temperature'] as num) + 1;
+      await ha.call('climate', 'set_temperature', 'climate.hvac', {
+        'temperature': t,
+      });
+      for (var i = 0; i < 20; i++) {
+        if ((await entity('climate.hvac')).attributes['temperature'] == t) {
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      expect((await entity('climate.hvac')).attributes['temperature'], t);
+    });
+
+    test('dashboard', () async {
+      final m = await HomeAssistantIntegration().dashboard(
+        apiFor('home-assistant'),
+      );
+      expect(m.first.label, 'Lights on');
+      expect(m.last.label, 'Entities');
+      expect(int.parse(m.last.value), greaterThan(50));
+    });
+  });
+}

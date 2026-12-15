@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../integrations/catalog.dart';
+import '../integrations/registry.dart';
 import '../model/service.dart';
 import '../net/health.dart';
 import '../state/providers.dart';
+import '../state/services.dart';
 import 'discover.dart';
 import 'open_web.dart';
 import 'service_detail.dart';
@@ -72,6 +74,12 @@ class HomeScreen extends ConsumerWidget {
               _NeedsAttention(services: attention, health: health),
               const SizedBox(height: LabSpace.s6),
             ],
+            for (final s in services)
+              if (integrationFor(s.integrationId)?.homeCard(s) case final card?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: LabSpace.s2),
+                  child: card,
+                ),
             Text(
               'Services',
               style: context.labText.label.copyWith(
@@ -219,11 +227,17 @@ class _Tile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final m = manifestFor(service.integrationId);
     final r = result;
-    final metrics = <Metric>[
-      if (r?.latency != null)
-        Metric('${r!.latency!.inMilliseconds} ms', 'Response'),
-      if (r?.version != null) Metric(r!.version!, 'Version'),
-    ];
+    // L2 numbers when the integration has them, else response and version.
+    final live = integrationFor(service.integrationId) == null
+        ? null
+        : ref.watch(dashboardProvider(service.id)).value;
+    final metrics = live != null && live.isNotEmpty
+        ? live.take(3).toList()
+        : <Metric>[
+            if (r?.latency != null)
+              Metric('${r!.latency!.inMilliseconds} ms', 'Response'),
+            if (r?.version != null) Metric(r!.version!, 'Version'),
+          ];
     return ServiceTile(
       key: ValueKey('tile-${service.name}'),
       name: service.name,

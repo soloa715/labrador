@@ -17,6 +17,7 @@ const catalog = <IntegrationManifest>[
     healthPath: '/manifest.json',
     auth: AuthKind.bearer,
     authHint: 'Profile > Security > Long-lived access tokens',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'jellyfin',
@@ -28,8 +29,9 @@ const catalog = <IntegrationManifest>[
     ],
     healthPath: '/System/Info/Public',
     version: VersionProbe('/System/Info/Public', 'Version'),
-    auth: AuthKind.apiKeyHeader,
+    auth: AuthKind.mediaBrowser,
     authHint: 'Dashboard > API Keys',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'proxmox',
@@ -128,6 +130,7 @@ const catalog = <IntegrationManifest>[
     version: VersionProbe('/api/v3/system/status', 'version', needsAuth: true),
     auth: AuthKind.apiKeyHeader,
     authHint: 'Settings > General > Security > API Key',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'radarr',
@@ -139,6 +142,7 @@ const catalog = <IntegrationManifest>[
     version: VersionProbe('/api/v3/system/status', 'version', needsAuth: true),
     auth: AuthKind.apiKeyHeader,
     authHint: 'Settings > General > Security > API Key',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'prowlarr',
@@ -150,6 +154,7 @@ const catalog = <IntegrationManifest>[
     version: VersionProbe('/api/v1/system/status', 'version', needsAuth: true),
     auth: AuthKind.apiKeyHeader,
     authHint: 'Settings > General > Security > API Key',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'qbittorrent',

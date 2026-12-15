@@ -43,6 +43,10 @@ Map<String, String> authHeaders(IntegrationManifest m, String? credential) {
   return switch (m.auth) {
     AuthKind.apiKeyHeader => {'X-Api-Key': credential},
     AuthKind.bearer => {'Authorization': 'Bearer $credential'},
+    AuthKind.mediaBrowser => {
+      'Authorization':
+          'MediaBrowser Client="Labrador", Device="Labrador", DeviceId="labrador", Version="0.2.0", Token="$credential"',
+    },
     AuthKind.none => const {},
   };
 }

@@ -2,7 +2,7 @@
 
 Labrador is one app for Android, Windows, macOS and Linux (Debian and other distributions) that controls anyone's homelab, not one particular setup. It carries its own Tailscale and WireGuard clients inside the app, so a phone reaches the lab without installing anything else or turning on a system VPN, and it speaks the native APIs of the self-hosted services people actually run, chosen by how widely the self-hosting community uses them.
 
-Status: Phase 0 (spikes) and Phase 1 (foundation) are built; see [`docs/spikes/phase0.md`](spikes/phase0.md) and [`docs/phase1.md`](phase1.md). This document is the source of truth for scope and architecture; decisions are recorded as ADRs in [`docs/adr`](adr/).
+Status: Phase 0 (spikes) and Phase 1 (foundation) are built; Phase 2 is in progress, starting with the arr stack, Jellyfin and Home Assistant. See [`docs/spikes/phase0.md`](spikes/phase0.md), [`docs/phase1.md`](phase1.md) and [`docs/phase2.md`](phase2.md). This document is the source of truth for scope and architecture; decisions are recorded as ADRs in [`docs/adr`](adr/).
 
 Design: see [`design/`](../design/) in this repo, the [Labrador design system](https://claude.ai/artifact/WRcooARi3F7uNrZEt5YXoe) and the [app screens canvas](https://claude.ai/artifact/HmfaWY6qKqdDYSqK2PVkCv).
 
@@ -204,7 +204,7 @@ Readarr is left out: the project was retired in 2025.
 | --- | --- | --- |
 | 0. Spikes | 1–2 | `tsnet` in-process on all four platforms, loopback proxy, WebView proxying proven on Android + Windows. Report: [`docs/spikes/phase0.md`](spikes/phase0.md). Decide adopt-vs-own core. CI builds for all targets. |
 | 1. Foundation | 3–6 | App shell, design system in Flutter (tokens from `design/system/tokens.json`), tailnet onboarding, service model, keychain, L0 web UI tabs, discovery. Report: [`docs/phase1.md`](phase1.md). |
-| 2. MVP integrations | 7–12 | Wave 1 catalogue at L2–L4, WireGuard and public-URL modes, declarative integration format. Home, Media, Downloads, Network, Servers screens. Contract tests with docker fixtures. Closed beta (Play internal testing or APKs, desktop builds on GitHub Releases). |
+| 2. MVP integrations | 7–12 | Wave 1 catalogue at L2–L4, WireGuard and public-URL modes, declarative integration format. Home, Media, Downloads, Network, Servers screens. Contract tests with docker fixtures. Closed beta (Play internal testing or APKs, desktop builds on GitHub Releases). Progress: [`docs/phase2.md`](phase2.md). |
 | 3. Agent and sync | 13–16 | `labrador-agent`, push notifications, E2E sync, Docker without exposing the socket. |
 | 4. v1.0 | 17–22 | Wave 2 catalogue, public community catalogue, widgets, tray app, accessibility and localisation pass, store submissions (Play, F-Droid, Flathub, a Debian package, winget, Homebrew cask). |
 

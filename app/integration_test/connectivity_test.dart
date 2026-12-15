@@ -67,7 +67,9 @@ void main() {
 
   String progress(WidgetTester t) {
     final f = find.byKey(const ValueKey('discoverProgress'));
-    return f.evaluate().isEmpty ? '(no progress)' : t.widget<Text>(f).data ?? '';
+    return f.evaluate().isEmpty
+        ? '(no progress)'
+        : t.widget<Text>(f).data ?? '';
   }
 
   testWidgets(
@@ -120,7 +122,8 @@ void main() {
       await pumpUntil(
         t,
         () => find.byKey(sonarrKey).evaluate().isNotEmpty,
-        describe: () => 'discovery: ${progress(t)} peers=${c.read(networkProvider).tailnet?.peers.map((p) => '${p.name}/${p.os}/${p.online}')} logs=${logs()}',
+        describe: () =>
+            'discovery: ${progress(t)} peers=${c.read(networkProvider).tailnet?.peers.map((p) => '${p.name}/${p.os}/${p.online}')} logs=${logs()}',
       );
       expect(
         find.descendant(
@@ -178,7 +181,8 @@ void main() {
       await pumpUntil(
         t,
         () => find.byKey(jfKey).evaluate().isNotEmpty,
-        describe: () => 'discovery over WireGuard: ${progress(t)} logs=${logs()}',
+        describe: () =>
+            'discovery over WireGuard: ${progress(t)} logs=${logs()}',
       );
       expect(find.byKey(sonarrKey), findsNothing);
       expect(
@@ -200,7 +204,11 @@ void main() {
           .services
           .firstWhere((s) => s.name == 'Jellyfin');
       expect(c.read(healthProvider)[jf.id]!.version, '10.11.0');
-    expect(jf.addresses.single.kind, AddressKind.tunnel, reason: 'found through WireGuard');
+      expect(
+        jf.addresses.single.kind,
+        AddressKind.tunnel,
+        reason: 'found through WireGuard',
+      );
       // Both tunnels at once: Sonarr is still healthy.
       await c.read(healthProvider.notifier).checkAll();
       expect(health('Sonarr'), Health.healthy.name);

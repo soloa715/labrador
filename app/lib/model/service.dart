@@ -70,6 +70,7 @@ class ServiceInstance {
     required this.addresses,
     this.trustSelfSigned = false,
     this.pinned = true,
+    this.options = const {},
   });
 
   factory ServiceInstance.create({
@@ -95,6 +96,7 @@ class ServiceInstance {
     ],
     trustSelfSigned: j['trustSelfSigned'] as bool? ?? false,
     pinned: j['pinned'] as bool? ?? true,
+    options: (j['options'] as Map?)?.cast<String, Object?>() ?? const {},
   );
 
   final String id;
@@ -108,6 +110,14 @@ class ServiceInstance {
   /// Shown on Home.
   final bool pinned;
 
+  /// Integration settings that aren't secret, e.g. the Home Assistant
+  /// entities pinned to Home (`pinnedEntities`).
+  final Map<String, Object?> options;
+
+  List<String> stringList(String key) => [
+    for (final v in options[key] as List? ?? const []) '$v',
+  ];
+
   String get secretKey => 'service/$id/credential';
 
   ServiceInstance copyWith({
@@ -116,6 +126,7 @@ class ServiceInstance {
     List<ServiceAddress>? addresses,
     bool? trustSelfSigned,
     bool? pinned,
+    Map<String, Object?>? options,
   }) => ServiceInstance(
     id: id,
     integrationId: integrationId ?? this.integrationId,
@@ -123,6 +134,7 @@ class ServiceInstance {
     addresses: addresses ?? this.addresses,
     trustSelfSigned: trustSelfSigned ?? this.trustSelfSigned,
     pinned: pinned ?? this.pinned,
+    options: options ?? this.options,
   );
 
   Map<String, Object?> toJson() => {
@@ -132,6 +144,7 @@ class ServiceInstance {
     'addresses': [for (final a in addresses) a.toJson()],
     'trustSelfSigned': trustSelfSigned,
     'pinned': pinned,
+    if (options.isNotEmpty) 'options': options,
   };
 
   static final _rand = Random.secure();

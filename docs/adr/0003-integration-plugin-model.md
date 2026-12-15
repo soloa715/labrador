@@ -18,3 +18,7 @@ Status: Proposed · 2026-12-15
 - Community contributions have a clear, small surface: a definition file for most apps, a Dart plugin for deep native screens.
 - Code plugins are compiled in (no runtime code loading), which keeps App Store review simple; declarative definitions are data and update without an app release.
 - Priorities follow survey data on what self-hosters run (see PLAN section 4), refreshed yearly.
+
+## Update (Phase 2, 2026-12-15)
+- Integrations live in `app/lib/integrations/<id>/` inside the app package rather than as separate Dart packages; splitting them out is easy later and wasn't worth the build overhead for five.
+- API clients are small and handwritten against the endpoints each screen uses. The OpenAPI documents are large (Jellyfin's alone is several MB) and generated clients would dwarf the screens. Contract tests against the real apps (`tools/contract`, `app/test/contract`) catch drift instead, which was the point of generating.
