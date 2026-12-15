@@ -22,7 +22,7 @@ import (
 )
 
 // Version of labrador-core.
-const Version = "0.0.1-spike"
+const Version = "0.1.0"
 
 // Engine is the process-wide core.
 type Engine struct {

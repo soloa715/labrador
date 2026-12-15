@@ -1,0 +1,238 @@
+import 'dart:math';
+
+/// Which path an address takes. Labrador tries a service's addresses in
+/// order and uses the first that answers, so one setup works at home and
+/// away.
+enum AddressKind {
+  lan('Home network'),
+  tunnel('Tailnet or WireGuard'),
+  public('Public URL');
+
+  const AddressKind(this.label);
+  final String label;
+}
+
+class ServiceAddress {
+  const ServiceAddress(this.url, {this.kind = AddressKind.tunnel});
+  factory ServiceAddress.fromJson(Map<String, Object?> j) => ServiceAddress(
+    j['url'] as String,
+    kind: AddressKind.values.asNameMap()[j['kind']] ?? AddressKind.tunnel,
+  );
+
+  /// Base URL, e.g. `http://nas:8989` or `https://sonarr.example.com`.
+  final String url;
+  final AddressKind kind;
+
+  Map<String, Object?> toJson() => {'url': url, 'kind': kind.name};
+
+  Uri get uri => Uri.parse(url);
+
+  /// Guesses the kind from the host: tailnet names and 100.x are tunnel,
+  /// private ranges are LAN, everything else is public.
+  static AddressKind guessKind(String url) {
+    final withScheme = url.contains('://') ? url : 'http://$url';
+    final host = Uri.tryParse(withScheme)?.host.toLowerCase() ?? '';
+    if (host.endsWith('.ts.net') || !host.contains('.')) {
+      return AddressKind.tunnel;
+    }
+    final ip = RegExp(r'^(\d+)\.(\d+)\.\d+\.\d+$').firstMatch(host);
+    if (ip != null) {
+      final a = int.parse(ip[1]!), b = int.parse(ip[2]!);
+      if (a == 100 && b >= 64 && b < 128) return AddressKind.tunnel;
+      if (a == 10 ||
+          (a == 192 && b == 168) ||
+          (a == 172 && b >= 16 && b < 32)) {
+        return AddressKind.lan;
+      }
+    }
+    if (host.endsWith('.local') ||
+        host.endsWith('.lan') ||
+        host.endsWith('.home.arpa')) {
+      return AddressKind.lan;
+    }
+    return AddressKind.public;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ServiceAddress && other.url == url && other.kind == kind;
+  @override
+  int get hashCode => Object.hash(url, kind);
+}
+
+/// One self-hosted service the user added. Credentials are not here: they
+/// live in the OS keychain under [secretKey].
+class ServiceInstance {
+  ServiceInstance({
+    required this.id,
+    required this.integrationId,
+    required this.name,
+    required this.addresses,
+    this.trustSelfSigned = false,
+    this.pinned = true,
+  });
+
+  factory ServiceInstance.create({
+    required String integrationId,
+    required String name,
+    required List<ServiceAddress> addresses,
+    bool trustSelfSigned = false,
+  }) => ServiceInstance(
+    id: newId(),
+    integrationId: integrationId,
+    name: name,
+    addresses: addresses,
+    trustSelfSigned: trustSelfSigned,
+  );
+
+  factory ServiceInstance.fromJson(Map<String, Object?> j) => ServiceInstance(
+    id: j['id'] as String,
+    integrationId: j['integration'] as String? ?? 'web',
+    name: j['name'] as String? ?? '',
+    addresses: [
+      for (final a in j['addresses'] as List? ?? const [])
+        ServiceAddress.fromJson((a as Map).cast<String, Object?>()),
+    ],
+    trustSelfSigned: j['trustSelfSigned'] as bool? ?? false,
+    pinned: j['pinned'] as bool? ?? true,
+  );
+
+  final String id;
+  final String integrationId;
+  final String name;
+  final List<ServiceAddress> addresses;
+
+  /// Accept a self-signed TLS certificate for this service only.
+  final bool trustSelfSigned;
+
+  /// Shown on Home.
+  final bool pinned;
+
+  String get secretKey => 'service/$id/credential';
+
+  ServiceInstance copyWith({
+    String? name,
+    String? integrationId,
+    List<ServiceAddress>? addresses,
+    bool? trustSelfSigned,
+    bool? pinned,
+  }) => ServiceInstance(
+    id: id,
+    integrationId: integrationId ?? this.integrationId,
+    name: name ?? this.name,
+    addresses: addresses ?? this.addresses,
+    trustSelfSigned: trustSelfSigned ?? this.trustSelfSigned,
+    pinned: pinned ?? this.pinned,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'integration': integrationId,
+    'name': name,
+    'addresses': [for (final a in addresses) a.toJson()],
+    'trustSelfSigned': trustSelfSigned,
+    'pinned': pinned,
+  };
+
+  static final _rand = Random.secure();
+  static String newId() =>
+      List.generate(12, (_) => _rand.nextInt(36).toRadixString(36)).join();
+}
+
+/// How the app reaches the lab. Secrets (WireGuard private key, auth keys)
+/// are in the keychain, not here.
+class ConnectionSettings {
+  const ConnectionSettings({
+    this.tailnetEnabled = false,
+    this.controlUrl,
+    this.hostname = 'labrador',
+    this.wireGuardEnabled = false,
+  });
+
+  factory ConnectionSettings.fromJson(Map<String, Object?> j) =>
+      ConnectionSettings(
+        tailnetEnabled: j['tailnetEnabled'] as bool? ?? false,
+        controlUrl: j['controlUrl'] as String?,
+        hostname: j['hostname'] as String? ?? 'labrador',
+        wireGuardEnabled: j['wireGuardEnabled'] as bool? ?? false,
+      );
+
+  /// Join a tailnet with the embedded node.
+  final bool tailnetEnabled;
+
+  /// Headscale (or other) control server; null means Tailscale.
+  final String? controlUrl;
+  final String hostname;
+  final bool wireGuardEnabled;
+
+  ConnectionSettings copyWith({
+    bool? tailnetEnabled,
+    String? Function()? controlUrl,
+    String? hostname,
+    bool? wireGuardEnabled,
+  }) => ConnectionSettings(
+    tailnetEnabled: tailnetEnabled ?? this.tailnetEnabled,
+    controlUrl: controlUrl != null ? controlUrl() : this.controlUrl,
+    hostname: hostname ?? this.hostname,
+    wireGuardEnabled: wireGuardEnabled ?? this.wireGuardEnabled,
+  );
+
+  Map<String, Object?> toJson() => {
+    'tailnetEnabled': tailnetEnabled,
+    'controlUrl': controlUrl,
+    'hostname': hostname,
+    'wireGuardEnabled': wireGuardEnabled,
+  };
+}
+
+enum ThemePref { system, dark, light }
+
+/// Everything the app saves on the device (not secrets).
+class AppConfig {
+  const AppConfig({
+    this.onboarded = false,
+    this.connection = const ConnectionSettings(),
+    this.services = const [],
+    this.theme = ThemePref.dark,
+  });
+
+  factory AppConfig.fromJson(Map<String, Object?> j) => AppConfig(
+    onboarded: j['onboarded'] as bool? ?? false,
+    connection: ConnectionSettings.fromJson(
+      (j['connection'] as Map?)?.cast<String, Object?>() ?? const {},
+    ),
+    services: [
+      for (final s in j['services'] as List? ?? const [])
+        ServiceInstance.fromJson((s as Map).cast<String, Object?>()),
+    ],
+    theme: ThemePref.values.asNameMap()[j['theme']] ?? ThemePref.dark,
+  );
+
+  /// Version of this file's format.
+  static const schema = 1;
+
+  final bool onboarded;
+  final ConnectionSettings connection;
+  final List<ServiceInstance> services;
+  final ThemePref theme;
+
+  AppConfig copyWith({
+    bool? onboarded,
+    ConnectionSettings? connection,
+    List<ServiceInstance>? services,
+    ThemePref? theme,
+  }) => AppConfig(
+    onboarded: onboarded ?? this.onboarded,
+    connection: connection ?? this.connection,
+    services: services ?? this.services,
+    theme: theme ?? this.theme,
+  );
+
+  Map<String, Object?> toJson() => {
+    'schema': schema,
+    'onboarded': onboarded,
+    'connection': connection.toJson(),
+    'services': [for (final s in services) s.toJson()],
+    'theme': theme.name,
+  };
+}

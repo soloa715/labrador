@@ -67,12 +67,15 @@ class LabradorCore {
     String? authKey,
     String hostname = 'labrador',
     String? stateDir,
+    List<int>? stateKey,
     bool ephemeral = false,
   }) => call('tailnet.up', {
     'controlURL': controlUrl ?? '',
     'authKey': authKey ?? '',
     'hostname': hostname,
     'stateDir': stateDir ?? '',
+    // 32 bytes from the OS keychain; encrypts the node state on disk.
+    if (stateKey != null) 'stateKey': base64.encode(stateKey),
     'ephemeral': ephemeral,
   });
 
@@ -93,6 +96,19 @@ class LabradorCore {
   Future<ProbeResult> probe(String url) async => ProbeResult.fromJson(
     await callAsync('probe', {'url': url}) as Map<String, Object?>,
   );
+
+  /// Dials every `host:port` in [targets] through the core's router and
+  /// returns the ones that accept a TCP connection.
+  Future<List<String>> scan(
+    List<String> targets, {
+    Duration perDial = const Duration(milliseconds: 1500),
+  }) async {
+    final r = await callAsync('scan', {
+      'targets': targets,
+      'timeoutMs': perDial.inMilliseconds,
+    });
+    return ((r as Map)['open'] as List).cast<String>();
+  }
 
   String route(String hostPort) =>
       (call('route', {'address': hostPort}) as Map)['route'] as String;

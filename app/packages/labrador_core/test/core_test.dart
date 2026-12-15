@@ -43,6 +43,13 @@ void main() {
     expect(r.status, 200);
   });
 
+  test('scan finds an open port', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final open = '127.0.0.1:${server.port}';
+    expect(await core.scan([open, '127.0.0.1:1']), [open]);
+  });
+
   test('status has proxy and no telemetry', () {
     core.start();
     final s = core.status();
