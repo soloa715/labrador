@@ -34,6 +34,14 @@ class KeychainSecretStore implements SecretStore {
 
   /// Uses the keychain when it works, otherwise falls back to memory.
   static Future<SecretStore> open() async {
+    // On Linux the plugin aborts the whole process (an uncaught C++
+    // exception) when no Secret Service is running, so check first.
+    if (Platform.isLinux && !await linuxSecretServiceAvailable()) {
+      stderr.writeln(
+        'no Secret Service on the session bus; secrets stay in memory',
+      );
+      return MemorySecretStore(persistent: false);
+    }
     final k = KeychainSecretStore._(_storage);
     try {
       await k._s.write(key: 'labrador/probe', value: '1');
@@ -82,4 +90,54 @@ abstract final class SecretKeys {
   static const tailnetStateKey = 'tailnet/state-key';
   static const tailnetAuthKey = 'tailnet/auth-key';
   static const wireGuardConfig = 'wireguard/config';
+}
+
+const _secretsName = 'org.freedesktop.secrets';
+
+/// Whether a Secret Service (GNOME Keyring, KWallet, KeePassXC…) is running
+/// or can be started on the D-Bus session bus. Asks `busctl` or `gdbus`,
+/// one of which every desktop has; without either, or without a session
+/// bus, answers false so the app never touches libsecret blind.
+Future<bool> linuxSecretServiceAvailable({
+  Map<String, String>? environment,
+  Future<ProcessResult> Function(String, List<String>)? run,
+}) async {
+  final env = environment ?? Platform.environment;
+  final runtime = env['XDG_RUNTIME_DIR'];
+  final hasBus =
+      (env['DBUS_SESSION_BUS_ADDRESS'] ?? '').isNotEmpty ||
+      (runtime != null && File('$runtime/bus').existsSync());
+  if (!hasBus) return false;
+  final exec =
+      run ??
+      (String cmd, List<String> args) =>
+          Process.run(cmd, args).timeout(const Duration(seconds: 3));
+  Future<String?> out(String cmd, List<String> args) async {
+    try {
+      final r = await exec(cmd, args);
+      return r.exitCode == 0 ? '${r.stdout}' : null;
+    } catch (_) {
+      return null; // not installed, or timed out
+    }
+  }
+
+  final busctl = await out('busctl', ['--user', 'list', '--no-pager']);
+  if (busctl != null) return busctl.contains(_secretsName);
+  const dbus = [
+    'call',
+    '--session',
+    '--dest',
+    'org.freedesktop.DBus',
+    '--object-path',
+    '/org/freedesktop/DBus',
+    '--method',
+  ];
+  final names = await out('gdbus', [...dbus, 'org.freedesktop.DBus.ListNames']);
+  if (names == null) return false;
+  if (names.contains(_secretsName)) return true;
+  final activatable = await out('gdbus', [
+    ...dbus,
+    'org.freedesktop.DBus.ListActivatableNames',
+  ]);
+  return activatable?.contains(_secretsName) ?? false;
 }
