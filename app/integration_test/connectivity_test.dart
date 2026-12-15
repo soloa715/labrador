@@ -56,16 +56,39 @@ void main() {
     expect(find.text('sonarr'), findsOneWidget);
 
     Future<void> fetch(String url) async {
-      await t.enterText(find.byKey(const ValueKey('url')), url);
-      await t.tap(find.byKey(const ValueKey('fetch')));
+      // Typing into a desktop text field occasionally doesn't take in CI,
+      // so focus it first and check the text before pressing Fetch.
+      final field = find.byKey(const ValueKey('url'));
+      for (var i = 0; i < 3; i++) {
+        await t.ensureVisible(field);
+        await t.tap(field);
+        await t.pump();
+        await t.enterText(field, url);
+        await t.pump();
+        if (find
+            .descendant(of: field, matching: find.text(url))
+            .evaluate()
+            .isNotEmpty) {
+          break;
+        }
+      }
+      expect(
+        find.descendant(of: field, matching: find.text(url)),
+        findsOneWidget,
+      );
+      final before = c.lastFetch;
+      final button = find.byKey(const ValueKey('fetch'));
+      await t.ensureVisible(button);
+      await t.tap(button);
       await t.pump();
       await pumpUntil(
         t,
-        () => !c.busy && c.lastFetch?.url == url,
+        () => !c.busy && c.lastFetch != null && !identical(c.lastFetch, before),
         describe: () =>
-            'fetching $url; busy=${c.busy} route=${c.core.route('${Uri.parse(url).host}:${Uri.parse(url).port}')} '
+            'fetching $url; busy=${c.busy} last=${c.lastFetch?.url} error=${c.error} '
             'logs=${c.core.logs().reversed.take(15).join(' | ')}',
       );
+      expect(c.lastFetch!.url, url);
     }
 
     await fetch('http://sonarr:8989/');
