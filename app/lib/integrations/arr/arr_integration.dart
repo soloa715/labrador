@@ -302,9 +302,11 @@ class _UpcomingCard extends ConsumerWidget {
       value: ref.watch(arr.upcomingData(serviceId)),
       builder: (context, items) => items.isEmpty
           ? EmptyNote(
-              arr.kind == MediaKind.show
-                  ? 'No episodes airing this week.'
-                  : 'No releases this week.',
+              switch (arr.kind) {
+                MediaKind.show => 'No episodes airing this week.',
+                MediaKind.artist => 'No albums out this week.',
+                MediaKind.movie => 'No releases this week.',
+              },
             )
           : UpcomingList(items: items),
     );
@@ -344,7 +346,11 @@ class UpcomingList extends StatelessWidget {
       children.add(
         ItemRow(
           leading: Icon(
-            u.kind == MediaKind.show ? Icons.tv : Icons.movie_outlined,
+            switch (u.kind) {
+              MediaKind.show => Icons.tv,
+              MediaKind.artist => Icons.album_outlined,
+              MediaKind.movie => Icons.movie_outlined,
+            },
             size: 18,
             color: c.inkMuted,
           ),
@@ -492,13 +498,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           subtitle: [
             if (arr.kind == MediaKind.show)
               '${it.have}/${it.total} episodes'
+            else if (arr.kind == MediaKind.artist)
+              '${it.have}/${it.total} tracks'
             else
               it.have > 0 ? 'Downloaded' : 'Missing',
             if (it.size > 0) formatBytes(it.size),
             if (!it.monitored) 'Not monitored',
             ?it.network,
           ].join(' · '),
-          below: arr.kind == MediaKind.show && it.total > 0
+          below: arr.kind != MediaKind.movie && it.total > 0
               ? ThinProgress(
                   it.have / it.total,
                   color: it.complete ? c.ok : c.brand,

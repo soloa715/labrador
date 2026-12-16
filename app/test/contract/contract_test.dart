@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labrador/integrations/api.dart';
 import 'package:labrador/integrations/arr/arr_integration.dart';
+import 'package:labrador/integrations/arr/lidarr.dart';
 import 'package:labrador/integrations/arr/radarr.dart';
 import 'package:labrador/integrations/arr/sonarr.dart';
 import 'package:labrador/integrations/catalog.dart';
@@ -69,7 +70,8 @@ Future<List<MediaHit>?> lookupOrNull(
   } on ApiException catch (e) {
     if (e.message.contains('resolve') ||
         e.message.contains('SkyHook') ||
-        e.message.contains('radarr.video')) {
+        e.message.contains('radarr.video') ||
+        e.message.contains('lidarr.audio')) {
       markTestSkipped('metadata servers unreachable: ${e.message}');
       return null;
     }
@@ -146,6 +148,10 @@ void arrContract(ArrIntegration arr, String term, String folder) {
 void main() {
   group('Sonarr', skip: skip, () {
     arrContract(SonarrIntegration(), 'The Expanse', '/tv');
+  });
+
+  group('Lidarr', skip: notInLab('lidarr'), () {
+    arrContract(LidarrIntegration(), 'Daft Punk', '/music');
   });
 
   group('Radarr', skip: skip, () {

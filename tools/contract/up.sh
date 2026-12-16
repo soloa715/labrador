@@ -11,7 +11,7 @@
 #   tools/contract/down.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p media/tv media/movies ha
+mkdir -p media/tv media/movies media/music ha
 cp ha.yaml ha/configuration.yaml
 docker compose up -d --quiet-pull
 
@@ -28,6 +28,7 @@ json() { python3 -c "import json,sys; print(json.load(sys.stdin)$1)"; }
 
 wait_for http://127.0.0.1:8989/ping
 wait_for http://127.0.0.1:7878/ping
+wait_for http://127.0.0.1:8686/ping
 wait_for http://127.0.0.1:9696/ping
 wait_for http://127.0.0.1:8096/System/Info/Public
 wait_for http://127.0.0.1:8123/manifest.json
@@ -97,6 +98,11 @@ PK='X-Api-Key: 9a0000000000000000000000000000aa'
   ARR -XPOST http://127.0.0.1:8989/api/v3/rootfolder -H "$SK" -d '{"path":"/tv"}' >/dev/null
 [ "$(ARR http://127.0.0.1:7878/api/v3/rootfolder -H "$RK")" = "[]" ] &&
   ARR -XPOST http://127.0.0.1:7878/api/v3/rootfolder -H "$RK" -d '{"path":"/movies"}' >/dev/null
+LK='X-Api-Key: 11d0000000000000000000000000000a'
+# Lidarr's root folder names its default quality and metadata profiles.
+[ "$(ARR http://127.0.0.1:8686/api/v1/rootfolder -H "$LK")" = "[]" ] &&
+  ARR -XPOST http://127.0.0.1:8686/api/v1/rootfolder -H "$LK" \
+    -d '{"name":"Music","path":"/music","defaultQualityProfileId":1,"defaultMetadataProfileId":1,"defaultMonitorOption":"all","defaultNewItemMonitorOption":"all"}' >/dev/null
 if [ "$(ARR http://127.0.0.1:9696/api/v1/indexer -H "$PK")" = "[]" ]; then
   ARR http://127.0.0.1:9696/api/v1/indexer/schema -H "$PK" | python3 -c '
 import json, sys
@@ -246,6 +252,7 @@ cat > lab.json <<JSON
 {
   "sonarr": {"url": "http://127.0.0.1:8989", "key": "50a0000000000000000000000000000a"},
   "radarr": {"url": "http://127.0.0.1:7878", "key": "7ad0000000000000000000000000000a"},
+  "lidarr": {"url": "http://127.0.0.1:8686", "key": "11d0000000000000000000000000000a"},
   "prowlarr": {"url": "http://127.0.0.1:9696", "key": "9a0000000000000000000000000000aa"},
   "jellyfin": {"url": "$J", "key": "$JKEY"},
   "home-assistant": {"url": "$H", "key": "$HTOK"},

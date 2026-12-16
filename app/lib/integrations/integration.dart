@@ -51,7 +51,8 @@ abstract interface class MediaLibrary {
 
 enum MediaKind {
   show('Show', 'Shows'),
-  movie('Movie', 'Movies');
+  movie('Movie', 'Movies'),
+  artist('Artist', 'Artists');
 
   const MediaKind(this.label, this.plural);
   final String label, plural;

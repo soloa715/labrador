@@ -23,6 +23,14 @@ services:
       RADARR__AUTH__METHOD: External
     volumes: [./media/movies:/movies]
     ports: ["127.0.0.1:7878:7878"]
+  lidarr:
+    image: linuxserver/lidarr:latest
+    environment:
+      <<: *arr
+      LIDARR__AUTH__APIKEY: 11d0000000000000000000000000000a
+      LIDARR__AUTH__METHOD: External
+    volumes: [./media/music:/music]
+    ports: ["127.0.0.1:8686:8686"]
   prowlarr:
     image: linuxserver/prowlarr:latest
     environment:

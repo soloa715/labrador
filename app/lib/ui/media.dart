@@ -71,7 +71,14 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final services = servicesOf(ref, {'sonarr', 'radarr', 'jellyfin'});
+    final services = servicesOf(ref, {
+      'sonarr',
+      'radarr',
+      'lidarr',
+      'jellyfin',
+      'emby',
+      'plex',
+    });
     final managers = _managers(services);
     return PageFrame(
       title: 'Media',

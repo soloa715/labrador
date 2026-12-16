@@ -1,4 +1,5 @@
 import 'adguard/adguard.dart';
+import 'arr/lidarr.dart';
 import 'arr/radarr.dart';
 import 'arr/sonarr.dart';
 import 'docker/docker.dart';
@@ -22,8 +23,10 @@ import 'uptime_kuma/uptime_kuma.dart';
 final List<Integration> integrations = [
   HomeAssistantIntegration(),
   JellyfinIntegration(),
+  EmbyIntegration(),
   SonarrIntegration(),
   RadarrIntegration(),
+  LidarrIntegration(),
   ProwlarrIntegration(),
   QbittorrentIntegration(),
   SabnzbdIntegration(),
