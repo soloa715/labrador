@@ -93,6 +93,7 @@ class IntegrationManifest {
     this.authHint,
     this.usernameLabel,
     this.secretLabel = 'API key',
+    this.loginPath,
     this.hasWebUi = true,
     this.webPath = '/',
     this.level = 1,
@@ -124,6 +125,10 @@ class IntegrationManifest {
 
   /// What the secret is called in the editor: API key, password, token.
   final String secretLabel;
+
+  /// [AuthKind.login]: the form a Labrador server fills in with the user
+  /// name and password (fields `username` and `password`).
+  final String? loginPath;
   final bool hasWebUi;
   final String webPath;
 

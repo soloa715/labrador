@@ -71,6 +71,7 @@ class ServiceInstance {
     this.trustSelfSigned = false,
     this.pinned = true,
     this.options = const {},
+    this.shared = false,
   });
 
   factory ServiceInstance.create({
@@ -97,6 +98,7 @@ class ServiceInstance {
     trustSelfSigned: j['trustSelfSigned'] as bool? ?? false,
     pinned: j['pinned'] as bool? ?? true,
     options: (j['options'] as Map?)?.cast<String, Object?>() ?? const {},
+    shared: j['shared'] as bool? ?? false,
   );
 
   final String id;
@@ -114,6 +116,17 @@ class ServiceInstance {
   /// entities pinned to Home (`pinnedEntities`).
   final Map<String, Object?> options;
 
+  /// Options this device sets for itself, kept when a shared service is
+  /// refreshed from the server.
+  Map<String, Object?> get localOptions => {
+    for (final k in const ['pinnedEntities'])
+      if (options.containsKey(k)) k: options[k],
+  };
+
+  /// Comes from the Labrador server this device joined: requests go
+  /// through the server, which holds the keys.
+  final bool shared;
+
   List<String> stringList(String key) => [
     for (final v in options[key] as List? ?? const []) '$v',
   ];
@@ -127,6 +140,7 @@ class ServiceInstance {
     bool? trustSelfSigned,
     bool? pinned,
     Map<String, Object?>? options,
+    bool? shared,
   }) => ServiceInstance(
     id: id,
     integrationId: integrationId ?? this.integrationId,
@@ -135,6 +149,7 @@ class ServiceInstance {
     trustSelfSigned: trustSelfSigned ?? this.trustSelfSigned,
     pinned: pinned ?? this.pinned,
     options: options ?? this.options,
+    shared: shared ?? this.shared,
   );
 
   Map<String, Object?> toJson() => {
@@ -145,6 +160,7 @@ class ServiceInstance {
     'trustSelfSigned': trustSelfSigned,
     'pinned': pinned,
     if (options.isNotEmpty) 'options': options,
+    if (shared) 'shared': true,
   };
 
   static final _rand = Random.secure();
@@ -198,6 +214,53 @@ class ConnectionSettings {
   };
 }
 
+/// The Labrador server this device joined. Its device token is in the
+/// keychain under [LabServerLink.tokenKey].
+class LabServerLink {
+  const LabServerLink({
+    required this.url,
+    required this.name,
+    required this.role,
+    required this.memberId,
+  });
+
+  factory LabServerLink.fromJson(Map<String, Object?> j) => LabServerLink(
+    url: j['url'] as String,
+    name: j['name'] as String? ?? 'Home',
+    role: j['role'] as String? ?? 'member',
+    memberId: j['memberId'] as String? ?? '',
+  );
+
+  static const tokenKey = 'labrador-server/token';
+
+  final String url;
+  final String name;
+
+  /// admin, member or viewer.
+  final String role;
+  final String memberId;
+
+  bool get isAdmin => role == 'admin';
+
+  /// Where a shared service's requests go.
+  String proxyUrl(String serviceId) =>
+      '${url.replaceFirst(RegExp(r'/+$'), '')}/proxy/$serviceId';
+
+  LabServerLink copyWith({String? name, String? role}) => LabServerLink(
+    url: url,
+    name: name ?? this.name,
+    role: role ?? this.role,
+    memberId: memberId,
+  );
+
+  Map<String, Object?> toJson() => {
+    'url': url,
+    'name': name,
+    'role': role,
+    'memberId': memberId,
+  };
+}
+
 enum ThemePref { system, dark, light }
 
 /// Everything the app saves on the device (not secrets).
@@ -207,6 +270,7 @@ class AppConfig {
     this.connection = const ConnectionSettings(),
     this.services = const [],
     this.theme = ThemePref.dark,
+    this.server,
   });
 
   factory AppConfig.fromJson(Map<String, Object?> j) => AppConfig(
@@ -219,6 +283,9 @@ class AppConfig {
         ServiceInstance.fromJson((s as Map).cast<String, Object?>()),
     ],
     theme: ThemePref.values.asNameMap()[j['theme']] ?? ThemePref.dark,
+    server: j['server'] is Map
+        ? LabServerLink.fromJson((j['server'] as Map).cast<String, Object?>())
+        : null,
   );
 
   /// Version of this file's format.
@@ -228,17 +295,20 @@ class AppConfig {
   final ConnectionSettings connection;
   final List<ServiceInstance> services;
   final ThemePref theme;
+  final LabServerLink? server;
 
   AppConfig copyWith({
     bool? onboarded,
     ConnectionSettings? connection,
     List<ServiceInstance>? services,
     ThemePref? theme,
+    LabServerLink? Function()? server,
   }) => AppConfig(
     onboarded: onboarded ?? this.onboarded,
     connection: connection ?? this.connection,
     services: services ?? this.services,
     theme: theme ?? this.theme,
+    server: server != null ? server() : this.server,
   );
 
   Map<String, Object?> toJson() => {
@@ -247,5 +317,6 @@ class AppConfig {
     'connection': connection.toJson(),
     'services': [for (final s in services) s.toJson()],
     'theme': theme.name,
+    if (server != null) 'server': server!.toJson(),
   };
 }

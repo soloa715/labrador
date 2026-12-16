@@ -61,12 +61,24 @@ Map<String, String> authHeaders(
 
 /// L1 health: tries the service's addresses in order and reports the first
 /// that answers, with its latency and (where the API offers it) version.
+///
+/// A shared service is checked through the Labrador server, which adds
+/// the key: pass the server's [via] address for it and the device token.
 Future<HealthResult> checkHealth(
   ServiceInstance s, {
   required ClientFactory clients,
   String? credential,
+  ({String url, String token})? via,
 }) async {
   final m = manifestFor(s.integrationId);
+  if (via != null) {
+    s = s.copyWith(
+      addresses: [ServiceAddress(via.url, kind: AddressKind.public)],
+    );
+  }
+  Map<String, String> headers() => via != null
+      ? {'X-Labrador-Token': via.token}
+      : authHeaders(m, credential);
   if (s.addresses.isEmpty) {
     return HealthResult(health: Health.unknown, detail: 'No address');
   }
@@ -81,19 +93,20 @@ Future<HealthResult> checkHealth(
       final r = await labGet(
         client,
         joinUrl(a.url, m.healthPath),
-        headers: authHeaders(m, credential),
+        headers: headers(),
         timeout: a.kind == AddressKind.lan
             ? const Duration(seconds: 3)
             : const Duration(seconds: 10),
       );
       String? version;
       final v = m.version;
-      if (v != null && (!v.needsAuth || (credential ?? '').isNotEmpty)) {
+      if (v != null &&
+          (!v.needsAuth || via != null || (credential ?? '').isNotEmpty)) {
         try {
           final vr = await labGet(
             client,
             joinUrl(a.url, v.path),
-            headers: authHeaders(m, credential),
+            headers: headers(),
           );
           if (vr.status == 200) {
             final got = jsonPath(vr.json(), v.field);
@@ -104,7 +117,10 @@ Future<HealthResult> checkHealth(
         }
       }
       final keyed = (credential ?? '').isNotEmpty;
+      final fromServer = via != null && r.headers['x-labrador-server'] != null;
       final (health, label) = switch (r.status) {
+        401 when fromServer => (Health.degraded, 'Not on server'),
+        502 when fromServer => (Health.down, 'Server can\'t reach it'),
         401 || 403 when keyed && m.auth != AuthKind.none => (
           Health.degraded,
           'Key rejected',

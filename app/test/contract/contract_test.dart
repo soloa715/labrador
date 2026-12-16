@@ -22,6 +22,8 @@ import 'package:labrador/integrations/portainer/portainer.dart';
 import 'package:labrador/integrations/prowlarr/prowlarr.dart';
 import 'package:labrador/integrations/qbittorrent/qbittorrent.dart';
 import 'package:labrador/integrations/sabnzbd/sabnzbd.dart';
+import 'package:labrador/model/service.dart';
+import 'package:labrador/server/lab_server.dart';
 import 'package:labrador/state/services.dart' as services;
 
 Map<String, Object?>? _loadLab() {
@@ -34,9 +36,9 @@ Map<String, Object?>? _loadLab() {
 }
 
 final lab = _loadLab();
-final skip = lab == null
+final String? skip = lab == null
     ? 'contract lab is not running (tools/contract/up.sh)'
-    : false;
+    : null;
 
 String url(String id) => (lab![id] as Map)['url'] as String;
 
@@ -381,6 +383,7 @@ void main() {
 
   downloadsContract();
   serversContract();
+  serverContract();
 }
 
 void downloadsContract() {
@@ -613,6 +616,160 @@ void serversContract() {
         throwsA(
           isA<ApiException>().having((e) => e.unauthorized, 'auth', isTrue),
         ),
+      );
+    });
+  });
+}
+
+/// A real labrador-server between the app code and the real apps: the
+/// admin shares the lab, a member uses it without any keys.
+void serverContract() {
+  group('Labrador server', skip: skip ?? lab?['labrador-server'] == null, () {
+    late LabServerClient admin;
+    late String memberToken, viewerToken;
+    final ids = [
+      'sonarr',
+      'jellyfin',
+      'home-assistant',
+      'qbittorrent',
+      'sabnzbd',
+      'docker',
+    ];
+    String serverUrl() => (lab!['labrador-server'] as Map)['url'] as String;
+
+    ServiceApi via(String id, String token) => ServiceApi(
+      base: '${serverUrl()}/proxy/$id',
+      transport: HttpTransport(HttpClient.new),
+      headers: {labTokenHeader: token},
+      username: 'ignored',
+    );
+
+    setUpAll(() async {
+      final t = HttpTransport(HttpClient.new);
+      final s = (lab!['labrador-server'] as Map);
+      final c = LabServerClient(serverUrl(), t);
+      expect((await c.info()).needsSetup, isTrue);
+      final (adminToken, me, _) = await c.enter(
+        s['setupCode'] as String,
+        'contract admin',
+        setup: true,
+      );
+      expect(me.role, 'admin');
+      admin = LabServerClient(serverUrl(), t, token: adminToken);
+      final services = [
+        for (final id in ids)
+          ServiceInstance(
+            id: id,
+            integrationId: id,
+            name: manifestFor(id).name,
+            addresses: [ServiceAddress(url(id))],
+            options: {
+              if ((lab![id] as Map)['username'] case final String u)
+                'username': u,
+            },
+          ),
+      ];
+      final creds = <String, Map<String, Object?>>{};
+      for (final s in services) {
+        final cred = serverCredentials(
+          manifestFor(s.id),
+          (lab![s.id] as Map)['key'] as String?,
+          username: s.options['username'] as String?,
+        );
+        if (cred != null) creds[s.id] = cred;
+      }
+      await admin.publish(services, creds);
+      Future<String> join(String role) async {
+        final inv = await admin.createInvite(role: role);
+        final (tok, m, name) = await LabServerClient(
+          serverUrl(),
+          t,
+        ).enter(inv.code!, 'contract $role', setup: false);
+        expect(m.role, role);
+        expect(name, 'Contract lab');
+        return tok;
+      }
+
+      memberToken = await join('member');
+      viewerToken = await join('viewer');
+    });
+
+    test('members get every service, and no keys', () async {
+      final member = LabServerClient(
+        serverUrl(),
+        HttpTransport(HttpClient.new),
+        token: memberToken,
+      );
+      final got = await member.services();
+      expect(got.map((s) => s.id), ids);
+      expect(got.every((s) => s.shared), isTrue);
+      final raw = await member.api.send('GET', '/api/services');
+      for (final id in ids) {
+        final key = (lab![id] as Map)['key'] as String?;
+        if (key != null) expect(raw.body, isNot(contains(key)));
+      }
+    });
+
+    test('Sonarr, Jellyfin and Home Assistant through the server', () async {
+      final m = await SonarrIntegration().dashboard(via('sonarr', memberToken));
+      expect(m.map((e) => e.label), contains('Missing'));
+      final n = await JellyfinClient(via('jellyfin', memberToken)).counts();
+      expect(n['MovieCount'], 1);
+      final h = await HomeAssistantIntegration().dashboard(
+        via('home-assistant', memberToken),
+      );
+      expect(h.first.label, 'Lights on');
+    });
+
+    test('qBittorrent signs in through the server with its password', () async {
+      final s = await QbittorrentIntegration().downloads(
+        via('qbittorrent', memberToken),
+      );
+      expect(s.items, isNotEmpty);
+    });
+
+    test('SABnzbd key in the URL, and Docker, through the server', () async {
+      final s = await SabnzbdIntegration().downloads(
+        via('sabnzbd', memberToken),
+      );
+      expect(s.items, isNotEmpty);
+      final w = await DockerIntegration().workloads(via('docker', memberToken));
+      expect(w.map((e) => e.name), contains('labrador-contract-scratch-1'));
+    });
+
+    test('a member can act; a viewer can only look', () async {
+      final scratch = (await DockerIntegration().workloads(
+        via('docker', memberToken),
+      )).singleWhere((w) => w.name == 'labrador-contract-scratch-1');
+      await DockerIntegration().act(
+        via('docker', memberToken),
+        scratch,
+        WorkloadAction.restart,
+      );
+      expect(
+        (await DockerIntegration().workloads(via('docker', viewerToken)))
+            .length,
+        greaterThan(5),
+      );
+      await expectLater(
+        DockerIntegration().act(
+          via('docker', viewerToken),
+          scratch,
+          WorkloadAction.restart,
+        ),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
+      );
+    });
+
+    test('a removed member is out at once', () async {
+      final members = await admin.members();
+      final viewer = members.singleWhere((m) => m.name == 'contract viewer');
+      await admin.removeMember(viewer.id);
+      await expectLater(
+        Future.sync(
+          () => SonarrIntegration().dashboard(via('sonarr', viewerToken)),
+        ),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)),
       );
     });
   });

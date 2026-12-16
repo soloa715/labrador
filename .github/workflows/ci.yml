@@ -146,6 +146,9 @@ jobs:
         run: gcc --version
       - working-directory: app
         run: flutter build windows --release
+      - name: Updater swaps the files and restarts (PowerShell)
+        working-directory: app
+        run: flutter test test/update
       - uses: actions/upload-artifact@v5
         with:
           name: labrador-windows-x64
@@ -153,7 +156,10 @@ jobs:
 
   macos:
     name: macOS app
-    runs-on: macos-latest
+    # GitHub keeps failing to find an Apple-silicon runner for this repo
+    # ("not acquired… due to capacity constraints"), so build on Intel.
+    # Flutter's release build is universal either way.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
@@ -164,6 +170,9 @@ jobs:
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
       - working-directory: app
         run: flutter build macos --release
+      - name: Updater swaps the app bundle
+        working-directory: app
+        run: flutter test test/update
       - run: cd app/build/macos/Build/Products/Release && ditto -c -k --keepParent labrador.app labrador-macos.zip
       - uses: actions/upload-artifact@v5
         with:
