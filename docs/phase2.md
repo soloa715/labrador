@@ -135,6 +135,14 @@ The Labrador server shares all of them, including Navidrome's query sign-in.
 
 Tests added: 6 screen tests with recorded responses, file-format tests for the new counting, a server test for the Subsonic sign-in, and contract tests against real Lidarr, Bazarr, Navidrome and Audiobookshelf in the lab (directly, and Navidrome and Audiobookshelf through the server). Emby isn't in the lab (its setup wizard can't be scripted reliably), so it's tested against recorded responses; it uses the same calls as Jellyfin, which is. The file-based apps are checked against each app's source for the fields they read.
 
+## Fifth slice: ad blocking and Wake-on-LAN on the Network tab
+
+- **DNS ad blocking**: every Pi-hole and AdGuard Home in one card on the Network tab, each with an on/off switch and today's queries and blocked share. Turning one off asks for how long: 5 minutes, 1 hour, or until you turn it back on. The full numbers and most-blocked domains stay on each app's own screen.
+- **Wake-on-LAN**: add a PC or server with its MAC address (any common spelling), and an optional broadcast address and port, then wake it with one button. On a device linked to a Labrador server the packet is sent by the server, which sits on the home network, so it works from anywhere; otherwise it's sent from the device itself, which works on the home network. Each device can be switched to send it locally instead.
+- **Server**: new `POST /api/wake` (admins and members; view-only members can't). The server needs `--network host` for the packet to reach the LAN, which the setup prompt already uses.
+
+Tests added: MAC parsing and the magic packet (app and server), a real UDP send on loopback (both), saving devices with the config, adding and waking a device from the Network tab locally and through the server, editing and removing it, and pausing Pi-hole for an hour from the Network tab.
+
 ## Next in Phase 2
 
 Public-URL extras (client certificates, Cloudflare Access), then the closed beta.

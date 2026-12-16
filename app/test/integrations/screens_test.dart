@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labrador/app.dart';
 import 'package:labrador/data/secrets.dart';
@@ -152,25 +153,31 @@ Future<ProviderContainer> pump(
   Size size = const Size(1200, 900),
   Map<String, String> keys = const {},
   FakeBackend? backend,
+  AppConfig? config,
+  MemorySecretStore? secrets,
+  List<Override> extra = const [],
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final secrets = MemorySecretStore();
+  secrets ??= MemorySecretStore();
   for (final s in services) {
     await secrets.write(s.secretKey, keys[s.id] ?? 'key-${s.id}');
   }
   await t.pumpWidget(
     ProviderScope(
-      overrides: overridesFor(
-        config: AppConfig(onboarded: true, services: services),
-        secrets: secrets,
-        transport: transport,
-        backend: backend,
-        health: {
-          for (final s in services) s.id: healthy(s.addresses.first.url),
-        },
-      ),
+      overrides: [
+        ...overridesFor(
+          config: config ?? AppConfig(onboarded: true, services: services),
+          secrets: secrets,
+          transport: transport,
+          backend: backend,
+          health: {
+            for (final s in services) s.id: healthy(s.addresses.first.url),
+          },
+        ),
+        ...extra,
+      ],
       child: const LabradorApp(),
     ),
   );

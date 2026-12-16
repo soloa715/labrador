@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'wake.dart';
+
 /// Which path an address takes. Labrador tries a service's addresses in
 /// order and uses the first that answers, so one setup works at home and
 /// away.
@@ -303,6 +305,7 @@ class AppConfig {
     this.services = const [],
     this.theme = ThemePref.dark,
     this.server,
+    this.wakeTargets = const [],
   });
 
   factory AppConfig.fromJson(Map<String, Object?> j) => AppConfig(
@@ -318,6 +321,10 @@ class AppConfig {
     server: j['server'] is Map
         ? LabServerLink.fromJson((j['server'] as Map).cast<String, Object?>())
         : null,
+    wakeTargets: [
+      for (final w in j['wake'] as List? ?? const [])
+        if (w is Map) WakeTarget.fromJson(w.cast<String, Object?>()),
+    ],
   );
 
   /// Version of this file's format.
@@ -329,18 +336,23 @@ class AppConfig {
   final ThemePref theme;
   final LabServerLink? server;
 
+  /// Devices to wake with Wake-on-LAN (Network tab).
+  final List<WakeTarget> wakeTargets;
+
   AppConfig copyWith({
     bool? onboarded,
     ConnectionSettings? connection,
     List<ServiceInstance>? services,
     ThemePref? theme,
     LabServerLink? Function()? server,
+    List<WakeTarget>? wakeTargets,
   }) => AppConfig(
     onboarded: onboarded ?? this.onboarded,
     connection: connection ?? this.connection,
     services: services ?? this.services,
     theme: theme ?? this.theme,
     server: server != null ? server() : this.server,
+    wakeTargets: wakeTargets ?? this.wakeTargets,
   );
 
   Map<String, Object?> toJson() => {
@@ -350,5 +362,7 @@ class AppConfig {
     'services': [for (final s in services) s.toJson()],
     'theme': theme.name,
     if (server != null) 'server': server!.toJson(),
+    if (wakeTargets.isNotEmpty)
+      'wake': [for (final w in wakeTargets) w.toJson()],
   };
 }

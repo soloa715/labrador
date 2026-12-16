@@ -284,7 +284,10 @@ String formatBytes(num bytes) {
 
 String formatDuration(Duration d) {
   if (d.inDays > 0) return '${d.inDays} d ${d.inHours % 24} h';
-  if (d.inHours > 0) return '${d.inHours} h ${d.inMinutes % 60} min';
+  if (d.inHours > 0) {
+    final m = d.inMinutes % 60;
+    return m == 0 ? '${d.inHours} h' : '${d.inHours} h $m min';
+  }
   if (d.inMinutes > 0) return '${d.inMinutes} min';
   return '${d.inSeconds} s';
 }

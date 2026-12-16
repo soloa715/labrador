@@ -75,6 +75,7 @@ When the server is on a tailnet (`TS_AUTHKEY`), the invite can **include Tailsca
 | --- | --- | --- | --- |
 | See every shared service, live numbers, queues, logs | ✓ | ✓ | ✓ |
 | Pause downloads, add shows, restart containers, toggle lights | ✓ | ✓ | |
+| Wake a sleeping PC or server (Wake-on-LAN) | ✓ | ✓ | |
 | Share services, invite, manage members | ✓ | | |
 
 View-only members can send only reads (GET and HEAD) through the server, plus sign-in requests to apps that need them (qBittorrent).
@@ -87,7 +88,7 @@ View-only members can send only reads (GET and HEAD) through the server, plus si
 - Setup and invite codes are 12 characters (about 59 bits), and each address gets 10 tries a minute.
 - Web UIs (opening an app's own page) still go straight to the service's address, so members need a route to it for that. Native screens work through the server.
 
-API (all JSON; `X-Labrador-Token` on everything but the first three): `GET /api/info`, `POST /api/setup`, `POST /api/join`, `GET /api/me`, `DELETE /api/me`, `GET|PUT /api/services`, `GET|POST /api/invites`, `DELETE /api/invites/{id}`, `GET /api/members`, `PATCH|DELETE /api/members/{id}`, any method on `/proxy/{service}/{path}`.
+API (all JSON; `X-Labrador-Token` on everything but the first three): `GET /api/info`, `POST /api/setup`, `POST /api/join`, `GET /api/me`, `DELETE /api/me`, `GET|PUT /api/services`, `GET|POST /api/invites`, `DELETE /api/invites/{id}`, `GET /api/members`, `PATCH|DELETE /api/members/{id}`, `POST /api/wake` (`{"mac", "broadcast", "port"}`: sends a Wake-on-LAN packet from the server's network; needs `--network host` in Docker), any method on `/proxy/{service}/{path}`.
 
 ## Tested
 

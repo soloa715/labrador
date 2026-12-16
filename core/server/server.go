@@ -87,6 +87,7 @@ func (s *Server) init() {
 		m.HandleFunc("GET /api/invites", s.auth(RoleAdmin, s.invites))
 		m.HandleFunc("POST /api/invites", s.auth(RoleAdmin, s.createInvite))
 		m.HandleFunc("DELETE /api/invites/{id}", s.auth(RoleAdmin, s.revokeInvite))
+		m.HandleFunc("POST /api/wake", s.auth(RoleViewer, s.wake))
 		m.HandleFunc("/proxy/{id}/{path...}", s.auth(RoleViewer, s.relay))
 		m.HandleFunc("/proxy/{id}", s.auth(RoleViewer, s.relay))
 		s.mux = m
