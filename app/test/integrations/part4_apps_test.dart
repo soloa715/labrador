@@ -164,6 +164,13 @@ void main() {
           },
         ],
       },
+      'GET /api/system/tasks': {
+        'data': [
+          {'job_id': 'wanted_search_missing_subtitles_series'},
+          {'job_id': 'wanted_search_missing_subtitles_movies'},
+          {'job_id': 'check_health'},
+        ],
+      },
       'POST /api/system/tasks': null,
     });
     await pump(t, services: [bazarr], transport: tr);
@@ -173,6 +180,8 @@ void main() {
     expect(find.text('and 3 more'), findsOneWidget);
     expect(find.text('Arrival'), findsOneWidget);
     expect(find.text('OpenSubtitles.com: Too many requests'), findsOneWidget);
+    // Not scheduled in this Bazarr, so no button for it.
+    expect(find.byKey(const ValueKey('bazarrUpgrade')), findsNothing);
     await t.tap(find.byKey(const ValueKey('bazarrSearchEpisodes')));
     await settle(t);
     final run = tr.calls('POST', '/api/system/tasks').single;

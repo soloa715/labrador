@@ -414,7 +414,12 @@ void musicAndBooksContract() {
       await c.health();
       expect((await c.episodes()).total, greaterThanOrEqualTo(0));
       expect((await c.movies()).total, greaterThanOrEqualTo(0));
-      await c.runTask('upgrade_subtitles');
+      // The lab's Bazarr has no Sonarr or Radarr, so only its own
+      // housekeeping tasks exist; running one of those must work.
+      final tasks = await c.tasks();
+      expect(tasks, contains('check_health'));
+      expect(tasks, isNot(contains('wanted_search_missing_subtitles_series')));
+      await c.runTask('check_health');
       final m = await BazarrIntegration().dashboard(apiFor('bazarr'));
       expect(m.first.label, 'Episodes missing subs');
     });

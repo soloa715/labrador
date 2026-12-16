@@ -73,7 +73,15 @@ class BazarrClient {
     ]);
   }
 
-  /// Runs one of Bazarr's scheduled tasks now.
+  /// The ids of Bazarr's scheduled tasks. Which exist depends on its
+  /// settings: the subtitle searches only with Sonarr or Radarr set up.
+  Future<Set<String>> tasks() async => {
+    for (final t in (await api.get('/api/system/tasks')).asMap.list('data'))
+      t.asMap.str('job_id'),
+  };
+
+  /// Runs one of Bazarr's scheduled tasks now (one [tasks] lists; any
+  /// other id is a server error).
   Future<void> runTask(String id) =>
       api.post('/api/system/tasks', query: {'taskid': id});
 }
@@ -91,6 +99,7 @@ class BazarrIntegration extends Integration {
     poll: const Duration(seconds: 60),
   );
   late final healthData = serviceData((api) => BazarrClient(api).health());
+  late final tasksData = serviceData((api) => BazarrClient(api).tasks());
   late final episodesData = serviceData((api) => BazarrClient(api).episodes());
   late final moviesData = serviceData((api) => BazarrClient(api).movies());
 
@@ -130,6 +139,7 @@ class _Actions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final badges = ref.watch(b.badgesData(serviceId)).value;
+    final tasks = ref.watch(b.tasksData(serviceId)).value ?? const {};
     Widget task(String key, String label, String task, IconData icon) =>
         OutlinedButton.icon(
           key: ValueKey(key),
@@ -145,26 +155,29 @@ class _Actions extends ConsumerWidget {
         );
     return ActionBar(
       children: [
-        if ((badges?.integer('episodes') ?? 0) > 0)
+        if ((badges?.integer('episodes') ?? 0) > 0 &&
+            tasks.contains('wanted_search_missing_subtitles_series'))
           task(
             'bazarrSearchEpisodes',
             'Search episodes',
             'wanted_search_missing_subtitles_series',
             Icons.subtitles_outlined,
           ),
-        if ((badges?.integer('movies') ?? 0) > 0)
+        if ((badges?.integer('movies') ?? 0) > 0 &&
+            tasks.contains('wanted_search_missing_subtitles_movies'))
           task(
             'bazarrSearchMovies',
             'Search movies',
             'wanted_search_missing_subtitles_movies',
             Icons.subtitles_outlined,
           ),
-        task(
-          'bazarrUpgrade',
-          'Upgrade subtitles',
-          'upgrade_subtitles',
-          Icons.upgrade,
-        ),
+        if (tasks.contains('upgrade_subtitles'))
+          task(
+            'bazarrUpgrade',
+            'Upgrade subtitles',
+            'upgrade_subtitles',
+            Icons.upgrade,
+          ),
       ],
     );
   }
