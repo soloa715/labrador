@@ -323,7 +323,7 @@ class _FakeUpdater extends Updater {
       tag: 'v$version',
       page: 'https://github.com/soloa715/labrador/releases/tag/v$version',
       notes: '',
-      assets: {'labrador-linux-x64.tar.gz': Uri.parse('https://example/x')},
+      assets: {'labrador-linux-amd64.deb': Uri.parse('https://example/x')},
     );
   }
 }

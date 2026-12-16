@@ -9,9 +9,9 @@ Downloads are on the [latest release](https://github.com/soloa715/labrador/relea
 | Device | File | First run |
 | --- | --- | --- |
 | Android phone or tablet | `labrador-android-arm64-v8a.apk` (old 32-bit phones: `armeabi-v7a`; Chromebooks: `x86_64`) | Open the file. Android asks once to allow installing apps from your browser or file app: allow it, then Install. Play Protect may say it doesn't know the app: choose "Install anyway". |
-| Windows 10 or 11 | `labrador-windows-x64.zip` | Unzip into a folder you own (Documents or Desktop, not Program Files, so updates can replace it) and run `labrador.exe`. If SmartScreen appears: More info, Run anyway. |
-| macOS 14 or later (Apple silicon or Intel) | `labrador-macos.zip` | Unzip and move `labrador.app` to Applications. The first time, right-click it and choose Open, then Open again. If macOS still refuses: System Settings, Privacy & Security, Open Anyway. |
-| Linux x64 (Debian 12+, Ubuntu 22.04+) | `labrador-linux-x64.tar.gz` | `tar xzf labrador-linux-x64.tar.gz && ./bundle/labrador`. It needs GTK 3 (`sudo apt install libgtk-3-0`). To keep keys after closing the app, a keyring must be running (GNOME Keyring or KWallet; `sudo apt install gnome-keyring libsecret-1-0` on a minimal desktop). |
+| Windows 10 or 11 | `labrador-windows-x64-setup.exe` | Run it. If SmartScreen appears: More info, Run anyway. It installs for you only (no admin prompt) and adds Labrador to the Start menu. Uninstall from Settings, Apps. |
+| macOS 14 or later (Apple silicon or Intel) | `labrador-macos.dmg` | Open it and drag Labrador to Applications. The first time, right-click Labrador and choose Open, then Open again. If macOS still refuses: System Settings, Privacy & Security, Open Anyway. |
+| Debian 12+ or Ubuntu 22.04+ (x64) | `labrador-linux-amd64.deb` | Double-click it to open in the software installer, or `sudo apt install ./labrador-linux-amd64.deb`. Then start Labrador from the menu. To keep keys after closing the app, a keyring must be running (GNOME Keyring or KWallet; the package recommends one). |
 
 iPhone and iPad aren't supported.
 
@@ -43,8 +43,8 @@ These are the parts that most need real labs:
 The app checks for a new release when it starts and twice a day. Press **Install** on the banner or in Settings, Updates.
 
 - Android opens its installer; confirm.
-- Windows, macOS and Linux download, check, replace the app and restart it. Your services and keys are kept.
-- If the app's folder can't be written (Program Files, a system package), the button opens the release page instead; download it by hand.
+- Windows and macOS download and check the new installer, install it and restart. Linux asks for your password, then installs the new package. Your services and keys are kept.
+- If you installed Labrador for all users on Windows, the button opens the release page instead; download it by hand.
 
 ## 5. Report a problem
 
