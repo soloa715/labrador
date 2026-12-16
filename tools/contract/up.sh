@@ -191,6 +191,47 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
+# Pi-hole: the password is set from the environment.
+wait_for http://127.0.0.1:8053/admin/
+
+# AdGuard Home: finish its first-run setup with a user and password.
+AG=http://127.0.0.1:3003
+wait_for $AG/
+if curl -fsS $AG/control/install/get_addresses >/dev/null 2>&1; then
+  curl -fsS -XPOST $AG/control/install/configure -H "$CT" -d '{
+    "web": {"ip": "0.0.0.0", "port": 3000},
+    "dns": {"ip": "0.0.0.0", "port": 53},
+    "username": "admin", "password": "labrador-test"}' >/dev/null
+  wait_for_auth() { for _ in $(seq 1 30); do curl -fsS -u admin:labrador-test $AG/control/status >/dev/null && return; sleep 1; done; }
+  wait_for_auth
+fi
+
+# Nextcloud: installs itself with the admin from the environment (slow).
+NC=http://127.0.0.1:8090
+for _ in $(seq 1 90); do
+  curl -fsS $NC/status.php 2>/dev/null | grep -q '"installed":true' && break
+  sleep 3
+done
+
+# Seerr: first-run setup signs in with the lab's Jellyfin user, which
+# makes it Seerr's admin; then read its API key.
+SE=http://127.0.0.1:5055
+wait_for $SE/api/v1/status
+SJ=$(mktemp)
+if curl -fsS -c "$SJ" -XPOST $SE/api/v1/auth/jellyfin -H "$CT" -d '{
+    "username": "labrador", "password": "labrador-test", "email": "lab@example.com",
+    "hostname": "jellyfin", "port": 8096, "useSsl": false, "urlBase": "", "serverType": 2}' >/dev/null; then
+  curl -fsS -b "$SJ" -XPOST $SE/api/v1/settings/initialize >/dev/null || true
+  SEKEY=$(curl -fsS -b "$SJ" $SE/api/v1/settings/main | json '["apiKey"]')
+else
+  echo "warning: Seerr setup failed; its contract tests will be skipped" >&2
+  curl -sS -XPOST $SE/api/v1/auth/jellyfin -H "$CT" -d '{"username":"labrador","password":"labrador-test","email":"lab@example.com","hostname":"jellyfin","port":8096,"useSsl":false,"urlBase":"","serverType":2}' >&2 || true
+  SEKEY=
+fi
+rm -f "$SJ"
+SELINE=
+[ -n "$SEKEY" ] && SELINE="\"seerr\": {\"url\": \"$SE\", \"key\": \"$SEKEY\"},"
+
 # Labrador server: the real binary on this machine, fresh each time.
 LS=http://127.0.0.1:8470
 [ -f labrador-server.pid ] && kill "$(cat labrador-server.pid)" 2>/dev/null || true
@@ -212,6 +253,10 @@ cat > lab.json <<JSON
   "sabnzbd": {"url": "$S", "key": "$SKEY"},
   "docker": {"url": "http://127.0.0.1:2375"},
   "portainer": {"url": "$P", "key": "$PKEY"},
+  "pihole": {"url": "http://127.0.0.1:8053", "key": "labrador-test"},
+  "adguard-home": {"url": "$AG", "key": "labrador-test", "username": "admin"},
+  "nextcloud": {"url": "$NC", "key": "labrador-test", "username": "admin"},
+$SELINE
   "labrador-server": {"url": "$LS", "setupCode": "TEST-SETU-PCOD"}
 }
 JSON

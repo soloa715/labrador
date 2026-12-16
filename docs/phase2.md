@@ -83,6 +83,34 @@ Tests added: 8 screen tests with recorded responses (including Proxmox and qBitt
 
 Running against the real apps caught: qBittorrent 5 answering a good sign-in with 204 and no body, SABnzbd silently ignoring a speed limit without a line speed, and SABnzbd 5 using plain UUIDs for job ids.
 
+## Third slice: requests, more apps and a file format
+
+- **Pi-hole and AdGuard Home**: queries, blocked share, top blocked domains, and pause blocking for 5 minutes or an hour, or turn it off and on. Home shows queries and the blocked share.
+- **Plex**: libraries with item counts, who is watching, recently added, search, and scan one library or all. Plex counts in the Media tab alongside Jellyfin.
+- **Immich**: photos, videos and storage used, and its background jobs with pause and resume.
+- **Nextcloud**: your quota, and for admins the server's users, files and storage.
+- **Uptime Kuma**: every monitor with its status and response time, down ones first, read from its `/metrics` endpoint.
+- **Seerr** (and Jellyseerr/Overseerr): pending requests with approve and decline, and a search screen to request a film or a whole series.
+- **Any other app** can be added with one JSON file describing its numbers and buttons ([integrations.md](integrations.md)). Glances, Paperless-ngx and Tautulli ship as the first three.
+
+How each new app signs in:
+
+| App | Sign-in | Notes |
+| --- | --- | --- |
+| Pi-hole 6 | Web password. Labrador signs in for a session (`X-FTL-SID`) and signs in again when it expires. | Pi-hole 5's old API isn't supported. |
+| AdGuard Home | Admin user name and password (basic auth). | |
+| Plex | `X-Plex-Token`. | Found by opening any item's XML in Plex Web. |
+| Immich | API key (`x-api-key`). | Totals across users need an admin's key; others see storage and jobs only. |
+| Nextcloud | User name and an app password (Personal settings, Security). | Server numbers need an admin and the bundled Server info app. |
+| Uptime Kuma | API key, as basic auth with no user name, which is what `/metrics` expects. | Made under Settings, API Keys. |
+| Seerr | API key (`X-Api-Key`). | |
+
+The Labrador server handles every new sign-in too: Pi-hole's session login runs on the server, and the keys still never leave it. A viewer can see Pi-hole's numbers but can't pause blocking.
+
+Tests added: 7 screen tests with recorded responses for the seven apps, 7 tests for the file format (including recorded answers from real Glances 4.5), a server test for the new sign-ins, and contract tests against real Pi-hole, AdGuard Home, Nextcloud and Seerr in the lab, both directly and through the Labrador server. Plex, Immich and Uptime Kuma need accounts or setup the lab can't script, so they're tested against recorded responses only.
+
+Running against the real apps caught: Seerr rejecting searches encoded with `+` instead of `%20` (fixed in the app and the server's relay), and the server needing to send Pi-hole's login as JSON rather than a form.
+
 ## Next in Phase 2
 
-Seerr requests, Plex, Immich, Nextcloud, Pi-hole and AdGuard Home, Uptime Kuma; public-URL extras (basic auth, client certificates, Cloudflare Access); the declarative integration format; then the closed beta.
+Public-URL extras (client certificates, Cloudflare Access), then the closed beta.

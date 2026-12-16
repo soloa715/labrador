@@ -1,10 +1,16 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:app_links/app_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/theme.dart';
 import 'model/service.dart';
+import 'server/invite_link.dart';
 import 'state/lab_server.dart';
 import 'state/providers.dart';
+import 'ui/lab_server_ui.dart' show showJoinServer;
 import 'ui/onboarding.dart';
 import 'ui/shell.dart';
 import 'update/controller.dart';
@@ -17,9 +23,41 @@ class LabradorApp extends ConsumerStatefulWidget {
 }
 
 class _LabradorAppState extends ConsumerState<LabradorApp> {
+  final _nav = GlobalKey<NavigatorState>();
+  StreamSubscription<Uri>? _links;
+
+  @override
+  void dispose() {
+    _links?.cancel();
+    super.dispose();
+  }
+
+  /// labrador://join links open the join dialog, filled in. Android and
+  /// macOS hand them to the app; elsewhere people paste the link.
+  void _listenForInvites() {
+    if (!(Platform.isAndroid || Platform.isMacOS)) return;
+    try {
+      // Includes the link that launched the app.
+      _links = AppLinks().uriLinkStream.listen(_openInvite);
+    } catch (_) {
+      // No plugin (tests): nothing to listen to.
+    }
+  }
+
+  Future<void> _openInvite(Uri uri) async {
+    final invite = InviteLink.parse(uri);
+    final ctx = _nav.currentState?.overlay?.context;
+    if (invite == null || ctx == null) return;
+    if (await showJoinServer(ctx, invite: invite) &&
+        !ref.read(configProvider).onboarded) {
+      await ref.read(configProvider.notifier).finishOnboarding();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _listenForInvites();
     // Bring the saved connections back and start health checks.
     Future.microtask(() async {
       await ref.read(networkProvider.notifier).start();
@@ -34,6 +72,7 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
   Widget build(BuildContext context) {
     final cfg = ref.watch(configProvider);
     return MaterialApp(
+      navigatorKey: _nav,
       title: 'Labrador',
       debugShowCheckedModeBanner: false,
       theme: labTheme(Brightness.light),

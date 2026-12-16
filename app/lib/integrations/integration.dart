@@ -328,3 +328,40 @@ class Workload {
   /// Whatever the host needs to act on it (node, endpoint id…).
   final Map<String, Object?> ref;
 }
+
+/// A network-wide ad blocker (Pi-hole, AdGuard Home): today's numbers,
+/// and pausing or resuming blocking.
+abstract interface class AdBlocker {
+  Future<BlockerState> blocker(ServiceApi api);
+
+  /// Turns blocking on, or off for [pauseFor] (null: until turned on).
+  Future<void> setBlocking(ServiceApi api, bool on, {Duration? pauseFor});
+}
+
+class BlockerState {
+  const BlockerState({
+    required this.blocking,
+    this.resumesIn,
+    this.queries = 0,
+    this.blocked = 0,
+    this.listed,
+    this.clients,
+    this.topBlocked = const [],
+  });
+  final bool blocking;
+
+  /// When paused with a timer: how long until blocking comes back.
+  final Duration? resumesIn;
+
+  /// Today's (AdGuard: the stats window's) queries and how many were blocked.
+  final int queries, blocked;
+
+  /// Domains on the block lists.
+  final int? listed;
+  final int? clients;
+
+  /// Most-blocked domains with their counts.
+  final List<(String, int)> topBlocked;
+
+  double get blockedShare => queries == 0 ? 0 : blocked / queries;
+}

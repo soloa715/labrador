@@ -2,13 +2,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../integrations/catalog.dart';
 import '../integrations/ui.dart';
+import '../integrations/api.dart' show ApiException, both;
+import '../model/service.dart' show LabServerLink;
+import '../server/invite_link.dart';
 import '../server/lab_server.dart';
 import '../state/lab_server.dart';
 import '../state/providers.dart';
+import 'connect_forms.dart' show defaultHostname;
 
 /// Settings card: join a Labrador server, or manage the one joined.
 class LabServerCard extends ConsumerWidget {
@@ -155,16 +161,20 @@ String _roleWord(String role) => switch (role) {
 };
 
 /// Asks for the server's address and a code, then joins (or claims it).
-Future<bool> showJoinServer(BuildContext context) async {
+/// An [invite] link fills both in; one that carries the server's tailnet
+/// also brings this device onto the tailnet (signing in to Tailscale or
+/// Headscale), so the server stays reachable away from home.
+Future<bool> showJoinServer(BuildContext context, {InviteLink? invite}) async {
   final ok = await showDialog<bool>(
     context: context,
-    builder: (_) => const _JoinDialog(),
+    builder: (_) => _JoinDialog(invite: invite),
   );
   return ok ?? false;
 }
 
 class _JoinDialog extends ConsumerStatefulWidget {
-  const _JoinDialog();
+  const _JoinDialog({this.invite});
+  final InviteLink? invite;
 
   @override
   ConsumerState<_JoinDialog> createState() => _JoinDialogState();
@@ -173,14 +183,59 @@ class _JoinDialog extends ConsumerStatefulWidget {
 class _JoinDialogState extends ConsumerState<_JoinDialog> {
   final _url = TextEditingController();
   final _code = TextEditingController();
+  InviteLink? _invite;
+  bool _useTailnet = true;
   bool _busy = false;
+  bool _waitingForTailnet = false;
+  String? _openedLogin;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.invite != null) _apply(widget.invite!);
+    _url.addListener(() {
+      // A pasted invite link (or the whole invite message) fills in the rest.
+      final found = InviteLink.find(_url.text);
+      if (found != null) setState(() => _apply(found));
+    });
+  }
+
+  void _apply(InviteLink l) {
+    _invite = l;
+    if (_url.text != l.server) _url.text = l.server;
+    _code.text = l.code;
+  }
 
   @override
   void dispose() {
     _url.dispose();
     _code.dispose();
     super.dispose();
+  }
+
+  bool get _withTailnet => _invite?.tailnet != null && _useTailnet;
+
+  /// Starts this device's tailnet node for the invite, unless it is
+  /// already on a tailnet.
+  Future<void> _startTailnet() async {
+    final net = ref.read(networkProvider.notifier);
+    await net.start();
+    if (ref.read(networkProvider).tailnetRunning) return;
+    await net.tailnetUp(
+      controlUrl: _invite!.control,
+      authKey: _invite!.authKey,
+      hostname: defaultHostname(),
+    );
+  }
+
+  Future<bool> _tailnetReady() async {
+    final end = DateTime.now().add(const Duration(minutes: 5));
+    while (mounted && DateTime.now().isBefore(end)) {
+      if (ref.read(networkProvider).tailnetRunning) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
   }
 
   Future<void> _join() async {
@@ -193,9 +248,27 @@ class _JoinDialogState extends ConsumerState<_JoinDialog> {
       _error = null;
     });
     try {
-      final link = await ref
-          .read(labServerProvider.notifier)
-          .connect(_url.text, _code.text);
+      if (_withTailnet) await _startTailnet();
+      final server = ref.read(labServerProvider.notifier);
+      Future<LabServerLink> go() => server.connect(
+        _url.text,
+        _code.text,
+        tailnetUrl: _withTailnet ? _invite!.tailnet : null,
+      );
+      LabServerLink link;
+      try {
+        link = await go();
+      } on ApiException catch (e) {
+        // Not at home and not on the tailnet yet: wait for the sign-in.
+        if (e.status != 0 ||
+            !_withTailnet ||
+            ref.read(networkProvider).tailnetRunning) {
+          rethrow;
+        }
+        setState(() => _waitingForTailnet = true);
+        if (!await _tailnetReady()) rethrow;
+        link = await go();
+      }
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)
           ?.showSnackBar(SnackBar(content: Text('Joined ${link.name}')));
@@ -204,6 +277,7 @@ class _JoinDialogState extends ConsumerState<_JoinDialog> {
       if (mounted) {
         setState(() {
           _busy = false;
+          _waitingForTailnet = false;
           _error = describeError(e);
         });
       }
@@ -213,6 +287,16 @@ class _JoinDialogState extends ConsumerState<_JoinDialog> {
   @override
   Widget build(BuildContext context) {
     final t = context.labText;
+    final c = context.lab;
+    final tn = ref.watch(networkProvider.select((n) => n.tailnet));
+    ref.listen(networkProvider.select((n) => n.tailnet?.loginUrl), (_, url) {
+      // Open the Tailscale sign-in once, in the system browser.
+      if (_withTailnet && _busy && url != null && url != _openedLogin) {
+        _openedLogin = url;
+        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      }
+    });
+    final invite = _invite;
     return AlertDialog(
       title: const Text('Join a Labrador server'),
       content: SizedBox(
@@ -224,10 +308,10 @@ class _JoinDialogState extends ConsumerState<_JoinDialog> {
             TextField(
               key: const ValueKey('serverUrl'),
               controller: _url,
-              autofocus: true,
+              autofocus: widget.invite == null,
               keyboardType: TextInputType.url,
               decoration: const InputDecoration(
-                labelText: 'Server address',
+                labelText: 'Server address or invite link',
                 hintText: 'http://labrador:8470',
               ),
             ),
@@ -242,11 +326,64 @@ class _JoinDialogState extends ConsumerState<_JoinDialog> {
               ),
               onSubmitted: (_) => _join(),
             ),
-            const SizedBox(height: LabSpace.s2),
-            Text(
-              'Setting up a new server? Use the setup code from its log instead; you become its admin.',
-              style: t.caption,
-            ),
+            if (invite?.tailnet != null) ...[
+              const SizedBox(height: LabSpace.s2),
+              CheckboxListTile(
+                key: const ValueKey('joinTailnet'),
+                contentPadding: EdgeInsets.zero,
+                value: _useTailnet,
+                onChanged: _busy
+                    ? null
+                    : (v) => setState(() => _useTailnet = v ?? true),
+                title: Text(
+                  invite!.control == null
+                      ? 'Connect with Tailscale too'
+                      : 'Connect with Headscale too',
+                ),
+                subtitle: Text(
+                  invite.authKey != null
+                      ? 'Keeps working away from home. The invite includes a key, so there is nothing to sign in to.'
+                      : 'Keeps working away from home, on mobile data too. You sign in once in your browser.',
+                  style: t.caption,
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: LabSpace.s2),
+              Text(
+                'Setting up a new server? Use the setup code from its log instead; you become its admin.',
+                style: t.caption,
+              ),
+            ],
+            if (_busy &&
+                _withTailnet &&
+                tn?.needsLogin == true &&
+                tn?.loginUrl != null) ...[
+              const SizedBox(height: LabSpace.s3),
+              Text(
+                _waitingForTailnet
+                    ? 'The server isn’t reachable from this network, so finish signing in first. The page opened in your browser; if it didn’t:'
+                    : 'Sign in to approve this device. The page opened in your browser; if it didn’t:',
+                style: t.caption,
+              ),
+              const SizedBox(height: LabSpace.s1),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton(
+                  key: const ValueKey('joinTailnetSignIn'),
+                  onPressed: () => launchUrl(
+                    Uri.parse(tn!.loginUrl!),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  child: const Text('Open sign-in page'),
+                ),
+              ),
+            ] else if (_waitingForTailnet) ...[
+              const SizedBox(height: LabSpace.s3),
+              Text(
+                'Connecting to the tailnet…',
+                style: t.caption.copyWith(color: c.tailnet),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: LabSpace.s3),
               ErrorText(_error!),
@@ -256,7 +393,9 @@ class _JoinDialogState extends ConsumerState<_JoinDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          onPressed: _busy && !_waitingForTailnet
+              ? null
+              : () => Navigator.of(context).pop(false),
           child: const Text('Cancel'),
         ),
         FilledButton(
@@ -407,43 +546,16 @@ Future<void> showInvite(BuildContext context, WidgetRef ref) async {
   final link = ref.read(configProvider).server!;
   try {
     final c = (await ref.read(labServerProvider.notifier).client())!;
-    final inv = await c.createInvite(role: role);
+    final (inv, info) = await both(c.createInvite(role: role), c.info());
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Invite code'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SelectableText(
-              inv.code!,
-              key: const ValueKey('inviteCode'),
-              style: ctx.labText.metric,
-            ),
-            const SizedBox(height: LabSpace.s3),
-            Text(
-              'In Labrador, they open Settings, Join or set up a server, and enter '
-              '${link.url} and this code. It works once and expires ${formatDay(inv.expires)}.',
-              style: ctx.labText.body,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Clipboard.setData(
-              ClipboardData(
-                text: 'Labrador server: ${link.url}\nInvite code: ${inv.code}',
-              ),
-            ),
-            child: const Text('Copy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Done'),
-          ),
-        ],
+      builder: (_) => _InviteDialog(
+        code: inv.code!,
+        expires: inv.expires,
+        server: link.url,
+        tailnetUrl: info.tailnetUrl ?? link.tailnetUrl,
+        controlUrl: info.controlUrl,
       ),
     );
   } catch (e) {
@@ -451,6 +563,139 @@ Future<void> showInvite(BuildContext context, WidgetRef ref) async {
       ScaffoldMessenger.maybeOf(context)
           ?.showSnackBar(SnackBar(content: Text(describeError(e))));
     }
+  }
+}
+
+/// The new invite: a link to send (and the code on its own), optionally
+/// carrying the server's tailnet so the person connects from anywhere.
+class _InviteDialog extends StatefulWidget {
+  const _InviteDialog({
+    required this.code,
+    required this.expires,
+    required this.server,
+    this.tailnetUrl,
+    this.controlUrl,
+  });
+  final String code, server;
+  final DateTime expires;
+  final String? tailnetUrl, controlUrl;
+
+  @override
+  State<_InviteDialog> createState() => _InviteDialogState();
+}
+
+class _InviteDialogState extends State<_InviteDialog> {
+  late bool _tailnet = widget.tailnetUrl != null;
+  bool _showKey = false;
+  final _authKey = TextEditingController();
+
+  @override
+  void dispose() {
+    _authKey.dispose();
+    super.dispose();
+  }
+
+  InviteLink get _link => InviteLink(
+    server: widget.server,
+    code: widget.code,
+    tailnet: _tailnet ? widget.tailnetUrl : null,
+    control: _tailnet ? widget.controlUrl : null,
+    authKey: _tailnet && _authKey.text.trim().isNotEmpty
+        ? _authKey.text.trim()
+        : null,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.labText;
+    final tailscale = widget.controlUrl == null ? 'Tailscale' : 'Headscale';
+    final link = _link.toString();
+    return AlertDialog(
+      title: const Text('Invite'),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SelectableText(
+              widget.code,
+              key: const ValueKey('inviteCode'),
+              style: t.metric,
+            ),
+            const SizedBox(height: LabSpace.s3),
+            Text(
+              'Send them the link. Opening it in Labrador fills everything in; '
+              'they can also paste it into Settings, Join or set up a server. '
+              'It works once and expires ${formatDay(widget.expires)}.',
+              style: t.body,
+            ),
+            const SizedBox(height: LabSpace.s2),
+            SelectableText(
+              link,
+              key: const ValueKey('inviteLink'),
+              style: t.mono.copyWith(color: context.lab.inkMuted),
+              maxLines: 3,
+            ),
+            if (widget.tailnetUrl != null) ...[
+              const SizedBox(height: LabSpace.s2),
+              CheckboxListTile(
+                key: const ValueKey('inviteTailnet'),
+                contentPadding: EdgeInsets.zero,
+                value: _tailnet,
+                onChanged: (v) => setState(() => _tailnet = v ?? false),
+                title: Text('Include $tailscale'),
+                subtitle: Text(
+                  'Joining signs them in to $tailscale, so the server keeps '
+                  'working away from home and on mobile data. Their $tailscale '
+                  'account must be able to reach this server: on your tailnet, '
+                  'or with the server shared to them.',
+                  style: t.caption,
+                ),
+              ),
+              if (_tailnet && !_showKey)
+                TextButton(
+                  onPressed: () => setState(() => _showKey = true),
+                  child: const Text('Add an auth key so they needn’t sign in'),
+                ),
+              if (_tailnet && _showKey)
+                TextField(
+                  key: const ValueKey('inviteAuthKey'),
+                  controller: _authKey,
+                  obscureText: true,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: '$tailscale auth key (optional)',
+                    helperText: 'Goes inside the link: send it privately. Use a single-use key.',
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey('inviteCopy'),
+          onPressed: () {
+            Clipboard.setData(
+              ClipboardData(
+                text:
+                    'Join my Labrador server: $link\n'
+                    'Or in Labrador, open Settings, Join or set up a server, '
+                    'and enter ${widget.server} and the code ${widget.code}.',
+              ),
+            );
+            ScaffoldMessenger.maybeOf(context)
+                ?.showSnackBar(const SnackBar(content: Text('Invite copied')));
+          },
+          child: const Text('Copy invite'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Done'),
+        ),
+      ],
+    );
   }
 }
 

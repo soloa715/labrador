@@ -35,18 +35,44 @@ class LabServerController extends Notifier<LabServerStatus> {
     final link = ref.read(configProvider).server;
     if (link == null) return null;
     final token = await ref.read(secretsProvider).read(LabServerLink.tokenKey);
-    return LabServerClient(link.url, ref.read(transportProvider), token: token);
+    return LabServerClient(
+      link.base,
+      ref.read(serverTransportProvider),
+      token: token,
+    );
   }
 
   /// Checks the address, then claims the server with its setup code or
-  /// joins it with an invite code, and loads what it shares.
+  /// joins it with an invite code, and loads what it shares. With
+  /// [tailnetUrl] (from an invite link) the server is also reached over
+  /// the tailnet, which is tried when [url] doesn't answer.
   Future<LabServerLink> connect(
     String url,
     String code, {
     String? device,
+    String? tailnetUrl,
   }) async {
-    final c = LabServerClient(url, ref.read(transportProvider));
-    final info = await c.info();
+    final transport = ref.read(transportProvider);
+    final urls = [
+      normalizeServerUrl(url),
+      if (tailnetUrl != null) normalizeServerUrl(tailnetUrl),
+    ];
+    late LabServerClient c;
+    late ServerInfo info;
+    Object? firstError;
+    for (final u in urls) {
+      try {
+        c = LabServerClient(u, transport);
+        info = await c.info();
+        firstError = null;
+        break;
+      } on ApiException catch (e) {
+        // Not reached: try the next address. Anything else is an answer.
+        if (e.status != 0) rethrow;
+        firstError ??= e;
+      }
+    }
+    if (firstError != null) throw firstError;
     final (token, me, name) = await c.enter(
       code,
       device ?? _deviceName(),
@@ -54,10 +80,12 @@ class LabServerController extends Notifier<LabServerStatus> {
     );
     await ref.read(secretsProvider).write(LabServerLink.tokenKey, token);
     final link = LabServerLink(
-      url: c.api.base,
+      url: urls.first,
       name: name,
       role: me.role,
       memberId: me.id,
+      tailnetUrl: urls.length > 1 ? urls.last : null,
+      active: c.api.base == urls.first ? null : c.api.base,
     );
     await ref.read(configProvider.notifier).setServer(link);
     await sync();
@@ -76,10 +104,12 @@ class LabServerController extends Notifier<LabServerStatus> {
     );
     try {
       final ((me, name), shared) = await both(c.me(), c.services());
+      // Re-read: the requests may have moved to another address.
+      final now = ref.read(configProvider).server ?? link;
       await ref
           .read(configProvider.notifier)
           .setServer(
-            link.copyWith(name: name, role: me.role),
+            now.copyWith(name: name, role: me.role),
             shared: shared,
           );
       state = LabServerStatus(

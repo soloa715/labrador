@@ -1,0 +1,21 @@
+{
+  "id": "tautulli",
+  "name": "Tautulli",
+  "category": "media",
+  "ports": [8181],
+  "fingerprints": [{"title": "Tautulli"}],
+  "health": "/status",
+  "auth": {
+    "type": "query",
+    "query": "apikey",
+    "hint": "Settings > Web Interface > API (turn on Enable API)."
+  },
+  "stats": [
+    {"label": "Streams", "path": "/api/v2?cmd=get_activity", "field": "response.data.stream_count"},
+    {"label": "Transcoding", "path": "/api/v2?cmd=get_activity", "field": "response.data.stream_count_transcode"},
+    {"label": "Bandwidth (kbps)", "path": "/api/v2?cmd=get_activity", "field": "response.data.total_bandwidth"}
+  ],
+  "actions": [
+    {"label": "Back up the database", "method": "GET", "path": "/api/v2?cmd=backup_db"}
+  ]
+}

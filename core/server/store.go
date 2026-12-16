@@ -70,6 +70,8 @@ type Credentials struct {
 type Login struct {
 	Path   string            `json:"path"`
 	Fields map[string]string `json:"fields"`
+	// JSON sends the fields as a JSON object instead of a form (Pi-hole).
+	JSON bool `json:"json,omitempty"`
 }
 
 // Member is a device that joined (or the admin's own).

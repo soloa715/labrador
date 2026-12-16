@@ -60,6 +60,14 @@ class ConfigController extends Notifier<AppConfig> {
     );
   }
 
+  /// Points requests to the Labrador server at [base], one of its
+  /// addresses (home network or tailnet). Keeps everything else.
+  Future<void> setServerRoute(String base) async {
+    final link = state.server;
+    if (link == null || link.base == base || !link.urls.contains(base)) return;
+    await _set(state.copyWith(server: () => link.copyWith(active: () => base)));
+  }
+
   /// Joins (or leaves, with null) a Labrador server, and replaces the
   /// services it shares. A shared service with the id of one of this
   /// device's own (the admin's originals) is skipped.
@@ -347,8 +355,21 @@ class HealthController extends Notifier<Map<String, HealthResult>> {
             : await checkHealth(
                 s,
                 clients: ref.read(backendProvider).httpClient,
-                via: (url: link.proxyUrl(s.id), token: token),
+                // Every address of the server, the one in use first.
+                via: (
+                  urls: [for (final u in link.urls) link.proxyUrl(s.id, u)],
+                  token: token,
+                ),
               );
+        // It answered at another of the server's addresses: move there.
+        final at = r.address?.url;
+        if (link != null && at != null && !at.startsWith('${link.base}/')) {
+          for (final u in link.urls) {
+            if (at.startsWith('$u/')) {
+              await ref.read(configProvider.notifier).setServerRoute(u);
+            }
+          }
+        }
       } else {
         r = await checkHealth(
           s,

@@ -5,7 +5,7 @@ export 'manifest.dart';
 /// The integration catalogue, in the order of docs/PLAN.md section 4
 /// (Wave 1, ranked by how many self-hosters run each app), then the
 /// generic entries. Fingerprints use requests that need no credentials.
-const catalog = <IntegrationManifest>[
+const builtInCatalog = <IntegrationManifest>[
   IntegrationManifest(
     id: 'home-assistant',
     name: 'Home Assistant',
@@ -76,7 +76,12 @@ const catalog = <IntegrationManifest>[
       ),
     ],
     healthPath: '/identity',
+    version: VersionProbe('/identity', 'MediaContainer.version'),
     webPath: '/web',
+    auth: AuthKind.plexToken,
+    secretLabel: 'Plex token',
+    authHint: 'In Plex Web, open any item, ⋯ > Get Info > View XML: the X-Plex-Token at the end of the address.',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'nextcloud',
@@ -88,6 +93,11 @@ const catalog = <IntegrationManifest>[
     ],
     healthPath: '/status.php',
     version: VersionProbe('/status.php', 'versionstring'),
+    auth: AuthKind.basic,
+    usernameLabel: 'User name',
+    secretLabel: 'App password',
+    authHint: 'Personal settings > Security > Devices & sessions > Create new app password. An admin’s shows server-wide numbers.',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'immich',
@@ -98,8 +108,10 @@ const catalog = <IntegrationManifest>[
       Fingerprint(path: '/api/server/ping', contains: '"res":"pong"'),
     ],
     healthPath: '/api/server/ping',
+    version: VersionProbe('/api/server/about', 'version', needsAuth: true),
     auth: AuthKind.apiKeyHeader,
-    authHint: 'Account settings > API keys',
+    authHint: 'Account settings > API keys. Use an admin’s key for photo counts and jobs.',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'pihole',
@@ -109,6 +121,11 @@ const catalog = <IntegrationManifest>[
     fingerprints: [Fingerprint.title('Pi-hole', path: '/admin/')],
     healthPath: '/admin/',
     webPath: '/admin/',
+    auth: AuthKind.jsonLogin,
+    loginPath: '/api/auth',
+    secretLabel: 'Password',
+    authHint: 'The web interface password, or an app password from Settings > Web interface / API. Pi-hole 6 or later.',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'adguard-home',
@@ -119,6 +136,13 @@ const catalog = <IntegrationManifest>[
       Fingerprint(path: '/login.html', contains: 'AdGuard Home'),
       Fingerprint.title('AdGuard Home'),
     ],
+    healthPath: '/control/status',
+    version: VersionProbe('/control/status', 'version', needsAuth: true),
+    auth: AuthKind.basic,
+    usernameLabel: 'User name',
+    secretLabel: 'Password',
+    authHint: 'The user name and password you sign in to AdGuard Home with.',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'uptime-kuma',
@@ -126,6 +150,10 @@ const catalog = <IntegrationManifest>[
     category: Category.monitoring,
     ports: [3001],
     fingerprints: [Fingerprint.title('Uptime Kuma')],
+    healthPath: '/api/entry-page',
+    auth: AuthKind.basic,
+    authHint: 'Settings > API Keys > Add API Key (Uptime Kuma 1.21 or later).',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'sonarr',
@@ -197,6 +225,7 @@ const catalog = <IntegrationManifest>[
     version: VersionProbe('/api/v1/status', 'version'),
     auth: AuthKind.apiKeyHeader,
     authHint: 'Settings > General > API Key',
+    level: 4,
   ),
   IntegrationManifest(
     id: 'docker',
@@ -219,7 +248,22 @@ const catalog = <IntegrationManifest>[
 ];
 
 /// The generic entry for any web service without its own integration.
-final IntegrationManifest webApp = catalog.firstWhere((m) => m.id == 'web');
+final IntegrationManifest webApp = builtInCatalog.firstWhere(
+  (m) => m.id == 'web',
+);
+
+/// Every known app: the built-in ones, then declared ones (community
+/// files in assets/integrations and the user's own), then "Web app".
+final List<IntegrationManifest> catalog = [...builtInCatalog];
+
+/// Adds declared integrations' manifests before the generic entry.
+/// Ids already known are skipped (built-ins win).
+void addToCatalog(Iterable<IntegrationManifest> more) {
+  for (final m in more) {
+    if (catalog.any((c) => c.id == m.id)) continue;
+    catalog.insert(catalog.length - 1, m);
+  }
+}
 
 IntegrationManifest manifestFor(String id) =>
     catalog.firstWhere((m) => m.id == id, orElse: () => webApp);

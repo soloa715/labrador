@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -127,7 +128,7 @@ func (l *lab) share(admin string) {
 func TestSetupOnceThenInvites(t *testing.T) {
 	l := newLab(t)
 	_, info, _ := l.do("GET", "/api/info", "", nil)
-	if info["needsSetup"] != true || info["name"] != "Test lab" {
+	if info["needsSetup"] != true || info["name"] != "Test lab" || info["tailnet"] != nil {
 		t.Fatalf("info: %v", info)
 	}
 	if st, _, _ := l.do("POST", "/api/setup", "", map[string]string{"code": "WRONG-CODE"}); st != 403 {
@@ -387,5 +388,75 @@ func TestPlainKeysAreTurnedIntoEachAppsScheme(t *testing.T) {
 	_, out, _ = l.do("GET", "/api/integrations", "", nil)
 	if len(out["integrations"].([]any)) < 15 {
 		t.Fatalf("catalog: %v", out)
+	}
+}
+
+func TestJSONSignInBasicAuthAndPlexTokens(t *testing.T) {
+	l := newLab(t)
+	admin := l.admin()
+	st, out, _ := l.do("PUT", "/api/services", admin, map[string]any{
+		"services": []Service{
+			{ID: "p", IntegrationID: "pihole", Name: "Pi-hole", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "g", IntegrationID: "adguard-home", Name: "AdGuard", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "x", IntegrationID: "plex", Name: "Plex", Addresses: []Address{{URL: l.app.URL}}},
+		},
+		"credentials": map[string]Credentials{
+			"p": {Key: "ph-pw"},
+			"g": {Key: "ag-pw", Username: "admin"},
+			"x": {Key: "plx"},
+		},
+	})
+	if st != 200 {
+		t.Fatalf("%d %v", st, out)
+	}
+	viewer := l.joinAs(l.invite(admin, "viewer"), "phone")
+
+	// The member's app signs in with no password; the server sends it, as JSON.
+	st, _, _ = l.do("POST", "/proxy/p/api/auth", viewer, map[string]string{"password": ""})
+	if st != 200 || l.lastSeen.Header.Get("Content-Type") != "application/json" || l.body != `{"password":"ph-pw"}` {
+		t.Fatalf("pi-hole sign-in: %d %q %q", st, l.lastSeen.Header.Get("Content-Type"), l.body)
+	}
+	l.do("GET", "/proxy/g/control/status", viewer, nil)
+	if u, p, ok := l.lastSeen.BasicAuth(); !ok || u != "admin" || p != "ag-pw" {
+		t.Fatalf("adguard basic auth: %q %q %v", u, p, ok)
+	}
+	l.do("GET", "/proxy/x/library/sections", viewer, nil)
+	if l.lastSeen.Header.Get("X-Plex-Token") != "plx" {
+		t.Fatalf("plex token: %v", l.lastSeen.Header)
+	}
+}
+
+func TestInfoSaysWhereTheTailnetIs(t *testing.T) {
+	store, _, err := Open(t.TempDir(), "Lab", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ready atomic.Bool
+	srv := httptest.NewServer(&Server{Store: store, Logf: t.Logf, Tailnet: func() TailnetInfo {
+		if !ready.Load() {
+			return TailnetInfo{}
+		}
+		return TailnetInfo{URL: "http://100.64.0.7", ControlURL: "https://hs.example"}
+	}})
+	defer srv.Close()
+	get := func() map[string]any {
+		r, err := http.Get(srv.URL + "/api/info")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Body.Close()
+		var m map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&m); err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	if m := get(); m["tailnet"] != nil {
+		t.Fatalf("tailnet before the node is up: %v", m)
+	}
+	ready.Store(true)
+	tn, _ := get()["tailnet"].(map[string]any)
+	if tn["url"] != "http://100.64.0.7" || tn["controlUrl"] != "https://hs.example" {
+		t.Fatalf("tailnet: %v", tn)
 	}
 }

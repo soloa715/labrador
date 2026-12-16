@@ -1,14 +1,21 @@
+import 'adguard/adguard.dart';
 import 'arr/radarr.dart';
 import 'arr/sonarr.dart';
 import 'docker/docker.dart';
 import 'home_assistant/home_assistant.dart';
 import 'integration.dart';
+import 'immich/immich.dart';
 import 'jellyfin/jellyfin.dart';
+import 'nextcloud/nextcloud.dart';
+import 'pihole/pihole.dart';
+import 'plex/plex.dart';
 import 'portainer/portainer.dart';
 import 'prowlarr/prowlarr.dart';
 import 'proxmox/proxmox.dart';
 import 'qbittorrent/qbittorrent.dart';
 import 'sabnzbd/sabnzbd.dart';
+import 'seerr/seerr.dart';
+import 'uptime_kuma/uptime_kuma.dart';
 
 /// Every integration with code above L1. One instance each, for the
 /// lifetime of the app (their data providers hang off these instances).
@@ -23,8 +30,22 @@ final List<Integration> integrations = [
   DockerIntegration(),
   PortainerIntegration(),
   ProxmoxIntegration(),
+  PiholeIntegration(),
+  AdGuardIntegration(),
+  PlexIntegration(),
+  ImmichIntegration(),
+  NextcloudIntegration(),
+  UptimeKumaIntegration(),
+  SeerrIntegration(),
 ];
 
 final Map<String, Integration> _byId = {for (final i in integrations) i.id: i};
+
+/// Adds an integration loaded at start-up (a declared one).
+void register(Integration i) {
+  if (_byId.containsKey(i.id)) return;
+  integrations.add(i);
+  _byId[i.id] = i;
+}
 
 Integration? integrationFor(String id) => _byId[id];

@@ -151,6 +151,7 @@ Future<ProviderContainer> pump(
   required FakeTransport transport,
   Size size = const Size(1200, 900),
   Map<String, String> keys = const {},
+  FakeBackend? backend,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -165,6 +166,7 @@ Future<ProviderContainer> pump(
         config: AppConfig(onboarded: true, services: services),
         secrets: secrets,
         transport: transport,
+        backend: backend,
         health: {
           for (final s in services) s.id: healthy(s.addresses.first.url),
         },

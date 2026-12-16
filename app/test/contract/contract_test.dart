@@ -17,7 +17,11 @@ import 'package:labrador/integrations/catalog.dart';
 import 'package:labrador/integrations/home_assistant/home_assistant.dart';
 import 'package:labrador/integrations/integration.dart';
 import 'package:labrador/integrations/jellyfin/jellyfin.dart';
+import 'package:labrador/integrations/adguard/adguard.dart';
 import 'package:labrador/integrations/docker/docker.dart';
+import 'package:labrador/integrations/nextcloud/nextcloud.dart';
+import 'package:labrador/integrations/pihole/pihole.dart';
+import 'package:labrador/integrations/seerr/seerr.dart';
 import 'package:labrador/integrations/portainer/portainer.dart';
 import 'package:labrador/integrations/prowlarr/prowlarr.dart';
 import 'package:labrador/integrations/qbittorrent/qbittorrent.dart';
@@ -383,7 +387,103 @@ void main() {
 
   downloadsContract();
   serversContract();
+  blockersContract();
+  moreAppsContract();
   serverContract();
+}
+
+String? notInLab(String id) =>
+    skip ?? (lab?[id] == null ? '$id is not in this lab' : null);
+
+void moreAppsContract() {
+  group('Nextcloud', skip: notInLab('nextcloud'), () {
+    test('an admin sees server info and their quota', () async {
+      final i = await NextcloudClient(apiFor('nextcloud')).info();
+      expect(i.version, isNotNull);
+      expect(i.maintenance, isFalse);
+      expect(i.users, 1);
+      // A fresh install whose admin never opened the web UI has no files
+      // yet, so only check the number was read.
+      expect(i.files, greaterThanOrEqualTo(0));
+      expect(i.quotaUsed, isNotNull);
+      final m = await NextcloudIntegration().dashboard(apiFor('nextcloud'));
+      expect(m.map((e) => e.label), contains('Files'));
+    });
+  });
+
+  group('Seerr', skip: notInLab('seerr'), () {
+    test('searches with spaces, requests a movie and lists it', () async {
+      final c = SeerrClient(apiFor('seerr'));
+      final List<SeerrHit> hits;
+      try {
+        hits = await c.search('Big Buck Bunny');
+      } on ApiException catch (e) {
+        if (e.status >= 500) {
+          markTestSkipped('TMDB unreachable: ${e.message}');
+          return;
+        }
+        rethrow;
+      }
+      final bbb = hits.firstWhere((h) => h.tmdbId == 10378);
+      expect(bbb.kind, MediaKind.movie);
+      if (bbb.state == null) await c.request(bbb);
+      final reqs = await c.requests();
+      final r = reqs.firstWhere((r) => r.tmdbId == 10378);
+      expect(r.title, 'Big Buck Bunny');
+      expect(r.status, isNot(RequestStatus.pending)); // admins auto-approve
+      expect((await c.counts()).total, greaterThanOrEqualTo(1));
+    });
+  });
+}
+
+void blockersContract() {
+  for (final (AdBlocker b, String id, String name) in [
+    (PiholeIntegration(), 'pihole', 'Pi-hole'),
+    (AdGuardIntegration(), 'adguard-home', 'AdGuard Home'),
+  ]) {
+    group(
+      name,
+      skip: skip ?? (lab?[id] == null ? 'not in this lab' : null),
+      () {
+        test('signs in, reads today’s numbers, pauses and resumes', () async {
+          final api = apiFor(id);
+          var s = await b.blocker(api);
+          expect(s.blocking, isTrue);
+          expect(s.queries, greaterThanOrEqualTo(0));
+          await b.setBlocking(api, false, pauseFor: const Duration(minutes: 5));
+          s = await b.blocker(api);
+          expect(s.blocking, isFalse);
+          expect(s.resumesIn, isNotNull);
+          expect(s.resumesIn!.inSeconds, inInclusiveRange(200, 300));
+          await b.setBlocking(api, true);
+          expect((await b.blocker(api)).blocking, isTrue);
+          final m = await (b as Integration).dashboard(api);
+          expect(m.first.value, 'On');
+        });
+
+        test('a wrong password is reported as such', () async {
+          final m = manifestFor(id);
+          final api = services.apiFor(
+            m,
+            base: url(id),
+            transport: HttpTransport(HttpClient.new),
+            key: 'wrong',
+            username: (lab![id] as Map)['username'] as String?,
+          );
+          await expectLater(
+            b.blocker(api),
+            throwsA(
+              isA<ApiException>().having(
+                (e) => e.unauthorized,
+                'unauthorized',
+                isTrue,
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
 }
 
 void downloadsContract() {
@@ -634,6 +734,10 @@ void serverContract() {
       'qbittorrent',
       'sabnzbd',
       'docker',
+      'pihole',
+      'adguard-home',
+      'nextcloud',
+      if (lab?['seerr'] != null) 'seerr',
     ];
     String serverUrl() => (lab!['labrador-server'] as Map)['url'] as String;
 
@@ -736,6 +840,35 @@ void serverContract() {
       final w = await DockerIntegration().workloads(via('docker', memberToken));
       expect(w.map((e) => e.name), contains('labrador-contract-scratch-1'));
     });
+
+    test('Pi-hole signs in, and AdGuard Home uses its password, through the server', () async {
+      final p = await PiholeIntegration().blocker(via('pihole', viewerToken));
+      expect(p.blocking, isTrue);
+      final a = await AdGuardIntegration().blocker(
+        via('adguard-home', viewerToken),
+      );
+      expect(a.blocking, isTrue);
+      await expectLater(
+        PiholeIntegration().setBlocking(via('pihole', viewerToken), false),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
+      );
+    });
+
+    test(
+      'Nextcloud, and Seerr search with spaces, through the server',
+      () async {
+        final n = await NextcloudClient(via('nextcloud', memberToken)).info();
+        expect(n.users, 1);
+        if (lab?['seerr'] == null) return;
+        final c = SeerrClient(via('seerr', memberToken));
+        expect((await c.counts()).total, greaterThanOrEqualTo(0));
+        try {
+          expect(await c.search('Big Buck Bunny'), isNotEmpty);
+        } on ApiException catch (e) {
+          if (e.status < 500) rethrow; // 400 would mean the query was mangled
+        }
+      },
+    );
 
     test('a member can act; a viewer can only look', () async {
       final scratch = (await DockerIntegration().workloads(

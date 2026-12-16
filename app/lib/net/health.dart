@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -54,8 +55,19 @@ Map<String, String> authHeaders(
     AuthKind.proxmoxToken => {
       'Authorization': 'PVEAPIToken=${username ?? ''}=$credential',
     },
-    // Sent as a query parameter or exchanged for a cookie by the client.
-    AuthKind.apiKeyQuery || AuthKind.login || AuthKind.none => const {},
+    AuthKind.basic => {
+      'Authorization':
+          'Basic ${base64.encode(utf8.encode('${username ?? ''}:$credential'))}',
+    },
+    AuthKind.plexToken => {'X-Plex-Token': credential},
+    AuthKind.header => {
+      m.authHeader ?? 'X-Api-Key': '${m.authPrefix}$credential',
+    },
+    // Sent as a query parameter or exchanged for a session by the client.
+    AuthKind.apiKeyQuery ||
+    AuthKind.login ||
+    AuthKind.jsonLogin ||
+    AuthKind.none => const {},
   };
 }
 
@@ -68,12 +80,14 @@ Future<HealthResult> checkHealth(
   ServiceInstance s, {
   required ClientFactory clients,
   String? credential,
-  ({String url, String token})? via,
+  ({List<String> urls, String token})? via,
 }) async {
   final m = manifestFor(s.integrationId);
   if (via != null) {
     s = s.copyWith(
-      addresses: [ServiceAddress(via.url, kind: AddressKind.public)],
+      addresses: [
+        for (final u in via.urls) ServiceAddress(u, kind: AddressKind.public),
+      ],
     );
   }
   Map<String, String> headers() => via != null

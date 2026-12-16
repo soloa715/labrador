@@ -22,6 +22,61 @@ final transportProvider = Provider<Transport>(
   (ref) => HttpTransport(ref.watch(backendProvider).httpClient),
 );
 
+/// Requests to the Labrador server (and through it to shared services).
+/// When the address in use can't be reached, as when a phone leaves home
+/// Wi-Fi for mobile data, the request is tried at the server's other
+/// address (its tailnet one) and that address is kept for what follows.
+final serverTransportProvider = Provider<Transport>(
+  (ref) => ServerFailover(
+    ref.watch(transportProvider),
+    () => ref.read(configProvider).server,
+    (base) => ref.read(configProvider.notifier).setServerRoute(base),
+  ),
+);
+
+class ServerFailover implements Transport {
+  ServerFailover(this.inner, this.link, this.onSwitch);
+  final Transport inner;
+  final LabServerLink? Function() link;
+  final Future<void> Function(String base) onSwitch;
+
+  @override
+  Future<ApiResponse> send(ApiRequest r) async {
+    try {
+      return await inner.send(r);
+    } on ApiException catch (e) {
+      final l = link();
+      if (e.status != 0 || l == null || l.urls.length < 2) rethrow;
+      final url = r.url.toString();
+      final from = l.urls
+          .where((u) => url == u || url.startsWith('$u/'))
+          .firstOrNull;
+      if (from == null) rethrow;
+      for (final other in l.urls.where((u) => u != from)) {
+        final moved = ApiRequest(
+          r.method,
+          Uri.parse(other + url.substring(from.length)),
+          headers: r.headers,
+          body: r.body,
+          trustSelfSigned: r.trustSelfSigned,
+          timeout: r.timeout,
+        );
+        try {
+          final resp = await inner.send(moved);
+          await onSwitch(other);
+          return resp;
+        } on ApiException catch (e2) {
+          if (e2.status == 0) continue;
+          // The server answered there (with an error of its own).
+          await onSwitch(other);
+          rethrow;
+        }
+      }
+      rethrow;
+    }
+  }
+}
+
 /// Thrown when a service can't be used yet (no address, no key).
 class NotReady implements Exception {
   const NotReady(this.message);
@@ -57,7 +112,7 @@ final serviceApiProvider = FutureProvider.family<ServiceApi, String>((
     }
     return ServiceApi(
       base: link.proxyUrl(s.id),
-      transport: ref.watch(transportProvider),
+      transport: ref.watch(serverTransportProvider),
       headers: {labTokenHeader: token},
       username: s.options['username'] as String?,
     );
@@ -96,7 +151,7 @@ ServiceApi apiFor(
   transport: transport,
   headers: authHeaders(m, key, username: username),
   query: m.auth == AuthKind.apiKeyQuery && key != null
-      ? {'apikey': key}
+      ? {m.authQuery: key}
       : const {},
   trustSelfSigned: trustSelfSigned,
   username: username,
