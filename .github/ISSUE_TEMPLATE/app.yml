@@ -1,0 +1,22 @@
+name: Add an app
+description: Ask for an app Labrador should know, or for more of one it already does.
+labels: [integration]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App
+      placeholder: Mealie
+    validations:
+      required: true
+  - type: textarea
+    id: want
+    attributes:
+      label: What you'd like to see or do from Labrador
+      placeholder: Today's recipes on Home, and add a recipe from a link.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Many apps only need a small JSON file, which you can write yourself: see [docs/integrations.md](https://github.com/soloa715/labrador/blob/main/docs/integrations.md).

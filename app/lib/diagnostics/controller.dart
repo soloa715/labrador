@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:labrador_core/labrador_core.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../update/updater.dart' show appVersion;
+
 /// Result of fetching a URL from Dart through the loopback proxy, next to
 /// the core's own probe. Both must work for the spike to pass.
 class FetchResult {
@@ -167,6 +169,8 @@ class SpikeController extends ChangeNotifier {
   String diagnostics() {
     final s = status;
     return const JsonEncoder.withIndent('  ').convert({
+      'app': appVersion,
+      'os': '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
       'core': s?.version,
       'runtime': s?.runtime.j,
       'tailnet': s?.tailnet == null
