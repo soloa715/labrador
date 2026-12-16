@@ -1,11 +1,14 @@
 # Build from core/: docker build -f cmd/labrador-server/Dockerfile .
-FROM golang:1.27-alpine AS build
+# The build stage runs on the builder's own CPU and cross-compiles, so
+# the arm64 image doesn't compile Go under (slow) emulation.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 ARG VERSION=dev
-RUN CGO_ENABLED=0 go build -trimpath -tags ts_omit_logtail \
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -tags ts_omit_logtail \
       -ldflags="-s -w -X github.com/soloa715/labrador/core/server.Version=${VERSION}" \
       -o /labrador-server ./cmd/labrador-server
 
