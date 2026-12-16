@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'prefs.dart';
 import 'wake.dart';
 
 /// Which path an address takes. Labrador tries a service's addresses in
@@ -306,6 +307,8 @@ class AppConfig {
     this.theme = ThemePref.dark,
     this.server,
     this.wakeTargets = const [],
+    this.notify = const NotifyPrefs(),
+    this.sync = const SyncPrefs(),
   });
 
   factory AppConfig.fromJson(Map<String, Object?> j) => AppConfig(
@@ -325,6 +328,12 @@ class AppConfig {
       for (final w in j['wake'] as List? ?? const [])
         if (w is Map) WakeTarget.fromJson(w.cast<String, Object?>()),
     ],
+    notify: j['notify'] is Map
+        ? NotifyPrefs.fromJson((j['notify'] as Map).cast<String, Object?>())
+        : const NotifyPrefs(),
+    sync: j['sync'] is Map
+        ? SyncPrefs.fromJson((j['sync'] as Map).cast<String, Object?>())
+        : const SyncPrefs(),
   );
 
   /// Version of this file's format.
@@ -339,6 +348,12 @@ class AppConfig {
   /// Devices to wake with Wake-on-LAN (Network tab).
   final List<WakeTarget> wakeTargets;
 
+  /// Notifications from the Labrador server, on this device.
+  final NotifyPrefs notify;
+
+  /// Encrypted sync of this setup between the person's devices.
+  final SyncPrefs sync;
+
   AppConfig copyWith({
     bool? onboarded,
     ConnectionSettings? connection,
@@ -346,6 +361,8 @@ class AppConfig {
     ThemePref? theme,
     LabServerLink? Function()? server,
     List<WakeTarget>? wakeTargets,
+    NotifyPrefs? notify,
+    SyncPrefs? sync,
   }) => AppConfig(
     onboarded: onboarded ?? this.onboarded,
     connection: connection ?? this.connection,
@@ -353,6 +370,8 @@ class AppConfig {
     theme: theme ?? this.theme,
     server: server != null ? server() : this.server,
     wakeTargets: wakeTargets ?? this.wakeTargets,
+    notify: notify ?? this.notify,
+    sync: sync ?? this.sync,
   );
 
   Map<String, Object?> toJson() => {
@@ -364,5 +383,7 @@ class AppConfig {
     if (server != null) 'server': server!.toJson(),
     if (wakeTargets.isNotEmpty)
       'wake': [for (final w in wakeTargets) w.toJson()],
+    'notify': notify.toJson(),
+    if (sync.on) 'sync': sync.toJson(),
   };
 }

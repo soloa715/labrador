@@ -61,7 +61,7 @@ Read keys from the app's own config where you can; otherwise ask me, telling me 
 - Navidrome: `auth` is `subsonic`. Ask me for a Navidrome user name and password (an admin's lets the app start library scans). Send them as `key` and `username`.
 - Audiobookshelf: ask me for an API key (Settings > API Keys; an admin's key also shows who is listening).
 - Paperless-ngx, Tautulli and other apps added from a file: `where` says where; ask me.
-- Docker: share it only through a socket proxy, never the raw socket: `tecnativa/docker-socket-proxy` with `CONTAINERS=1` (add `POST=1` only if I want to start and stop containers from the app). Ask me before starting one, and don't publish its port beyond this machine.
+- Docker on this machine: ask me whether I want it in the app. If so, recreate the server container with `-v /var/run/docker.sock:/var/run/docker.sock --group-add $(stat -c %g /var/run/docker.sock)` added (same volume, so nothing is lost). The server then shares it itself as "Docker on <name>", passing on only listing, logs, stats, start, stop and restart. Don't add it to `services`. Docker on another machine: only through a socket proxy, never the raw socket: `tecnativa/docker-socket-proxy` with `CONTAINERS=1` (add `POST=1` only if I want to start and stop containers from the app). Ask me before starting one, and don't publish its port beyond this machine.
 - `auth` of `none`: no key needed.
 
 ## 6. Share the apps
@@ -100,6 +100,8 @@ Create an admin invite for me, good for one use and 24 hours:
 curl -s -X POST http://127.0.0.1:8470/api/invites -H "X-Labrador-Token: $TOKEN" \
   -H 'Content-Type: application/json' -d '{"role":"admin","uses":1,"hours":24,"note":"Owner"}'
 ```
+
+Notifications: the server already watches the shared apps. If I use ntfy or Gotify, ask whether I want everything sent there too, and if so add it with `PUT /api/notifiers` (`{"notifiers":[{"type":"ntfy","url":"https://ntfy.sh/<topic>"}]}`, or `"type":"gotify"` with `"url"` and `"token"`), then `POST /api/notify/test` and ask me whether it arrived.
 
 Tell me:
 - the server address to type in the app: `http://<LAN IP>:8470` (and `http://labrador` if it joined the tailnet),

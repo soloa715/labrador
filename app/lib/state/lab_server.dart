@@ -7,6 +7,7 @@ import '../integrations/catalog.dart';
 import '../model/gate.dart';
 import '../model/service.dart';
 import '../server/lab_server.dart';
+import 'events.dart' show pushChannelProvider;
 import 'providers.dart';
 import 'services.dart';
 
@@ -161,6 +162,14 @@ class LabServerController extends Notifier<LabServerStatus> {
       // Removed already, or unreachable: forget it here anyway.
     }
     await ref.read(secretsProvider).write(LabServerLink.tokenKey, null);
+    if (ref.read(configProvider).notify.pushUrl != null) {
+      await ref.read(pushChannelProvider).unregister();
+      await ref
+          .read(configProvider.notifier)
+          .setNotify(
+            ref.read(configProvider).notify.copyWith(pushUrl: () => null),
+          );
+    }
     await ref.read(configProvider.notifier).setServer(null);
     state = const LabServerStatus();
   }

@@ -131,7 +131,8 @@ void main() {
     await shot(t, 'share-services');
     await t.tap(find.byKey(const ValueKey('shareSave')));
     await wait(t, 3000);
-    expect(find.textContaining('5 shared services'), findsOneWidget);
+    // Five shared, plus the server's own Docker (its socket is mounted).
+    expect(find.textContaining('6 shared services'), findsOneWidget);
     await shot(t, 'settings-admin');
 
     await t.tap(find.byKey(const ValueKey('inviteMember')));

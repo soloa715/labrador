@@ -35,15 +35,22 @@ type Server struct {
 	// (empty URL while the node is still starting). Invites can carry it
 	// so members' devices fall back to the tailnet away from home.
 	Tailnet func() TailnetInfo
+	// DockerSocket, when set, shares the host's Docker engine as a
+	// service ("Docker on <name>"), passing on only safe calls.
+	DockerSocket string
 
 	once     sync.Once
 	mux      *http.ServeMux
 	plain    http.RoundTripper
 	insecure http.RoundTripper
 
-	mu    sync.Mutex
-	good  map[string]string            // service id -> address that answered last
-	gated map[string]http.RoundTripper // client-certificate transports
+	mu     sync.Mutex
+	good   map[string]string            // service id -> address that answered last
+	gated  map[string]http.RoundTripper // client-certificate transports
+	watch  map[string]*watched          // service id -> watcher state
+	docker http.RoundTripper
+
+	feed events
 
 	limiter *limiter
 }
@@ -71,6 +78,7 @@ func (s *Server) init() {
 		s.plain, s.insecure = mk(false), mk(true)
 		s.good = map[string]string{}
 		s.gated = map[string]http.RoundTripper{}
+		s.watch = map[string]*watched{}
 		s.limiter = newLimiter(10, time.Minute)
 		m := http.NewServeMux()
 		m.HandleFunc("GET /api/info", s.info)
@@ -90,6 +98,16 @@ func (s *Server) init() {
 		m.HandleFunc("POST /api/invites", s.auth(RoleAdmin, s.createInvite))
 		m.HandleFunc("DELETE /api/invites/{id}", s.auth(RoleAdmin, s.revokeInvite))
 		m.HandleFunc("POST /api/wake", s.auth(RoleViewer, s.wake))
+		m.HandleFunc("GET /api/events", s.auth(RoleViewer, s.eventsFeed))
+		m.HandleFunc("PUT /api/push", s.auth(RoleViewer, s.setPush))
+		m.HandleFunc("DELETE /api/push", s.auth(RoleViewer, s.removePush))
+		m.HandleFunc("GET /api/notifiers", s.auth(RoleAdmin, s.notifiers))
+		m.HandleFunc("PUT /api/notifiers", s.auth(RoleAdmin, s.setNotifiers))
+		m.HandleFunc("POST /api/notify/test", s.auth(RoleViewer, s.testNotify))
+		m.HandleFunc("GET /api/sync", s.auth(RoleViewer, s.syncInfo))
+		m.HandleFunc("GET /api/sync/{id}", s.auth(RoleViewer, s.getSync))
+		m.HandleFunc("PUT /api/sync/{id}", s.auth(RoleViewer, s.putSync))
+		m.HandleFunc("DELETE /api/sync/{id}", s.auth(RoleViewer, s.deleteSync))
 		m.HandleFunc("/proxy/{id}/{path...}", s.auth(RoleViewer, s.relay))
 		m.HandleFunc("/proxy/{id}", s.auth(RoleViewer, s.relay))
 		s.mux = m
@@ -233,6 +251,9 @@ func (s *Server) services(w http.ResponseWriter, _ *http.Request) {
 	for _, sv := range list {
 		out = append(out, item{sv, has[sv.ID]})
 	}
+	if d, ok := s.dockerService(); ok {
+		out = append(out, item{d, false})
+	}
 	reply(w, http.StatusOK, map[string]any{"services": out})
 }
 
@@ -245,6 +266,10 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, sv := range req.Services {
+		if sv.ID == DockerServiceID {
+			fail(w, http.StatusBadRequest, sv.Name+": that id is the server's own Docker")
+			return
+		}
 		for _, a := range sv.Addresses {
 			if u, err := url.Parse(a.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 				fail(w, http.StatusBadRequest, sv.Name+": "+a.URL+" isn't an http(s) address")
@@ -293,6 +318,7 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.good = map[string]string{}
 	s.gated = map[string]http.RoundTripper{}
+	s.watch = map[string]*watched{}
 	s.mu.Unlock()
 	s.Logf("labrador-server: %q shared %d services", memberOf(r).Name, len(req.Services))
 	s.services(w, r)
@@ -368,6 +394,10 @@ func (s *Server) revokeInvite(w http.ResponseWriter, r *http.Request) {
 // relay forwards /proxy/<id>/<path> to the service with its credentials.
 func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 	m := memberOf(r)
+	if r.PathValue("id") == DockerServiceID && s.DockerSocket != "" {
+		s.dockerRelay(w, r)
+		return
+	}
 	sv, cred, ok := s.Store.Service(r.PathValue("id"))
 	if !ok {
 		fail(w, http.StatusNotFound, "This service isn't shared on the Labrador server any more.")

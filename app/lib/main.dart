@@ -11,10 +11,25 @@ import 'app.dart';
 import 'data/config_store.dart';
 import 'data/secrets.dart';
 import 'integrations/declared.dart';
+import 'model/lab_event.dart';
+import 'notify/local.dart';
+import 'notify/push.dart';
 import 'state/providers.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (args.contains('--unifiedpush-bg')) {
+    // Android woke Labrador for a push from the Labrador server: show it
+    // (if this device still wants that kind) and nothing else.
+    final support = await getApplicationSupportDirectory();
+    final store = FileConfigStore(
+      File('${support.path}${Platform.pathSeparator}labrador.json'),
+    );
+    await UnifiedPushChannel.instance.init(
+      _Filtered(SystemNotifications.instance, store),
+    );
+    return;
+  }
   LicenseRegistry.addLicense(() async* {
     for (final f in ['BricolageGrotesque', 'Inter', 'JetBrainsMono']) {
       yield LicenseEntryWithLineBreaks([
@@ -53,4 +68,20 @@ Future<void> main() async {
       child: const LabradorApp(),
     ),
   );
+}
+
+/// Shows a pushed event only if this device's settings still want it.
+class _Filtered implements LocalNotifications {
+  _Filtered(this.inner, this.store);
+  final LocalNotifications inner;
+  final ConfigStore store;
+
+  @override
+  Future<bool> requestPermission() => inner.requestPermission();
+
+  @override
+  Future<void> show(LabEvent e) async {
+    final cfg = await store.load();
+    if (cfg.notify.wants(e.kind)) await inner.show(e);
+  }
 }

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'design/theme.dart';
 import 'model/service.dart';
 import 'server/invite_link.dart';
+import 'state/events.dart';
 import 'state/lab_server.dart';
 import 'state/providers.dart';
 import 'ui/lab_server_ui.dart' show showJoinServer;
@@ -63,9 +64,18 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
       await ref.read(networkProvider.notifier).start();
       ref.read(healthProvider.notifier).startPolling();
       ref.read(updateProvider.notifier).start();
-      // Pick up what the Labrador server shares now.
+      // Pick up what the Labrador server shares now, then follow what it
+      // notices (and let Android wake us for it while closed).
       await ref.read(labServerProvider.notifier).sync();
+      final events = ref.read(eventsProvider.notifier);
+      await events.startPush();
+      events.follow();
     });
+    // Joining, switching or leaving a server restarts the feed.
+    ref.listenManual(
+      configProvider.select((c) => c.server?.url),
+      (_, _) => ref.read(eventsProvider.notifier).follow(),
+    );
   }
 
   @override

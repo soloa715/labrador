@@ -9,6 +9,9 @@ import 'package:labrador/integrations/api.dart';
 import 'package:labrador/model/service.dart';
 import 'package:labrador/net/backend.dart';
 import 'package:labrador/net/health.dart';
+import 'package:labrador/notify/local.dart';
+import 'package:labrador/notify/push.dart';
+import 'package:labrador/state/events.dart';
 import 'package:labrador/state/providers.dart';
 import 'package:labrador/state/services.dart';
 import 'package:labrador_core/labrador_core.dart';
@@ -163,7 +166,16 @@ List<Override> overridesFor({
   Map<String, HealthResult> health = const {},
   SecretStore? secrets,
   FakeTransport? transport,
+  LocalNotifications? notifications,
+  PushChannel? push,
+  bool followEvents = false,
 }) => [
+  localNotificationsProvider.overrideWithValue(
+    notifications ?? RecordingNotifications(),
+  ),
+  pushChannelProvider.overrideWithValue(push ?? const NoPush()),
+  // Widget tests don't long-poll the server unless they ask to.
+  if (!followEvents) eventsProvider.overrideWith(QuietEvents.new),
   transportProvider.overrideWithValue(transport ?? FakeTransport()),
   initialConfigProvider.overrideWithValue(config),
   configStoreProvider.overrideWithValue(MemoryConfigStore(config)),
@@ -184,4 +196,13 @@ abstract final class HealthResultDown {
     health: Health.down,
     detail: 'http://10.8.0.1:8096: Connection refused',
   );
+}
+
+/// The events controller without its loop.
+class QuietEvents extends EventsController {
+  @override
+  void follow() {}
+
+  @override
+  Future<void> startPush() async {}
 }

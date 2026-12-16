@@ -44,6 +44,8 @@ Or the binary for your system (`labrador-server-linux-amd64`, `-linux-arm64` for
 | Join a tailnet with this auth key | | `TS_AUTHKEY` | off |
 | Name on the tailnet | `-hostname` | `TS_HOSTNAME` | `labrador` |
 | Headscale URL | `-control-url` | `TS_CONTROL_URL` | Tailscale |
+| How often to check services for notifications (`0`: never) | `-watch` | `LABRADOR_WATCH` | `1m` |
+| Docker socket to share as "Docker on <name>" (empty: none) | `-docker` | `LABRADOR_DOCKER` | `/var/run/docker.sock`, if mounted |
 
 ### Reaching it
 
@@ -69,6 +71,49 @@ When the server is on a tailnet (`TS_AUTHKEY`), the invite can **include Tailsca
 
 **Members** manage who's in: change a role or remove a device, which locks it out immediately. Removed devices need a new invite.
 
+## Notifications
+
+The server checks every shared service once a minute and tells the household when:
+
+- a service **goes down** (two missed checks in a row, so a restart doesn't page anyone) and when it's **back**,
+- **Sonarr, Radarr or Lidarr imported** a new episode, movie or album ("Severance S02E03 is ready"),
+- **qBittorrent or SABnzbd finished** a download, or SABnzbd **failed** one.
+
+Where the notifications show:
+
+- **In the app, while it's open** (every platform). Settings, Notifications picks which kinds this device shows and lists recent ones.
+- **On Android while Labrador is closed**, through [UnifiedPush](https://unifiedpush.org): install a distributor app such as [ntfy](https://ntfy.sh) and tap **Turn on** under Notifications. No Google account or Firebase involved. Messages are encrypted for the phone (Web Push, RFC 8291), so the push service only relays ciphertext. The ntfy app can use ntfy.sh or your own ntfy server.
+- **Anywhere else, for everyone**: an admin adds targets under Settings, Notifications, **ntfy, Gotify and webhooks**: an ntfy topic (`https://ntfy.sh/my-lab`, with an optional access token), a Gotify app token, or any webhook that takes JSON (`{"event": {...}, "text": "Sonarr is down"}`), each with the kinds it wants. These carry the text in the clear, like any ntfy or Gotify message.
+
+**Send a test** in the app checks the whole path. The first check after the server starts only notes what's already there, so a restart doesn't replay old imports.
+
+## Docker on this server
+
+Mount the Docker socket into the server and its containers show up for everyone as **Docker on Home**, with the same container list, logs, start, stop and restart as any Docker service:
+
+```sh
+docker run -d --name labrador-server --restart unless-stopped \
+  -p 8470:8470 -v labrador-server:/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --group-add $(stat -c %g /var/run/docker.sock) \
+  ghcr.io/soloa715/labrador-server:latest
+```
+
+(`--group-add` lets the server's unprivileged user open the socket.) The socket itself is never exposed. The server passes on only these calls and refuses everything else, so nobody can create containers, `exec` into one, pull images or touch volumes through it:
+
+- reads: `/_ping`, `/version`, `/info`, `/system/df`, `/containers/json`, `/containers/{id}/json|logs|stats|top`, `/images/json`, `/networks`, `/volumes`;
+- `POST /containers/{id}/start|stop|restart` (not for view-only members).
+
+Logs come as a snapshot (`follow` is dropped) and stats as one reading. You can still share a Docker on another machine through a socket proxy as before.
+
+## Sync between your own devices
+
+Settings, **Sync between your devices**: choose a passphrase, use the same one on your phone and your computer, and the services you added yourself (with their keys), and your Wake-on-LAN devices, appear on each. **Sync now** brings both sides up to date.
+
+- The app turns the passphrase and a random value from the server into a key (PBKDF2-HMAC-SHA256, 300,000 rounds) and seals the setup with AES-256-GCM. The server keeps the sealed copy under an id derived from that key: it never sees the passphrase, the key or what's inside. Nobody can recover a forgotten passphrase.
+- Anything new on either device is added to the other. A service both have keeps this device's version, and removing one doesn't remove it elsewhere. Services the server shares aren't synced (everyone gets them anyway).
+- Stopping sync on a device keeps everything there.
+
 ## Roles
 
 | | Admin | Member | View only |
@@ -76,24 +121,27 @@ When the server is on a tailnet (`TS_AUTHKEY`), the invite can **include Tailsca
 | See every shared service, live numbers, queues, logs | ✓ | ✓ | ✓ |
 | Pause downloads, add shows, restart containers, toggle lights | ✓ | ✓ | |
 | Wake a sleeping PC or server (Wake-on-LAN) | ✓ | ✓ | |
+| Notifications on their own devices, encrypted sync of their own setup | ✓ | ✓ | ✓ |
+| ntfy, Gotify and webhook targets for everyone | ✓ | | |
 | Share services, invite, manage members | ✓ | | |
 
 View-only members can send only reads (GET and HEAD) through the server, plus sign-in requests to apps that need them (qBittorrent).
 
 ## How it works and what it keeps
 
-- One JSON file in the data directory, readable only by the server's user: members (device name, role, a SHA-256 hash of their token), invites (hash of the code, role, expiry, uses left), the shared services and their credentials. Back it up like any other secret; anyone with the file has your keys.
+- One JSON file in the data directory, readable only by the server's user: members (device name, role, a SHA-256 hash of their token), invites (hash of the code, role, expiry, uses left), the shared services and their credentials, devices' push addresses and the notification targets. Back it up like any other secret; anyone with the file has your keys. Synced setups are separate, sealed files in `sync/`.
 - Credentials are worked out by the admin's app, which knows each app's sign-in scheme: a header (`X-Api-Key`, `Authorization: Bearer`, Jellyfin's `MediaBrowser`, Proxmox's `PVEAPIToken`), a query parameter (SABnzbd's `apikey`), or a sign-in form the server fills in (qBittorrent). So the server needs no code per app, and new integrations work with it unchanged.
 - `/proxy/<service>/<path>` relays a request: it drops the device token, adds the credentials, and rewrites `Origin`/`Referer` to the app's own address (qBittorrent checks them). If a service has several addresses, the first that accepts a connection is used until it fails.
 - Setup and invite codes are 12 characters (about 59 bits), and each address gets 10 tries a minute.
 - Public URL protection (a Cloudflare Access service token or a client certificate) is shared too, and only used for https addresses. The server checks the certificate opens when it's shared.
 - Web UIs (opening an app's own page) still go straight to the service's address, so members need a route to it for that. Native screens work through the server.
 
-API (all JSON; `X-Labrador-Token` on everything but the first three): `GET /api/info`, `POST /api/setup`, `POST /api/join`, `GET /api/me`, `DELETE /api/me`, `GET|PUT /api/services`, `GET|POST /api/invites`, `DELETE /api/invites/{id}`, `GET /api/members`, `PATCH|DELETE /api/members/{id}`, `POST /api/wake` (`{"mac", "broadcast", "port"}`: sends a Wake-on-LAN packet from the server's network; needs `--network host` in Docker), any method on `/proxy/{service}/{path}`.
+API (all JSON; `X-Labrador-Token` on everything but the first three): `GET /api/info`, `POST /api/setup`, `POST /api/join`, `GET /api/me`, `DELETE /api/me`, `GET|PUT /api/services`, `GET|POST /api/invites`, `DELETE /api/invites/{id}`, `GET /api/members`, `PATCH|DELETE /api/members/{id}`, `POST /api/wake` (`{"mac", "broadcast", "port"}`: sends a Wake-on-LAN packet from the server's network; needs `--network host` in Docker), `GET /api/events?after=<id>&wait=<seconds>` (recent events; with `wait`, held until one arrives, 55 s at most), `PUT /api/push` (`{"url", "kinds", "p256dh", "auth"}`: this device's UnifiedPush endpoint and Web Push keys) and `DELETE /api/push?url=`, `GET|PUT /api/notifiers` (admins), `POST /api/notify/test`, `GET /api/sync` (the salt), `GET|PUT|DELETE /api/sync/{id}` (`{"data", "base"}`; 409 when another device synced since `base`), any method on `/proxy/{service}/{path}`, where `labrador-docker` is the server's own Docker.
 
 ## Tested
 
-- `core/server`: Go tests for setup, invites, roles, removal, the relay (headers, query keys, form sign-in, encoded paths, address fallback) and rate limits.
+- `core/server`: Go tests for setup, invites, roles, removal, the relay (headers, query keys, form sign-in, encoded paths, address fallback) and rate limits; the watcher against fake Sonarr, qBittorrent and SABnzbd (first check as a baseline, then new imports and downloads; down after two misses, then back), the long-polled feed, push (decrypted as a phone would), ntfy, Gotify and webhook formats; the Docker allowlist on a real unix socket; sync storage and its conflict check.
+- `app/test/notify`: the app following the feed (only new events, only wanted kinds), registering a push endpoint with its keys, the Settings card and the notifier editor; sync between two devices (keys travel, local edits win, wrong passphrases don't open), turned off and deleted.
 - `app/test/contract` (Labrador server group): the real server binary in front of the real apps of the contract lab. An admin shares Sonarr, Jellyfin, Home Assistant, qBittorrent, SABnzbd and Docker; a member uses each through it without any key; a view-only member is refused a container restart; a removed member is locked out.
 - `app/integration_test/server_test.dart`: the real Linux app claims a fresh server, shares the lab and makes an invite (the screenshots above).
 - `app/test/integrations/lab_server_test.dart`: joining from Settings, shared services on Home and their screens through the server, sharing sends the right credentials.

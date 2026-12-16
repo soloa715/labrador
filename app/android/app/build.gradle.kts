@@ -6,12 +6,16 @@ plugins {
 
 android {
     namespace = "io.github.soloa715.labrador"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 compile against
+    // API 37. Only the compile SDK; targetSdk stays Flutter's.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications needs java.time on old Androids.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -54,6 +58,19 @@ android {
     }
 }
 
+// The UnifiedPush connector brings tink-android and flutter_secure_storage
+// brings tink (the JVM build): the same classes twice. Use tink-android
+// for both, as the UnifiedPush docs advise.
+configurations.all {
+    val tink = "com.google.crypto.tink:tink-android:1.24.0"
+    resolutionStrategy {
+        force(tink)
+        dependencySubstitution {
+            substitute(module("com.google.crypto.tink:tink")).using(module(tink))
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -67,4 +84,5 @@ flutter {
 dependencies {
     // FileProvider, so the updater can hand a downloaded APK to the installer.
     implementation("androidx.core:core-ktx:1.15.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

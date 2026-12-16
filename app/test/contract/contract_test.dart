@@ -876,7 +876,8 @@ void serverContract() {
         token: memberToken,
       );
       final got = await member.services();
-      expect(got.map((s) => s.id), ids);
+      // The lab's own Docker socket is mounted too (tools/contract/up.sh).
+      expect(got.map((s) => s.id), [...ids, 'labrador-docker']);
       expect(got.every((s) => s.shared), isTrue);
       final raw = await member.api.send('GET', '/api/services');
       for (final id in ids) {
@@ -975,6 +976,70 @@ void serverContract() {
         throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
       );
     });
+
+    test('the server\'s own Docker: containers, and only safe calls', () async {
+      final docker = via('labrador-docker', memberToken);
+      final w = await DockerIntegration().workloads(docker);
+      final scratch = w.singleWhere(
+        (e) => e.name == 'labrador-contract-scratch-1',
+      );
+      await DockerIntegration().act(docker, scratch, WorkloadAction.restart);
+      expect(await DockerClient(docker).logs(scratch.id), isA<String>());
+      await expectLater(
+        DockerIntegration().act(
+          via('labrador-docker', viewerToken),
+          scratch,
+          WorkloadAction.restart,
+        ),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
+      );
+      for (final path in [
+        '/containers/create',
+        '/containers/${scratch.id}/exec',
+        '/images/create',
+      ]) {
+        final r = await docker.send('POST', path);
+        expect(r.status, 403, reason: path);
+      }
+    });
+
+    test(
+      'the server notices a service going down, and tells the feed',
+      () async {
+        final events = LabServerClient(
+          serverUrl(),
+          HttpTransport(HttpClient.new),
+          token: memberToken,
+        );
+        final (_, last) = await events.events();
+        await admin.publish(
+          [
+            ...await admin.services(),
+            ServiceInstance(
+              id: 'gone',
+              integrationId: 'sonarr',
+              name: 'Gone',
+              addresses: const [ServiceAddress('http://127.0.0.1:9')],
+            ),
+          ].where((s) => s.id != 'labrador-docker').toList(),
+          const {},
+        );
+        // Checked every 5 s in the lab; down after two misses.
+        final deadline = DateTime.now().add(const Duration(seconds: 40));
+        var seen = <String>[];
+        var after = last;
+        while (DateTime.now().isBefore(deadline) &&
+            !seen.contains('Gone is down')) {
+          final (list, l) = await events.events(
+            after: after,
+            wait: const Duration(seconds: 10),
+          );
+          after = l;
+          seen = [...seen, for (final e in list) e.title];
+        }
+        expect(seen, contains('Gone is down'));
+      },
+    );
 
     test('a removed member is out at once', () async {
       final members = await admin.members();

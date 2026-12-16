@@ -13,7 +13,9 @@ import '../model/service.dart';
 import '../state/providers.dart';
 import '../update/updater.dart' show appVersion;
 import 'lab_server_ui.dart';
+import 'notify_ui.dart';
 import 'shell.dart';
+import 'sync_ui.dart';
 import 'update_ui.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -47,6 +49,12 @@ class SettingsScreen extends ConsumerWidget {
         const SizedBox(height: LabSpace.s4),
         const LabServerCard(),
         const SizedBox(height: LabSpace.s4),
+        if (cfg.server != null) ...[
+          const NotificationsCard(),
+          const SizedBox(height: LabSpace.s4),
+          const SyncCard(),
+          const SizedBox(height: LabSpace.s4),
+        ],
         const UpdateCard(),
         const SizedBox(height: LabSpace.s4),
         LabCard(
