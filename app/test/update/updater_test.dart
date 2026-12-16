@@ -202,9 +202,10 @@ void main() {
           'if not "%1"=="/VERYSILENT" exit /b 3\r\n'
           'if not "%4"=="/CURRENTUSER" exit /b 4\r\n'
           'set d=%5\r\n'
-          'set d=%d:/DIR=%\r\n'
+          // Drop "/DIR=", then the quotes around the folder.
+          'set d=%d:~5%\r\n'
           'set d=%d:"=%\r\n'
-          '> "%d%\\data\\version" (echo|set /p=new)\r\n'
+          'echo new> "%d%\\data\\version"\r\n'
           '> "%d%\\labrador.cmd" echo @echo ok ^> "${marker.path}"\r\n'
           'exit /b 0\r\n',
         );
