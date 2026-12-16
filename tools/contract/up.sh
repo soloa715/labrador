@@ -11,7 +11,7 @@
 #   tools/contract/down.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p media/tv media/movies ha
+mkdir -p media/tv media/movies media/music media/audiobooks ha
 cp ha.yaml ha/configuration.yaml
 docker compose up -d --quiet-pull
 
@@ -28,6 +28,7 @@ json() { python3 -c "import json,sys; print(json.load(sys.stdin)$1)"; }
 
 wait_for http://127.0.0.1:8989/ping
 wait_for http://127.0.0.1:7878/ping
+wait_for http://127.0.0.1:8686/ping
 wait_for http://127.0.0.1:9696/ping
 wait_for http://127.0.0.1:8096/System/Info/Public
 wait_for http://127.0.0.1:8123/manifest.json
@@ -97,6 +98,11 @@ PK='X-Api-Key: 9a0000000000000000000000000000aa'
   ARR -XPOST http://127.0.0.1:8989/api/v3/rootfolder -H "$SK" -d '{"path":"/tv"}' >/dev/null
 [ "$(ARR http://127.0.0.1:7878/api/v3/rootfolder -H "$RK")" = "[]" ] &&
   ARR -XPOST http://127.0.0.1:7878/api/v3/rootfolder -H "$RK" -d '{"path":"/movies"}' >/dev/null
+LK='X-Api-Key: 11d0000000000000000000000000000a'
+# Lidarr's root folder names its default quality and metadata profiles.
+[ "$(ARR http://127.0.0.1:8686/api/v1/rootfolder -H "$LK")" = "[]" ] &&
+  ARR -XPOST http://127.0.0.1:8686/api/v1/rootfolder -H "$LK" \
+    -d '{"name":"Music","path":"/music","defaultQualityProfileId":1,"defaultMetadataProfileId":1,"defaultMonitorOption":"all","defaultNewItemMonitorOption":"all"}' >/dev/null
 if [ "$(ARR http://127.0.0.1:9696/api/v1/indexer -H "$PK")" = "[]" ]; then
   ARR http://127.0.0.1:9696/api/v1/indexer/schema -H "$PK" | python3 -c '
 import json, sys
@@ -232,6 +238,44 @@ rm -f "$SJ"
 SELINE=
 [ -n "$SEKEY" ] && SELINE="\"seerr\": {\"url\": \"$SE\", \"key\": \"$SEKEY\"},"
 
+# Bazarr: its API key is generated on first start, in its config file.
+BZ=http://127.0.0.1:6767
+BZKEY=
+for _ in $(seq 1 60); do
+  BZKEY=$(docker compose exec -T bazarr sh -c 'cat /config/config/config.yaml 2>/dev/null' |
+    awk '/^auth:/{a=1;next} a&&/^[^ ]/{a=0} a&&$1=="apikey:"{print $2; exit}' | tr -d "'\"") || true
+  [ -n "$BZKEY" ] && curl -fsS -o /dev/null "$BZ/api/system/status" -H "X-API-KEY: $BZKEY" 2>/dev/null && break
+  BZKEY=; sleep 2
+done
+[ -z "$BZKEY" ] && echo "warning: no Bazarr API key; its contract tests will be skipped" >&2
+BZLINE=
+[ -n "$BZKEY" ] && BZLINE="\"bazarr\": {\"url\": \"$BZ\", \"key\": \"$BZKEY\"},"
+
+# Navidrome: the first user, made through its first-run endpoint, is admin.
+ND=http://127.0.0.1:4533
+wait_for $ND/ping
+curl -fsS -XPOST $ND/auth/createAdmin -H "$CT" \
+  -d '{"username":"admin","password":"labrador-test"}' >/dev/null 2>&1 || true
+
+# Audiobookshelf: root user, an API key for it, and a book library.
+AB=http://127.0.0.1:13378
+wait_for $AB/healthcheck
+ABKEY=
+curl -fsS -XPOST $AB/init -H "$CT" -d '{"newRoot":{"username":"root","password":"labrador-test"}}' >/dev/null 2>&1 || true
+ABLOGIN=$(curl -fsS -XPOST $AB/login -H "$CT" -d '{"username":"root","password":"labrador-test"}' || true)
+if [ -n "$ABLOGIN" ]; then
+  ABTOK=$(echo "$ABLOGIN" | python3 -c 'import json,sys; u=json.load(sys.stdin)["user"]; print(u.get("accessToken") or u["token"])')
+  ABUID=$(echo "$ABLOGIN" | json '["user"]["id"]')
+  ABKEY=$(curl -fsS -XPOST $AB/api/api-keys -H "Authorization: Bearer $ABTOK" -H "$CT" \
+    -d "{\"name\":\"labrador\",\"userId\":\"$ABUID\",\"isActive\":true}" | json '["apiKey"]["apiKey"]' || true)
+  [ "$(curl -fsS $AB/api/libraries -H "Authorization: Bearer $ABTOK" | json '["libraries"].__len__()')" = 0 ] &&
+    curl -fsS -XPOST $AB/api/libraries -H "Authorization: Bearer $ABTOK" -H "$CT" \
+      -d '{"name":"Audiobooks","folders":[{"fullPath":"/audiobooks"}],"mediaType":"book"}' >/dev/null
+fi
+[ -z "$ABKEY" ] && echo "warning: no Audiobookshelf API key; its contract tests will be skipped" >&2
+ABLINE=
+[ -n "$ABKEY" ] && ABLINE="\"audiobookshelf\": {\"url\": \"$AB\", \"key\": \"$ABKEY\"},"
+
 # Labrador server: the real binary on this machine, fresh each time.
 LS=http://127.0.0.1:8470
 [ -f labrador-server.pid ] && kill "$(cat labrador-server.pid)" 2>/dev/null || true
@@ -246,6 +290,7 @@ cat > lab.json <<JSON
 {
   "sonarr": {"url": "http://127.0.0.1:8989", "key": "50a0000000000000000000000000000a"},
   "radarr": {"url": "http://127.0.0.1:7878", "key": "7ad0000000000000000000000000000a"},
+  "lidarr": {"url": "http://127.0.0.1:8686", "key": "11d0000000000000000000000000000a"},
   "prowlarr": {"url": "http://127.0.0.1:9696", "key": "9a0000000000000000000000000000aa"},
   "jellyfin": {"url": "$J", "key": "$JKEY"},
   "home-assistant": {"url": "$H", "key": "$HTOK"},
@@ -257,6 +302,9 @@ cat > lab.json <<JSON
   "adguard-home": {"url": "$AG", "key": "labrador-test", "username": "admin"},
   "nextcloud": {"url": "$NC", "key": "labrador-test", "username": "admin"},
 $SELINE
+$BZLINE
+$ABLINE
+  "navidrome": {"url": "$ND", "key": "labrador-test", "username": "admin"},
   "labrador-server": {"url": "$LS", "setupCode": "TEST-SETU-PCOD"}
 }
 JSON

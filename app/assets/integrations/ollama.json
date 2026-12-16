@@ -1,0 +1,14 @@
+{
+  "id": "ollama",
+  "name": "Ollama",
+  "category": "other",
+  "ports": [11434],
+  "fingerprints": [{"path": "/", "contains": "Ollama is running"}],
+  "health": "/",
+  "version": {"path": "/api/version", "field": "version"},
+  "web": false,
+  "stats": [
+    {"label": "Models", "path": "/api/tags", "field": "models.length"},
+    {"label": "Loaded now", "path": "/api/ps", "field": "models.length"}
+  ]
+}

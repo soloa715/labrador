@@ -150,9 +150,11 @@ ServiceApi apiFor(
   base: base,
   transport: transport,
   headers: authHeaders(m, key, username: username),
-  query: m.auth == AuthKind.apiKeyQuery && key != null
-      ? {m.authQuery: key}
-      : const {},
+  query: switch (m.auth) {
+    AuthKind.apiKeyQuery when key != null => {m.authQuery: key},
+    AuthKind.subsonic when key != null => subsonicQuery(username ?? '', key),
+    _ => const {},
+  },
   trustSelfSigned: trustSelfSigned,
   username: username,
   secret: key,

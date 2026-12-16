@@ -1,7 +1,7 @@
 name: labrador
 description: "Labrador: control your homelab from one app."
 publish_to: 'none'
-version: 0.3.0+300
+version: 0.4.0+400
 
 environment:
   sdk: ^3.14.3

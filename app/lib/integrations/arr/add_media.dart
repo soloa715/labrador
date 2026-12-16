@@ -73,9 +73,11 @@ class _AddMediaScreenState extends ConsumerState<AddMediaScreen> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
-              hintText: kind == MediaKind.show
-                  ? 'Show name or tvdb:12345'
-                  : 'Movie name or tmdb:12345',
+              hintText: switch (kind) {
+                MediaKind.show => 'Show name or tvdb:12345',
+                MediaKind.artist => 'Artist name or lidarr:<MusicBrainz id>',
+                MediaKind.movie => 'Movie name or tmdb:12345',
+              },
             ),
             onSubmitted: (_) => _search(),
           ),

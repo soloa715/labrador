@@ -1,0 +1,21 @@
+{
+  "id": "syncthing",
+  "name": "Syncthing",
+  "category": "files",
+  "ports": [8384],
+  "fingerprints": [{"title": "Syncthing"}],
+  "health": "/rest/noauth/health",
+  "version": {"path": "/rest/system/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "Actions (top right) > Settings > General > API Key."
+  },
+  "stats": [
+    {"label": "Devices", "path": "/rest/system/connections", "field": "connections.length"},
+    {"label": "Folders", "path": "/rest/config/folders", "field": "length"},
+    {"label": "Up for", "path": "/rest/system/status", "field": "uptime", "format": "seconds"}
+  ],
+  "actions": [
+    {"label": "Rescan all folders", "method": "POST", "path": "/rest/db/scan"}
+  ]
+}

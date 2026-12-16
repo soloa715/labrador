@@ -1,0 +1,14 @@
+{
+  "id": "netdata",
+  "name": "Netdata",
+  "category": "monitoring",
+  "ports": [19999],
+  "fingerprints": [{"path": "/api/v1/info", "contains": "mirrored_hosts"}],
+  "health": "/api/v1/info",
+  "version": {"path": "/api/v1/info", "field": "version"},
+  "stats": [
+    {"label": "Critical alerts", "path": "/api/v1/info", "field": "alarms.critical"},
+    {"label": "Warnings", "path": "/api/v1/info", "field": "alarms.warning"},
+    {"label": "Hosts", "path": "/api/v1/info", "field": "mirrored_hosts.length"}
+  ]
+}

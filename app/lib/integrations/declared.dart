@@ -36,7 +36,8 @@ class DeclaredStat {
   /// Request path, with any fixed query (`/api/v2?cmd=get_activity`).
   final String path;
 
-  /// Dotted path into the JSON; a list's `length` counts it.
+  /// Dotted path into the JSON; `length` counts a list or object, `sum`
+  /// adds up its numbers.
   final String field;
   final StatFormat format;
 
@@ -98,11 +99,19 @@ Object? readField(Object? json, String field) {
   if (field.isEmpty) return json; // the whole body (a bare number or text)
   Object? cur = json;
   for (final part in field.split('.')) {
-    if (cur is List) {
-      if (part == 'length') {
-        cur = cur.length;
+    // `length` counts a list or an object's keys; `sum` adds up its numbers.
+    if ((cur is List || cur is Map) && (part == 'length' || part == 'sum')) {
+      if (cur is Map && cur.containsKey(part)) {
+        cur = cur[part];
         continue;
       }
+      final items = cur is Map ? cur.values : cur as List;
+      cur = part == 'length'
+          ? items.length
+          : items.whereType<num>().fold<num>(0, (a, b) => a + b);
+      continue;
+    }
+    if (cur is List) {
       final i = int.tryParse(part);
       if (i == null || i < 0 || i >= cur.length) return null;
       cur = cur[i];
@@ -235,7 +244,8 @@ class DeclaredIntegration extends Integration {
           : null,
       secretLabel: auth['label'] as String? ?? 'API key',
       authHint: auth['hint'] as String?,
-      webPath: _path(j['web'] as String? ?? '/'),
+      // `"web": false` for an API with no web page (Ollama).
+      webPath: j['web'] is String ? _path(j['web'] as String) : '/',
       hasWebUi: j['web'] != false,
       level: (j['actions'] as List?)?.isNotEmpty == true ? 3 : 2,
     );

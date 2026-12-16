@@ -194,6 +194,15 @@ class JellyfinClient {
   Future<void> restart() => api.post('/System/Restart');
 }
 
+/// Emby, which Jellyfin forked from: the same API for everything Labrador
+/// uses, signed in with an `X-Emby-Token` API key.
+class EmbyIntegration extends JellyfinIntegration {
+  EmbyIntegration();
+
+  @override
+  String get id => 'emby';
+}
+
 /// Jellyfin: who's watching (with pause, stop and messages), library
 /// counts, recently added, activity, scan and restart.
 class JellyfinIntegration extends Integration implements MediaLibrary {

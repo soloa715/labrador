@@ -67,6 +67,7 @@ Map<String, String> authHeaders(
     AuthKind.apiKeyQuery ||
     AuthKind.login ||
     AuthKind.jsonLogin ||
+    AuthKind.subsonic ||
     AuthKind.none => const {},
   };
 }

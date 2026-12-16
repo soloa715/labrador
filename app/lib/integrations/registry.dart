@@ -1,11 +1,15 @@
 import 'adguard/adguard.dart';
+import 'arr/lidarr.dart';
 import 'arr/radarr.dart';
 import 'arr/sonarr.dart';
+import 'audiobookshelf/audiobookshelf.dart';
+import 'bazarr/bazarr.dart';
 import 'docker/docker.dart';
 import 'home_assistant/home_assistant.dart';
 import 'integration.dart';
 import 'immich/immich.dart';
 import 'jellyfin/jellyfin.dart';
+import 'navidrome/navidrome.dart';
 import 'nextcloud/nextcloud.dart';
 import 'pihole/pihole.dart';
 import 'plex/plex.dart';
@@ -22,8 +26,13 @@ import 'uptime_kuma/uptime_kuma.dart';
 final List<Integration> integrations = [
   HomeAssistantIntegration(),
   JellyfinIntegration(),
+  EmbyIntegration(),
+  NavidromeIntegration(),
+  AudiobookshelfIntegration(),
   SonarrIntegration(),
   RadarrIntegration(),
+  LidarrIntegration(),
+  BazarrIntegration(),
   ProwlarrIntegration(),
   QbittorrentIntegration(),
   SabnzbdIntegration(),

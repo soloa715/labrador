@@ -1,0 +1,18 @@
+{
+  "id": "grafana",
+  "name": "Grafana",
+  "category": "monitoring",
+  "ports": [3000],
+  "fingerprints": [{"title": "Grafana"}],
+  "health": "/api/health",
+  "version": {"path": "/api/health", "field": "version"},
+  "auth": {
+    "type": "bearer",
+    "label": "Service account token",
+    "hint": "Administration > Users and access > Service accounts > Add service account (Viewer), then Add service account token."
+  },
+  "stats": [
+    {"label": "Dashboards", "path": "/api/search?type=dash-db&limit=5000", "field": "length"},
+    {"label": "Database", "path": "/api/health", "field": "database", "format": "text"}
+  ]
+}

@@ -399,11 +399,13 @@ func TestJSONSignInBasicAuthAndPlexTokens(t *testing.T) {
 			{ID: "p", IntegrationID: "pihole", Name: "Pi-hole", Addresses: []Address{{URL: l.app.URL}}},
 			{ID: "g", IntegrationID: "adguard-home", Name: "AdGuard", Addresses: []Address{{URL: l.app.URL}}},
 			{ID: "x", IntegrationID: "plex", Name: "Plex", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "n", IntegrationID: "navidrome", Name: "Navidrome", Addresses: []Address{{URL: l.app.URL}}},
 		},
 		"credentials": map[string]Credentials{
 			"p": {Key: "ph-pw"},
 			"g": {Key: "ag-pw", Username: "admin"},
 			"x": {Key: "plx"},
+			"n": {Key: "pw", Username: "mum"},
 		},
 	})
 	if st != 200 {
@@ -423,6 +425,12 @@ func TestJSONSignInBasicAuthAndPlexTokens(t *testing.T) {
 	l.do("GET", "/proxy/x/library/sections", viewer, nil)
 	if l.lastSeen.Header.Get("X-Plex-Token") != "plx" {
 		t.Fatalf("plex token: %v", l.lastSeen.Header)
+	}
+	// Subsonic: user and hex-encoded password join the app's own query.
+	l.do("GET", "/proxy/n/rest/getAlbumList2?type=newest&size=8", viewer, nil)
+	q := l.lastSeen.URL.Query()
+	if q.Get("u") != "mum" || q.Get("p") != "enc:7077" || q.Get("f") != "json" || q.Get("type") != "newest" {
+		t.Fatalf("navidrome query: %v", q)
 	}
 }
 

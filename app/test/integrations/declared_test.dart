@@ -73,6 +73,10 @@ void main() {
     };
     expect(readField(j, 'a.b.0.c'), 5);
     expect(readField(j, 'list.length'), 3);
+    expect(readField(j, 'list.sum'), 6);
+    expect(readField(j, 'a.length'), 1); // an object's keys
+    expect(readField({'length': 9}, 'length'), 9); // a real field wins
+    expect(readField({'x': 2, 'y': 3, 'z': 'n/a'}, 'sum'), 5);
     expect(readField(j, 'a.missing'), isNull);
     expect(readField('0:13:37', ''), '0:13:37');
     expect(formatStat(42.4, StatFormat.percent100), '42%');

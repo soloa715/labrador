@@ -1,0 +1,13 @@
+{
+  "id": "prometheus",
+  "name": "Prometheus",
+  "category": "monitoring",
+  "ports": [9090],
+  "fingerprints": [{"title": "Prometheus"}],
+  "health": "/-/healthy",
+  "version": {"path": "/api/v1/status/buildinfo", "field": "data.version"},
+  "stats": [
+    {"label": "Targets", "path": "/api/v1/targets?state=active", "field": "data.activeTargets.length"},
+    {"label": "Alerts", "path": "/api/v1/alerts", "field": "data.alerts.length"}
+  ]
+}

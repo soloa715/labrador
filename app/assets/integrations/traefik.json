@@ -1,0 +1,15 @@
+{
+  "id": "traefik",
+  "name": "Traefik",
+  "category": "network",
+  "ports": [8080],
+  "fingerprints": [{"path": "/api/overview", "contains": "\"routers\""}],
+  "health": "/api/overview",
+  "version": {"path": "/api/version", "field": "Version"},
+  "stats": [
+    {"label": "HTTP routers", "path": "/api/overview", "field": "http.routers.total"},
+    {"label": "Router errors", "path": "/api/overview", "field": "http.routers.errors"},
+    {"label": "Services", "path": "/api/overview", "field": "http.services.total"},
+    {"label": "Service errors", "path": "/api/overview", "field": "http.services.errors"}
+  ]
+}

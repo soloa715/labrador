@@ -111,6 +111,30 @@ Tests added: 7 screen tests with recorded responses for the seven apps, 7 tests 
 
 Running against the real apps caught: Seerr rejecting searches encoded with `+` instead of `%20` (fixed in the app and the server's relay), and the server needing to send Pi-hole's login as JSON rather than a form.
 
+## Fourth slice: music, books, subtitles and twelve more apps
+
+Picked from the most popular apps on self-hosters' lists that Labrador didn't cover yet.
+
+- **Emby**: the Jellyfin screens (who's watching with pause, stop and messages, libraries, recently added, activity), signed in with an Emby API key.
+- **Lidarr**: the Sonarr and Radarr screens for music: artists with tracks on disk, albums out this week, the download queue, add an artist, search and refresh.
+- **Bazarr**: episodes and movies missing subtitles (and in which languages), provider trouble, and search for them now.
+- **Navidrome**: songs in the library, who's listening, newest albums, scan the library. It signs in through the Subsonic API with your Navidrome user name and password.
+- **Audiobookshelf**: books and podcasts per library with hours and size, who's listening (admin key), scan a library.
+- **The Media tab** now gathers Plex, Emby and Lidarr too.
+- **Eight more apps from a file**: Syncthing, Ollama, Netdata, Traefik, Prometheus, Grafana, linkding and changedetection.io ([integrations.md](integrations.md)). The file format can now count an object's keys and add up numbers.
+
+| App | Sign-in |
+| --- | --- |
+| Emby | API key (`X-Emby-Token`), made under Settings, Advanced, API Keys. |
+| Lidarr | API key, as for Sonarr. |
+| Bazarr | API key (`X-API-KEY`), Settings, General. |
+| Navidrome | User name and password, sent the Subsonic way (hex-encoded in the query). Scanning needs an admin. |
+| Audiobookshelf | API key (Settings, API Keys). |
+
+The Labrador server shares all of them, including Navidrome's query sign-in.
+
+Tests added: 6 screen tests with recorded responses, file-format tests for the new counting, a server test for the Subsonic sign-in, and contract tests against real Lidarr, Bazarr, Navidrome and Audiobookshelf in the lab (directly, and Navidrome and Audiobookshelf through the server). Emby isn't in the lab (its setup wizard can't be scripted reliably), so it's tested against recorded responses; it uses the same calls as Jellyfin, which is. The file-based apps are checked against each app's source for the fields they read.
+
 ## Next in Phase 2
 
 Public-URL extras (client certificates, Cloudflare Access), then the closed beta.

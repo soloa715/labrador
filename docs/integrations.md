@@ -74,7 +74,7 @@ The Labrador server embeds the shipped files too, so members of a shared lab get
 
 Each stat is `{"label", "path", "field", "format"}`. Requests to the same `path` are made once.
 
-- `field` is a dotted path into the JSON answer: `response.data.stream_count`, `0.percent` for the first item of a list, `items.length` to count a list. Leave it empty to use the whole answer (for an API that returns a bare number or string).
+- `field` is a dotted path into the JSON answer: `response.data.stream_count`, `0.percent` for the first item of a list, `items.length` to count a list (or an object's keys), `unread.sum` to add up its numbers. Leave it empty to use the whole answer (for an API that returns a bare number or string).
 - `format` is `number` (default, `12.4k` style), `bytes`, `percent` (a 0 to 1 fraction), `percent100` (already 0 to 100), `seconds` (a duration) or `text`.
 
 ### `actions`
@@ -88,5 +88,13 @@ An app with actions is level 3 (it can change things); without, level 2 (read on
 - [Glances](../app/assets/integrations/glances.json) 4: CPU, memory, swap, disk and uptime.
 - [Paperless-ngx](../app/assets/integrations/paperless-ngx.json): documents, inbox, tags, correspondents.
 - [Tautulli](../app/assets/integrations/tautulli.json): streams, transcodes, bandwidth, database backup.
+- [Syncthing](../app/assets/integrations/syncthing.json): devices, folders, uptime, rescan everything.
+- [Ollama](../app/assets/integrations/ollama.json): models installed and loaded.
+- [Netdata](../app/assets/integrations/netdata.json): critical alerts, warnings, hosts.
+- [Traefik](../app/assets/integrations/traefik.json): routers and services, with errors (needs its API enabled).
+- [Prometheus](../app/assets/integrations/prometheus.json): active targets and firing alerts.
+- [Grafana](../app/assets/integrations/grafana.json): dashboards and database health.
+- [linkding](../app/assets/integrations/linkding.json): bookmarks, archived, tags.
+- [changedetection.io](../app/assets/integrations/changedetection.json): watches, ones with errors, check everything now.
 
 `app/test/integrations/declared_test.dart` checks every shipped file loads. Add a test with a recorded answer from the real app when you add one.

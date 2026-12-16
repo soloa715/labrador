@@ -43,8 +43,9 @@ Keep the returned `token`. Send it as the `X-Labrador-Token` header on every cal
 
 Read keys from the app's own config where you can; otherwise ask me, telling me exactly where to click (from `where`). Never guess, and don't change an app's settings to get a key without asking me.
 
-- Sonarr, Radarr, Prowlarr: `<ApiKey>` in `config.xml` in the app's config volume (`docker inspect <container>` shows the mounts; or `docker exec <container> cat /config/config.xml`).
+- Sonarr, Radarr, Lidarr, Prowlarr: `<ApiKey>` in `config.xml` in the app's config volume (`docker inspect <container>` shows the mounts; or `docker exec <container> cat /config/config.xml`).
 - SABnzbd: `api_key` in `sabnzbd.ini`.
+- Bazarr: `apikey` under `auth:` in `config/config.yaml` in its config volume.
 - Seerr / Jellyseerr / Overseerr: `apiKey` in `settings.json`.
 - qBittorrent: `auth` is `login`. Ask me for the Web UI username and password (the config only holds a hash).
 - Jellyfin: ask me to make one under Dashboard > API Keys, or with my admin login call its API to create a key named Labrador.
@@ -56,6 +57,9 @@ Read keys from the app's own config where you can; otherwise ask me, telling me 
 - Plex: `PlexOnlineToken` in `Preferences.xml` in the Plex config volume (`Library/Application Support/Plex Media Server/`).
 - Nextcloud: ask me to make an app password (Personal settings > Security > Devices & sessions). Send it as `key` with my user name as `username`.
 - Uptime Kuma: ask me for an API key (Settings > API Keys). No user name.
+- Emby: ask me to make an API key (Settings > Advanced > API Keys).
+- Navidrome: `auth` is `subsonic`. Ask me for a Navidrome user name and password (an admin's lets the app start library scans). Send them as `key` and `username`.
+- Audiobookshelf: ask me for an API key (Settings > API Keys; an admin's key also shows who is listening).
 - Paperless-ngx, Tautulli and other apps added from a file: `where` says where; ask me.
 - Docker: share it only through a socket proxy, never the raw socket: `tecnativa/docker-socket-proxy` with `CONTAINERS=1` (add `POST=1` only if I want to start and stop containers from the app). Ask me before starting one, and don't publish its port beyond this machine.
 - `auth` of `none`: no key needed.

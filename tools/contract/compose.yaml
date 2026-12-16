@@ -23,6 +23,14 @@ services:
       RADARR__AUTH__METHOD: External
     volumes: [./media/movies:/movies]
     ports: ["127.0.0.1:7878:7878"]
+  lidarr:
+    image: linuxserver/lidarr:latest
+    environment:
+      <<: *arr
+      LIDARR__AUTH__APIKEY: 11d0000000000000000000000000000a
+      LIDARR__AUTH__METHOD: External
+    volumes: [./media/music:/music]
+    ports: ["127.0.0.1:8686:8686"]
   prowlarr:
     image: linuxserver/prowlarr:latest
     environment:
@@ -94,6 +102,21 @@ services:
     environment:
       TZ: Etc/UTC
     ports: ["127.0.0.1:5055:5055"]
+  bazarr:
+    image: linuxserver/bazarr:latest
+    environment: {PUID: "1000", PGID: "1000", TZ: Etc/UTC}
+    ports: ["127.0.0.1:6767:6767"]
+  navidrome:
+    image: deluan/navidrome:latest
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_SCANSCHEDULE: "0"
+    volumes: ["./media/music:/music:ro"]
+    ports: ["127.0.0.1:4533:4533"]
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    volumes: ["./media/audiobooks:/audiobooks"]
+    ports: ["127.0.0.1:13378:80"]
   scratch:
     image: busybox:latest
     command: ["sh", "-c", "echo labrador scratch up; while true; do sleep 3600; done"]
