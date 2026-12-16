@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "navHome": "Home",
+  "navMedia": "Media",
+  "navDownloads": "Downloads",
+  "navServers": "Servers",
+  "navNetwork": "Network",
+  "navSettings": "Settings",
+  "navSearch": "Search",
+  "searchHint": "Search services, tabs and actions",
+  "searchNothing": "Nothing matches “{query}”",
+  "@searchNothing": {"placeholders": {"query": {"type": "String"}}},
+  "goTo": "Go to {tab}",
+  "@goTo": {"placeholders": {"tab": {"type": "String"}}},
+  "lockTitle": "Labrador is locked",
+  "lockFailed": "That didn’t work. Try again.",
+  "unlock": "Unlock",
+  "statusAllUp": "All {count} up",
+  "@statusAllUp": {"placeholders": {"count": {"type": "int"}}},
+  "statusSomeUp": "{up} of {total} up",
+  "@statusSomeUp": {"placeholders": {"up": {"type": "int"}, "total": {"type": "int"}}},
+  "statusNone": "No services yet"
+}

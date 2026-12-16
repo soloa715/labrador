@@ -140,7 +140,7 @@ jobs:
         with: { go-version-file: core/go.mod, cache-dependency-path: core/go.sum }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
-      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libsecret-1-dev ninja-build
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libsecret-1-dev libx11-dev libxi-dev ninja-build
       - working-directory: app
         run: |
           flutter build linux --release \
@@ -148,6 +148,8 @@ jobs:
             --dart-define=LABRADOR_VERSION=${{ needs.prepare.outputs.version }}
           mkdir -p ../dist
           ../packaging/linux/build-deb.sh ${{ needs.prepare.outputs.version }} build/linux/x64/release/bundle ../dist/labrador-linux-amd64.deb
+          # Plain bundle for Flathub and other repackagers.
+          tar -C build/linux/x64/release/bundle -czf ../dist/labrador-linux-x86_64.tar.gz .
       - uses: actions/upload-artifact@v5
         with: { name: dist-linux, path: dist }
 
@@ -204,6 +206,9 @@ jobs:
       - name: Publish v${{ needs.prepare.outputs.version }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          # Store manifests with this release's checksums (docs/stores.md).
+          packaging/stores/render.sh ${{ needs.prepare.outputs.version }} dist /tmp/store-files
+          (cd /tmp/store-files && zip -qr "$GITHUB_WORKSPACE/dist/labrador-store-files.zip" .)
           cd dist && sha256sum * > SHA256SUMS && cd ..
           gh release create "v${{ needs.prepare.outputs.version }}" dist/* \
             --title "Labrador ${{ needs.prepare.outputs.version }}" \

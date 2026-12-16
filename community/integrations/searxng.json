@@ -1,0 +1,15 @@
+{
+  "id": "searxng",
+  "name": "SearXNG",
+  "category": "other",
+  "description": "Private meta search engine.",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "SearXNG"
+    }
+  ],
+  "health": "/healthz"
+}

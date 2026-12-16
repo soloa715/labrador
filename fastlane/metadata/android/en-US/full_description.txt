@@ -1,0 +1,21 @@
+Labrador controls the apps self-hosters run from one place: Sonarr, Radarr, Lidarr, Prowlarr, Jellyfin, Emby, Plex, qBittorrent, Transmission, SABnzbd, NZBGet, Docker, Portainer, Proxmox, Home Assistant, Pi-hole, AdGuard Home, Immich, Nextcloud, Uptime Kuma and dozens more.
+
+<b>Reach your lab from anywhere</b>
+Tailscale, Headscale and WireGuard are built in. No separate VPN app and no VPN permission: only Labrador's own traffic goes to your lab.
+
+<b>Real controls, not just links</b>
+<ul>
+<li>Home: health and live numbers for every service</li>
+<li>Media: what's downloading, what's coming, what's playing</li>
+<li>Downloads: pause, resume, remove, speed limits</li>
+<li>Servers: start, stop and restart containers and VMs, read logs</li>
+<li>Network: DNS blocking switches and Wake-on-LAN</li>
+</ul>
+
+<b>For the whole household</b>
+An optional self-hosted Labrador server keeps the keys. Invite people with a link; they get every app without seeing a password. The server also sends notifications when something goes down or a download finishes (UnifiedPush, ntfy or Gotify; no Google services).
+
+<b>Private by design</b>
+No account, no telemetry, no Labrador cloud. App lock, encrypted backups and end-to-end encrypted sync between your devices.
+
+Free and open source (MIT).

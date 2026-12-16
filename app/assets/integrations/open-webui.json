@@ -1,0 +1,19 @@
+{
+  "id": "open-webui",
+  "name": "Open WebUI",
+  "category": "other",
+  "ports": [
+    3000,
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "Open WebUI"
+    }
+  ],
+  "health": "/health",
+  "version": {
+    "path": "/api/version",
+    "field": "version"
+  }
+}

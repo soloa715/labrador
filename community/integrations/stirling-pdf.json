@@ -1,0 +1,19 @@
+{
+  "id": "stirling-pdf",
+  "name": "Stirling-PDF",
+  "category": "files",
+  "description": "PDF tools in the browser.",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "Stirling PDF"
+    }
+  ],
+  "health": "/api/v1/info/status",
+  "version": {
+    "path": "/api/v1/info/status",
+    "field": "version"
+  }
+}

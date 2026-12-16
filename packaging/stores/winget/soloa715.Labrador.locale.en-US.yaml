@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: soloa715.Labrador
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: Labrador
+PublisherUrl: https://github.com/soloa715
+PublisherSupportUrl: https://github.com/soloa715/labrador/issues
+PackageName: Labrador
+PackageUrl: https://github.com/soloa715/labrador
+License: MIT
+LicenseUrl: https://github.com/soloa715/labrador/blob/main/LICENSE
+ShortDescription: Control your homelab, with Tailscale and WireGuard built in.
+Description: Labrador controls the apps self-hosters run (Sonarr, Radarr, Jellyfin, Plex, qBittorrent, Docker, Proxmox, Home Assistant, Pi-hole and more) from one app, with Tailscale, Headscale and WireGuard built in. No account, no telemetry.
+Tags:
+  - homelab
+  - selfhosted
+  - tailscale
+  - jellyfin
+  - docker
+ReleaseNotesUrl: https://github.com/soloa715/labrador/releases/tag/v@VERSION@
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

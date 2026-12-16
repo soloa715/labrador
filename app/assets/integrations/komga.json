@@ -1,0 +1,36 @@
+{
+  "id": "komga",
+  "name": "Komga",
+  "category": "media",
+  "ports": [
+    25600
+  ],
+  "fingerprints": [
+    {
+      "title": "Komga"
+    }
+  ],
+  "health": "/",
+  "auth": {
+    "type": "basic",
+    "usernameLabel": "Email",
+    "label": "Password"
+  },
+  "stats": [
+    {
+      "label": "Libraries",
+      "path": "/api/v1/libraries",
+      "field": "length"
+    },
+    {
+      "label": "Series",
+      "path": "/api/v1/series?size=1",
+      "field": "totalElements"
+    },
+    {
+      "label": "Books",
+      "path": "/api/v1/books?size=1",
+      "field": "totalElements"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Labrador 1.0: Transmission, NZBGet and 20+ more apps, a community app catalogue, Ctrl K search, app lock, encrypted export and import, a home-screen widget, desktop tray icon and accessibility fixes.

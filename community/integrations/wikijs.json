@@ -1,0 +1,15 @@
+{
+  "id": "wikijs",
+  "name": "Wiki.js",
+  "category": "other",
+  "description": "Wiki.",
+  "ports": [
+    3000
+  ],
+  "fingerprints": [
+    {
+      "title": "Wiki.js"
+    }
+  ],
+  "health": "/healthz"
+}

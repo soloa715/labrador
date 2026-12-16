@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Notifications from the Labrador server (Android 13+ asks first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- App lock: fingerprint, face or the device PIN. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application
         android:label="Labrador"
         android:networkSecurityConfig="@xml/network_security_config"
@@ -41,6 +43,17 @@
                 <data android:scheme="labrador" android:host="join"/>
             </intent-filter>
         </activity>
+        <!-- Home-screen widget: services up and down. -->
+        <receiver
+            android:name=".LabStatusWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lab_status_widget_info" />
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

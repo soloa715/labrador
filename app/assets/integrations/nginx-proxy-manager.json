@@ -1,0 +1,14 @@
+{
+  "id": "nginx-proxy-manager",
+  "name": "Nginx Proxy Manager",
+  "category": "network",
+  "ports": [
+    81
+  ],
+  "fingerprints": [
+    {
+      "title": "Nginx Proxy Manager"
+    }
+  ],
+  "health": "/api/"
+}

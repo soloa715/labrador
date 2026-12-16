@@ -1,0 +1,14 @@
+{
+  "id": "n8n",
+  "name": "n8n",
+  "category": "other",
+  "ports": [
+    5678
+  ],
+  "fingerprints": [
+    {
+      "title": "n8n"
+    }
+  ],
+  "health": "/healthz"
+}

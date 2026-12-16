@@ -301,6 +301,36 @@
     "nativeScreens": true
   },
   {
+    "id": "transmission",
+    "name": "Transmission",
+    "category": "Downloads",
+    "ports": [
+      9091
+    ],
+    "https": false,
+    "healthPath": "/transmission/web/",
+    "auth": "basic",
+    "secretLabel": "Password",
+    "usernameLabel": "User name (if sign-in is on)",
+    "where": "The RPC user name and password from settings.json (rpc-username), if you turned authentication on. Leave both empty otherwise.",
+    "nativeScreens": true
+  },
+  {
+    "id": "nzbget",
+    "name": "NZBGet",
+    "category": "Downloads",
+    "ports": [
+      6789
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "basic",
+    "secretLabel": "Control password",
+    "usernameLabel": "Control user name",
+    "where": "Settings > Security > ControlUsername and ControlPassword (nzbget / tegbzn6789 unless changed).",
+    "nativeScreens": true
+  },
+  {
     "id": "seerr",
     "name": "Seerr",
     "category": "Media automation",
@@ -328,6 +358,49 @@
     "nativeScreens": true
   },
   {
+    "id": "authelia",
+    "name": "Authelia",
+    "category": "Other",
+    "ports": [
+      9091
+    ],
+    "https": false,
+    "healthPath": "/api/health",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "authentik",
+    "name": "authentik",
+    "category": "Other",
+    "ports": [
+      9000,
+      9443
+    ],
+    "https": false,
+    "healthPath": "/-/health/live/",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "Admin interface > Directory > Tokens and App passwords > Create (intent API).",
+    "nativeScreens": false
+  },
+  {
+    "id": "bookstack",
+    "name": "BookStack",
+    "category": "Other",
+    "ports": [
+      6875
+    ],
+    "https": false,
+    "healthPath": "/status",
+    "auth": "header",
+    "secretLabel": "Token ID:secret",
+    "authHeader": "Authorization",
+    "authPrefix": "Token ",
+    "where": "Your profile > Access & Security > API Tokens. Enter it as id:secret.",
+    "nativeScreens": false
+  },
+  {
     "id": "changedetection",
     "name": "changedetection.io",
     "category": "Monitoring",
@@ -339,6 +412,98 @@
     "auth": "apiKeyHeader",
     "secretLabel": "API key",
     "where": "Settings > API > API key.",
+    "nativeScreens": false
+  },
+  {
+    "id": "deluge",
+    "name": "Deluge",
+    "category": "Downloads",
+    "ports": [
+      8112
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "dockge",
+    "name": "Dockge",
+    "category": "Containers",
+    "ports": [
+      5001
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "filebrowser",
+    "name": "File Browser",
+    "category": "Files",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "forgejo",
+    "name": "Forgejo",
+    "category": "Other",
+    "ports": [
+      3000
+    ],
+    "https": false,
+    "healthPath": "/api/healthz",
+    "auth": "header",
+    "secretLabel": "Access token",
+    "authHeader": "Authorization",
+    "authPrefix": "token ",
+    "where": "Settings > Applications > Generate new token (read:notification is enough).",
+    "nativeScreens": false
+  },
+  {
+    "id": "frigate",
+    "name": "Frigate",
+    "category": "Smart home",
+    "ports": [
+      5000
+    ],
+    "https": false,
+    "healthPath": "/api/stats",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "gatus",
+    "name": "Gatus",
+    "category": "Monitoring",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "gitea",
+    "name": "Gitea",
+    "category": "Other",
+    "ports": [
+      3000
+    ],
+    "https": false,
+    "healthPath": "/api/healthz",
+    "auth": "header",
+    "secretLabel": "Access token",
+    "authHeader": "Authorization",
+    "authPrefix": "token ",
+    "where": "Settings > Applications > Generate new token (read:notification is enough).",
     "nativeScreens": false
   },
   {
@@ -368,6 +533,34 @@
     "nativeScreens": false
   },
   {
+    "id": "headscale",
+    "name": "Headscale",
+    "category": "Network and DNS",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "Run: headscale apikeys create",
+    "nativeScreens": false
+  },
+  {
+    "id": "komga",
+    "name": "Komga",
+    "category": "Media",
+    "ports": [
+      25600
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "basic",
+    "secretLabel": "Password",
+    "usernameLabel": "Email",
+    "nativeScreens": false
+  },
+  {
     "id": "linkding",
     "name": "linkding",
     "category": "Other",
@@ -384,6 +577,47 @@
     "nativeScreens": false
   },
   {
+    "id": "mealie",
+    "name": "Mealie",
+    "category": "Other",
+    "ports": [
+      9925
+    ],
+    "https": false,
+    "healthPath": "/api/app/about",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "Profile > Manage your API tokens > Generate.",
+    "nativeScreens": false
+  },
+  {
+    "id": "miniflux",
+    "name": "Miniflux",
+    "category": "Other",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/healthcheck",
+    "auth": "header",
+    "secretLabel": "API key",
+    "authHeader": "X-Auth-Token",
+    "where": "Settings > API Keys > Create a new API key.",
+    "nativeScreens": false
+  },
+  {
+    "id": "n8n",
+    "name": "n8n",
+    "category": "Other",
+    "ports": [
+      5678
+    ],
+    "https": false,
+    "healthPath": "/healthz",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
     "id": "netdata",
     "name": "Netdata",
     "category": "Monitoring",
@@ -396,6 +630,30 @@
     "nativeScreens": false
   },
   {
+    "id": "nginx-proxy-manager",
+    "name": "Nginx Proxy Manager",
+    "category": "Network and DNS",
+    "ports": [
+      81
+    ],
+    "https": false,
+    "healthPath": "/api/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "node-red",
+    "name": "Node-RED",
+    "category": "Smart home",
+    "ports": [
+      1880
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
     "id": "ollama",
     "name": "Ollama",
     "category": "Other",
@@ -404,6 +662,19 @@
     ],
     "https": false,
     "healthPath": "/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "open-webui",
+    "name": "Open WebUI",
+    "category": "Other",
+    "ports": [
+      3000,
+      8080
+    ],
+    "https": false,
+    "healthPath": "/health",
     "auth": "none",
     "nativeScreens": false
   },
@@ -432,6 +703,32 @@
     ],
     "https": false,
     "healthPath": "/-/healthy",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "pterodactyl",
+    "name": "Pterodactyl",
+    "category": "Other",
+    "ports": [
+      80
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "bearer",
+    "secretLabel": "Client API key",
+    "where": "Account > API Credentials > Create.",
+    "nativeScreens": false
+  },
+  {
+    "id": "scrutiny",
+    "name": "Scrutiny",
+    "category": "Monitoring",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/api/health",
     "auth": "none",
     "nativeScreens": false
   },
@@ -472,6 +769,33 @@
     ],
     "https": false,
     "healthPath": "/api/overview",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "truenas",
+    "name": "TrueNAS",
+    "category": "Files",
+    "ports": [
+      443
+    ],
+    "https": true,
+    "healthPath": "/",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "Top right user menu > API Keys > Add.",
+    "nativeScreens": false
+  },
+  {
+    "id": "vaultwarden",
+    "name": "Vaultwarden",
+    "category": "Other",
+    "ports": [
+      8000,
+      8080
+    ],
+    "https": false,
+    "healthPath": "/alive",
     "auth": "none",
     "nativeScreens": false
   }

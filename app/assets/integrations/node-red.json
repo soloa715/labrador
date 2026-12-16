@@ -1,0 +1,14 @@
+{
+  "id": "node-red",
+  "name": "Node-RED",
+  "category": "smartHome",
+  "ports": [
+    1880
+  ],
+  "fingerprints": [
+    {
+      "title": "Node-RED"
+    }
+  ],
+  "health": "/"
+}

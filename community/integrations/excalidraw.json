@@ -1,0 +1,15 @@
+{
+  "id": "excalidraw",
+  "name": "Excalidraw",
+  "category": "other",
+  "description": "Whiteboard.",
+  "ports": [
+    80
+  ],
+  "fingerprints": [
+    {
+      "title": "Excalidraw"
+    }
+  ],
+  "health": "/"
+}

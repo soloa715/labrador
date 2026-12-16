@@ -1,0 +1,31 @@
+{
+  "id": "frigate",
+  "name": "Frigate",
+  "category": "smartHome",
+  "ports": [
+    5000
+  ],
+  "fingerprints": [
+    {
+      "title": "Frigate"
+    }
+  ],
+  "health": "/api/stats",
+  "version": {
+    "path": "/api/stats",
+    "field": "service.version"
+  },
+  "stats": [
+    {
+      "label": "Cameras",
+      "path": "/api/stats",
+      "field": "cameras.length"
+    },
+    {
+      "label": "Uptime",
+      "path": "/api/stats",
+      "field": "service.uptime",
+      "format": "seconds"
+    }
+  ]
+}

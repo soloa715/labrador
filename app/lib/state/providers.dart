@@ -83,6 +83,7 @@ class ConfigController extends Notifier<AppConfig> {
 
   Future<void> setNotify(NotifyPrefs n) => _set(state.copyWith(notify: n));
   Future<void> setSync(SyncPrefs s) => _set(state.copyWith(sync: s));
+  Future<void> setAppLock(bool on) => _set(state.copyWith(appLock: on));
 
   /// Takes the services and Wake-on-LAN devices of [merged] (a synced
   /// setup merged into this one).

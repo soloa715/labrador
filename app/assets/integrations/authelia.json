@@ -1,0 +1,14 @@
+{
+  "id": "authelia",
+  "name": "Authelia",
+  "category": "other",
+  "ports": [
+    9091
+  ],
+  "fingerprints": [
+    {
+      "title": "Authelia"
+    }
+  ],
+  "health": "/api/health"
+}

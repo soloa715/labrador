@@ -1,0 +1,33 @@
+{
+  "id": "bookstack",
+  "name": "BookStack",
+  "category": "other",
+  "ports": [
+    6875
+  ],
+  "fingerprints": [
+    {
+      "title": "BookStack"
+    }
+  ],
+  "health": "/status",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "label": "Token ID:secret",
+    "hint": "Your profile > Access & Security > API Tokens. Enter it as id:secret."
+  },
+  "stats": [
+    {
+      "label": "Books",
+      "path": "/api/books?count=1",
+      "field": "total"
+    },
+    {
+      "label": "Pages",
+      "path": "/api/pages?count=1",
+      "field": "total"
+    }
+  ]
+}

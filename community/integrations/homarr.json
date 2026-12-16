@@ -1,0 +1,15 @@
+{
+  "id": "homarr",
+  "name": "Homarr",
+  "category": "other",
+  "description": "Dashboard.",
+  "ports": [
+    7575
+  ],
+  "fingerprints": [
+    {
+      "title": "Homarr"
+    }
+  ],
+  "health": "/"
+}

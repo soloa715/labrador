@@ -84,5 +84,7 @@ flutter {
 dependencies {
     // FileProvider, so the updater can hand a downloaded APK to the installer.
     implementation("androidx.core:core-ktx:1.15.0")
+    // AppCompat launch theme for the biometric prompt (app lock) on Android 8 and older.
+    implementation("androidx.appcompat:appcompat:1.7.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

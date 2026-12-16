@@ -1,0 +1,15 @@
+{
+  "id": "vaultwarden",
+  "name": "Vaultwarden",
+  "category": "other",
+  "ports": [
+    8000,
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "Vaultwarden"
+    }
+  ],
+  "health": "/alive"
+}

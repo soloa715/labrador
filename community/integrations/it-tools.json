@@ -1,0 +1,15 @@
+{
+  "id": "it-tools",
+  "name": "IT-Tools",
+  "category": "other",
+  "description": "Handy developer tools.",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "IT Tools"
+    }
+  ],
+  "health": "/"
+}

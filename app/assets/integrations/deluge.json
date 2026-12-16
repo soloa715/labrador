@@ -1,0 +1,14 @@
+{
+  "id": "deluge",
+  "name": "Deluge",
+  "category": "downloads",
+  "ports": [
+    8112
+  ],
+  "fingerprints": [
+    {
+      "title": "Deluge"
+    }
+  ],
+  "health": "/"
+}

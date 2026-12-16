@@ -8,12 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'community/community.dart';
 import 'data/config_store.dart';
 import 'data/secrets.dart';
 import 'integrations/declared.dart';
 import 'model/lab_event.dart';
 import 'notify/local.dart';
 import 'notify/push.dart';
+import 'platform/home_widget.dart';
+import 'platform/status.dart';
+import 'platform/tray.dart';
 import 'state/providers.dart';
 
 Future<void> main(List<String> args) async {
@@ -64,6 +68,14 @@ Future<void> main(List<String> args) async {
         configStoreProvider.overrideWithValue(store),
         initialConfigProvider.overrideWithValue(config),
         stateDirProvider.overrideWithValue('${support.path}${sep}tailnet'),
+        statusSurfacesProvider.overrideWithValue([
+          if (Platform.isAndroid) AndroidHomeWidget(),
+          if (Platform.isLinux || Platform.isMacOS || Platform.isWindows)
+            DesktopTray(),
+        ]),
+        integrationsDirProvider.overrideWithValue(
+          '${support.path}${sep}integrations',
+        ),
       ],
       child: const LabradorApp(),
     ),

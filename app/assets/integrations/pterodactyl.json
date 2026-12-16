@@ -1,0 +1,26 @@
+{
+  "id": "pterodactyl",
+  "name": "Pterodactyl",
+  "category": "other",
+  "ports": [
+    80
+  ],
+  "fingerprints": [
+    {
+      "title": "Pterodactyl"
+    }
+  ],
+  "health": "/",
+  "auth": {
+    "type": "bearer",
+    "label": "Client API key",
+    "hint": "Account > API Credentials > Create."
+  },
+  "stats": [
+    {
+      "label": "Game servers",
+      "path": "/api/client",
+      "field": "data.length"
+    }
+  ]
+}

@@ -16,7 +16,9 @@ import 'plex/plex.dart';
 import 'portainer/portainer.dart';
 import 'prowlarr/prowlarr.dart';
 import 'proxmox/proxmox.dart';
+import 'nzbget/nzbget.dart';
 import 'qbittorrent/qbittorrent.dart';
+import 'transmission/transmission.dart';
 import 'sabnzbd/sabnzbd.dart';
 import 'seerr/seerr.dart';
 import 'uptime_kuma/uptime_kuma.dart';
@@ -36,6 +38,8 @@ final List<Integration> integrations = [
   ProwlarrIntegration(),
   QbittorrentIntegration(),
   SabnzbdIntegration(),
+  TransmissionIntegration(),
+  NzbgetIntegration(),
   DockerIntegration(),
   PortainerIntegration(),
   ProxmoxIntegration(),
