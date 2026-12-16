@@ -143,6 +143,24 @@ Tests added: 6 screen tests with recorded responses, file-format tests for the n
 
 Tests added: MAC parsing and the magic packet (app and server), a real UDP send on loopback (both), saving devices with the config, adding and waking a device from the Network tab locally and through the server, editing and removing it, and pausing Pi-hole for an hour from the Network tab.
 
+## Sixth slice: public URLs behind Cloudflare Access or a client certificate
+
+Many people put their apps on the internet behind a front door: Cloudflare Access (often with a Cloudflare Tunnel), or a reverse proxy that asks for a client certificate (mutual TLS in Caddy, Traefik, nginx or Cloudflare). Each service now has **Public URL protection** in its editor:
+
+- **Cloudflare Access service token**: the client ID and secret from Zero Trust, Access, Service credentials. They're sent as `CF-Access-Client-Id` and `CF-Access-Client-Secret`. The app needs a Service Auth policy that allows the token.
+- **Client certificate**: a `.p12` or `.pfx` file with its password (including OpenSSL 3's AES-encrypted ones), or a `.pem` file with the certificate and an unencrypted private key. A wrong password or a file without the key is caught when saving.
+
+How it's used:
+
+- Only for https addresses. Home and tailnet addresses never get the token or the certificate.
+- App screens, health checks and the Labrador server's relay all use it. Sharing a service sends its protection to the server, which checks the certificate when it's shared and presents it to the app.
+- Opening the web UI sends the Access token with the first page (Android and macOS), and Cloudflare answers with a sign-in cookie the page keeps using. Web pages can't present a client certificate yet, and on Windows and Linux the web UI opens in the system browser, which uses its own sign-in.
+- When a health check lands on a Cloudflare Access sign-in page, the service shows "Cloudflare Access" instead of looking healthy. When an https address drops the connection without a certificate, the error suggests adding one.
+
+Secrets stay in the keychain (`service/<id>/gate`) and are removed with the service.
+
+Tests added: against a real TLS server that requires a client certificate, with throwaway certificates made by openssl on each run: PEM and password-protected `.p12`, the Access headers, a wrong password, a missing certificate, and health checks (app). The Labrador server relays to a server that requires and verifies a client certificate, with PEM and `.p12`, and never sends the token over http (server). The editor saves the token to the keychain, refuses a broken certificate file, and the token reaches the app's requests (screen test).
+
 ## Next in Phase 2
 
-Public-URL extras (client certificates, Cloudflare Access), then the closed beta.
+The closed beta: install and feedback notes.

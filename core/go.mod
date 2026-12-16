@@ -6,6 +6,7 @@ require (
 	golang.org/x/crypto v0.59.0
 	golang.org/x/net v0.62.0
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
+	software.sslmate.com/src/go-pkcs12 v0.7.3
 	tailscale.com v1.106.6
 )
 

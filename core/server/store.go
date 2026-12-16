@@ -59,6 +59,8 @@ type Credentials struct {
 	Query map[string]string `json:"query,omitempty"`
 	// Login replaces the form fields of sign-in requests (qBittorrent).
 	Login *Login `json:"login,omitempty"`
+	// Gate gets past a public URL's front door (Cloudflare Access, mTLS).
+	Gate *Gate `json:"gate,omitempty"`
 
 	// Key and Username are the plain form: the server works out the
 	// headers, query or sign-in form from the integration. Never stored.

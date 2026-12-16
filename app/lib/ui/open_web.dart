@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../integrations/catalog.dart';
+import '../model/gate.dart';
 import '../model/service.dart';
 import '../state/providers.dart';
 import 'web_tab.dart';
@@ -23,8 +24,16 @@ Future<void> openWebUi(
     final fwd = ref.read(backendProvider).forward(address.url);
     final u = Uri.parse(fwd.url);
     final url = u.replace(path: m.webPath).toString();
+    final gate = AccessGate.appliesTo(address.url)
+        ? await AccessGate.read(ref.read(secretsProvider), s.id)
+        : null;
     if (!context.mounted) return;
-    await openWebTab(context, title: s.name, url: url);
+    await openWebTab(
+      context,
+      title: s.name,
+      url: url,
+      headers: gate?.headers ?? const {},
+    );
   } catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)

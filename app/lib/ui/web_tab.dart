@@ -12,6 +12,7 @@ Future<void> openWebTab(
   BuildContext context, {
   required String title,
   required String url,
+  Map<String, String> headers = const {},
 }) async {
   if (Platform.isWindows || Platform.isLinux) {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
@@ -19,15 +20,23 @@ Future<void> openWebTab(
   }
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => _WebTab(title: title, url: url),
+      builder: (_) => _WebTab(title: title, url: url, headers: headers),
     ),
   );
 }
 
 class _WebTab extends StatefulWidget {
-  const _WebTab({required this.title, required this.url});
+  const _WebTab({
+    required this.title,
+    required this.url,
+    this.headers = const {},
+  });
   final String title;
   final String url;
+
+  /// Sent with the first page only (a Cloudflare Access token, which
+  /// answers with a cookie the rest of the page then uses).
+  final Map<String, String> headers;
 
   @override
   State<_WebTab> createState() => _WebTabState();
@@ -42,7 +51,7 @@ class _WebTabState extends State<_WebTab> {
         onWebResourceError: (e) => setState(() => _error = e.description),
       ),
     )
-    ..loadRequest(Uri.parse(widget.url));
+    ..loadRequest(Uri.parse(widget.url), headers: widget.headers);
   int _progress = 0;
   String? _error;
 

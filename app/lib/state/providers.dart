@@ -9,6 +9,7 @@ import 'package:labrador_core/labrador_core.dart';
 import '../data/config_store.dart';
 import '../design/widgets.dart' show Health;
 import '../data/secrets.dart';
+import '../model/gate.dart';
 import '../model/service.dart';
 import '../model/wake.dart';
 import '../net/backend.dart';
@@ -54,6 +55,7 @@ class ConfigController extends Notifier<AppConfig> {
 
   Future<void> removeService(String id) async {
     await ref.read(secretsProvider).write('service/$id/credential', null);
+    await ref.read(secretsProvider).write(AccessGate.keyFor(id), null);
     await _set(
       state.copyWith(
         services: state.services.where((s) => s.id != id).toList(),
@@ -393,6 +395,7 @@ class HealthController extends Notifier<Map<String, HealthResult>> {
           s,
           clients: ref.read(backendProvider).httpClient,
           credential: await secrets.read(s.secretKey),
+          gate: await AccessGate.read(secrets, s.id),
         );
       }
       if (!ref.mounted) return r;

@@ -110,7 +110,8 @@ class FakeBackend implements NetBackend {
   List<String> logs() => const [];
 
   @override
-  HttpClient httpClient() => HttpClient();
+  HttpClient httpClient({SecurityContext? context}) =>
+      HttpClient(context: context);
 }
 
 /// Health that never touches the network: results are set by the test.

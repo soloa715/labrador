@@ -41,8 +41,9 @@ type Server struct {
 	plain    http.RoundTripper
 	insecure http.RoundTripper
 
-	mu   sync.Mutex
-	good map[string]string // service id -> address that answered last
+	mu    sync.Mutex
+	good  map[string]string            // service id -> address that answered last
+	gated map[string]http.RoundTripper // client-certificate transports
 
 	limiter *limiter
 }
@@ -69,6 +70,7 @@ func (s *Server) init() {
 		}
 		s.plain, s.insecure = mk(false), mk(true)
 		s.good = map[string]string{}
+		s.gated = map[string]http.RoundTripper{}
 		s.limiter = newLimiter(10, time.Minute)
 		m := http.NewServeMux()
 		m.HandleFunc("GET /api/info", s.info)
@@ -255,7 +257,14 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 		byID[sv.ID] = sv
 	}
 	for id, c := range req.Credentials {
-		if c == nil || c.Key == "" {
+		if c == nil {
+			continue
+		}
+		if _, err := c.Gate.certificate(); err != nil {
+			fail(w, http.StatusBadRequest, byID[id].Name+": "+err.Error())
+			return
+		}
+		if c.Key == "" {
 			continue
 		}
 		sv, ok := byID[id]
@@ -268,9 +277,13 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if d == nil {
-			delete(req.Credentials, id)
-			continue
+			if c.Gate == nil {
+				delete(req.Credentials, id)
+				continue
+			}
+			d = &Credentials{}
 		}
+		d.Gate = c.Gate
 		req.Credentials[id] = d
 	}
 	if err := s.Store.Publish(req.Services, req.Credentials); err != nil {
@@ -279,6 +292,7 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	s.good = map[string]string{}
+	s.gated = map[string]http.RoundTripper{}
 	s.mu.Unlock()
 	s.Logf("labrador-server: %q shared %d services", memberOf(r).Name, len(req.Services))
 	s.services(w, r)
@@ -400,6 +414,16 @@ func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 	if sv.TrustSelfSigned {
 		rt = s.insecure
 	}
+	gate := cred.Gate
+	if target.Scheme != "https" {
+		gate = nil
+	}
+	if gate != nil && gate.Cert != "" {
+		if rt, err = s.gateTransport(sv.ID, sv.TrustSelfSigned, gate); err != nil {
+			fail(w, http.StatusBadGateway, sv.Name+": "+err.Error())
+			return
+		}
+	}
 	rp := &httputil.ReverseProxy{
 		Transport:     rt,
 		FlushInterval: -1,
@@ -420,6 +444,11 @@ func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 			}
 			out.Host = target.Host
 			out.Header.Del(TokenHeader)
+			if gate != nil {
+				for k, v := range gate.Headers {
+					out.Header.Set(k, v)
+				}
+			}
 			for k, v := range cred.Headers {
 				out.Header.Set(k, v)
 			}
