@@ -8,11 +8,23 @@ import '../net/health.dart' show authHeaders;
 const labTokenHeader = 'X-Labrador-Token';
 
 class ServerInfo {
-  const ServerInfo(this.name, this.version, {required this.needsSetup});
+  const ServerInfo(
+    this.name,
+    this.version, {
+    required this.needsSetup,
+    this.tailnetUrl,
+    this.controlUrl,
+  });
   final String name, version;
 
   /// No admin yet: the code to enter is the setup code from its log.
   final bool needsSetup;
+
+  /// The server's address on its tailnet, when it is on one.
+  final String? tailnetUrl;
+
+  /// Its Headscale server; null means Tailscale.
+  final String? controlUrl;
 }
 
 class ServerMember {
@@ -74,10 +86,14 @@ class LabServerClient {
         'That address answers, but it isn\'t a Labrador server.',
       );
     }
+    final tn = j['tailnet'] is Map ? j.obj('tailnet') : null;
+    String? opt(String? v) => (v ?? '').isEmpty ? null : v;
     return ServerInfo(
       j.str('name', 'Home'),
       j.str('version'),
       needsSetup: j.boolean('needsSetup'),
+      tailnetUrl: opt(tn?.str('url')),
+      controlUrl: opt(tn?.str('controlUrl')),
     );
   }
 

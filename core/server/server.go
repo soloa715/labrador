@@ -31,6 +31,10 @@ type Server struct {
 	// tailnet node's DialContext to reach services over Tailscale.
 	Dial func(ctx context.Context, network, addr string) (net.Conn, error)
 	Logf func(string, ...any)
+	// Tailnet, when set, says how to reach this server over its tailnet
+	// (empty URL while the node is still starting). Invites can carry it
+	// so members' devices fall back to the tailnet away from home.
+	Tailnet func() TailnetInfo
 
 	once     sync.Once
 	mux      *http.ServeMux
@@ -136,11 +140,24 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	return true
 }
 
+// TailnetInfo is the server's address on its tailnet.
+type TailnetInfo struct {
+	URL string `json:"url"`
+	// ControlURL is the Headscale server; empty means Tailscale.
+	ControlURL string `json:"controlUrl,omitempty"`
+}
+
 func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
-	reply(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"app": "labrador-server", "name": s.Store.Name(), "version": Version,
 		"needsSetup": s.Store.NeedsSetup(),
-	})
+	}
+	if s.Tailnet != nil {
+		if t := s.Tailnet(); t.URL != "" {
+			out["tailnet"] = t
+		}
+	}
+	reply(w, http.StatusOK, out)
 }
 
 type joinReq struct {

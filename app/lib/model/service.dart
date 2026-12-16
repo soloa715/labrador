@@ -222,6 +222,8 @@ class LabServerLink {
     required this.name,
     required this.role,
     required this.memberId,
+    this.tailnetUrl,
+    this.active,
   });
 
   factory LabServerLink.fromJson(Map<String, Object?> j) => LabServerLink(
@@ -229,10 +231,13 @@ class LabServerLink {
     name: j['name'] as String? ?? 'Home',
     role: j['role'] as String? ?? 'member',
     memberId: j['memberId'] as String? ?? '',
+    tailnetUrl: j['tailnetUrl'] as String?,
+    active: j['active'] as String?,
   );
 
   static const tokenKey = 'labrador-server/token';
 
+  /// The address the person joined with (usually on the home network).
   final String url;
   final String name;
 
@@ -240,17 +245,42 @@ class LabServerLink {
   final String role;
   final String memberId;
 
+  /// The server on its tailnet, when the invite carried it: used away
+  /// from home.
+  final String? tailnetUrl;
+
+  /// Which of [urls] answered last; requests go there first.
+  final String? active;
+
   bool get isAdmin => role == 'admin';
 
-  /// Where a shared service's requests go.
-  String proxyUrl(String serviceId) =>
-      '${url.replaceFirst(RegExp(r'/+$'), '')}/proxy/$serviceId';
+  /// Where requests go now.
+  String get base => active != null && urls.contains(active) ? active! : url;
 
-  LabServerLink copyWith({String? name, String? role}) => LabServerLink(
+  /// Every address, the one in use first.
+  List<String> get urls {
+    final all = [url, ?tailnetUrl];
+    final a = active;
+    if (a == null || !all.contains(a)) return all;
+    return [a, ...all.where((u) => u != a)];
+  }
+
+  /// Where a shared service's requests go.
+  String proxyUrl(String serviceId, [String? via]) =>
+      '${(via ?? base).replaceFirst(RegExp(r'/+$'), '')}/proxy/$serviceId';
+
+  LabServerLink copyWith({
+    String? name,
+    String? role,
+    String? Function()? tailnetUrl,
+    String? Function()? active,
+  }) => LabServerLink(
     url: url,
     name: name ?? this.name,
     role: role ?? this.role,
     memberId: memberId,
+    tailnetUrl: tailnetUrl == null ? this.tailnetUrl : tailnetUrl(),
+    active: active == null ? this.active : active(),
   );
 
   Map<String, Object?> toJson() => {
@@ -258,6 +288,8 @@ class LabServerLink {
     'name': name,
     'role': role,
     'memberId': memberId,
+    'tailnetUrl': ?tailnetUrl,
+    'active': ?active,
   };
 }
 

@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -65,6 +66,21 @@ func main() {
 				return node.DialContext(ctx, network, addr)
 			}
 			return host.DialContext(ctx, network, addr)
+		}
+		srv.Tailnet = func() server.TailnetInfo {
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			st, err := node.Status(ctx)
+			if err != nil || st.Self == nil {
+				return server.TailnetInfo{}
+			}
+			// The IPv4 address works whether or not MagicDNS is on.
+			for _, ip := range st.Self.IPs {
+				if !strings.Contains(ip, ":") {
+					return server.TailnetInfo{URL: "http://" + ip, ControlURL: *control}
+				}
+			}
+			return server.TailnetInfo{}
 		}
 		log.Printf("labrador-server: on the tailnet as http://%s", *hostname)
 	}

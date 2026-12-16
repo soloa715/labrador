@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -127,7 +128,7 @@ func (l *lab) share(admin string) {
 func TestSetupOnceThenInvites(t *testing.T) {
 	l := newLab(t)
 	_, info, _ := l.do("GET", "/api/info", "", nil)
-	if info["needsSetup"] != true || info["name"] != "Test lab" {
+	if info["needsSetup"] != true || info["name"] != "Test lab" || info["tailnet"] != nil {
 		t.Fatalf("info: %v", info)
 	}
 	if st, _, _ := l.do("POST", "/api/setup", "", map[string]string{"code": "WRONG-CODE"}); st != 403 {
@@ -422,5 +423,40 @@ func TestJSONSignInBasicAuthAndPlexTokens(t *testing.T) {
 	l.do("GET", "/proxy/x/library/sections", viewer, nil)
 	if l.lastSeen.Header.Get("X-Plex-Token") != "plx" {
 		t.Fatalf("plex token: %v", l.lastSeen.Header)
+	}
+}
+
+func TestInfoSaysWhereTheTailnetIs(t *testing.T) {
+	store, _, err := Open(t.TempDir(), "Lab", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ready atomic.Bool
+	srv := httptest.NewServer(&Server{Store: store, Logf: t.Logf, Tailnet: func() TailnetInfo {
+		if !ready.Load() {
+			return TailnetInfo{}
+		}
+		return TailnetInfo{URL: "http://100.64.0.7", ControlURL: "https://hs.example"}
+	}})
+	defer srv.Close()
+	get := func() map[string]any {
+		r, err := http.Get(srv.URL + "/api/info")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Body.Close()
+		var m map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&m); err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	if m := get(); m["tailnet"] != nil {
+		t.Fatalf("tailnet before the node is up: %v", m)
+	}
+	ready.Store(true)
+	tn, _ := get()["tailnet"].(map[string]any)
+	if tn["url"] != "http://100.64.0.7" || tn["controlUrl"] != "https://hs.example" {
+		t.Fatalf("tailnet: %v", tn)
 	}
 }

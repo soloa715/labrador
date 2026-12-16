@@ -80,12 +80,14 @@ Future<HealthResult> checkHealth(
   ServiceInstance s, {
   required ClientFactory clients,
   String? credential,
-  ({String url, String token})? via,
+  ({List<String> urls, String token})? via,
 }) async {
   final m = manifestFor(s.integrationId);
   if (via != null) {
     s = s.copyWith(
-      addresses: [ServiceAddress(via.url, kind: AddressKind.public)],
+      addresses: [
+        for (final u in via.urls) ServiceAddress(u, kind: AddressKind.public),
+      ],
     );
   }
   Map<String, String> headers() => via != null

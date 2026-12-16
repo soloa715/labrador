@@ -55,8 +55,17 @@ Or the binary for your system (`labrador-server-linux-amd64`, `-linux-arm64` for
 
 1. In Labrador on your own device, open **Settings, Labrador server, Join or set up a server**, enter the server's address and the setup code from its log. You become its admin. The code works once.
 2. **Share services**: tick the services everyone should get. Their keys are sent to the server. Share again whenever you add or change one.
-3. **Invite someone**: pick what they can do (Member, View only or Admin) and pass on the address and the code. Codes work once and expire after three days.
-4. They choose **I have an invite to a Labrador server** on Labrador's first screen (or the same button in Settings) and enter both. Their app shows every shared service at once.
+3. **Invite someone**: pick what they can do (Member, View only or Admin) and send the invite link (**Copy invite**). Codes work once and expire after three days.
+4. They tap the link (Android and macOS open Labrador with everything filled in), or paste it into **I have an invite to a Labrador server** on Labrador's first screen (or the same button in Settings). Typing the address and the code still works. Their app shows every shared service at once.
+
+### Invites that work away from home
+
+When the server is on a tailnet (`TS_AUTHKEY`), the invite can **include Tailscale** (or Headscale); it's ticked by default. Joining with such a link brings the person's device onto the tailnet with Labrador's built-in client: their browser opens the Tailscale sign-in once. From then on the app knows both of the server's addresses, home and tailnet. When one stops answering (a phone leaving Wi-Fi for mobile data, or coming home), the very next request goes to the other and stays there, so there's nothing to reconnect.
+
+- Their Tailscale account has to be able to reach the server: invite them to your tailnet, or share the server's machine with them from the Tailscale admin console.
+- To spare them an account, add a single-use **auth key** to the invite (Tailscale admin console, Settings, Keys; or `headscale preauthkeys create`). It travels inside the link, so send it privately.
+- If their app is already on a tailnet, it stays on it and uses the server's tailnet address through it.
+- Joining from mobile data works too: the app finishes the sign-in first, then joins over the tailnet.
 
 **Members** manage who's in: change a role or remove a device, which locks it out immediately. Removed devices need a new invite.
 
