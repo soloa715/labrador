@@ -13,7 +13,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p media/tv media/movies media/music media/audiobooks ha
 cp ha.yaml ha/configuration.yaml
-docker compose up -d --quiet-pull
+# Registries rate-limit busy CI runners now and then (429). `up` only
+# pulls images it lacks, so each retry asks for less.
+for try in 1 2 3 4 5; do
+  docker compose up -d --quiet-pull && break
+  [ "$try" = 5 ] && exit 1
+  echo "pull failed (try $try); waiting $((try * 30)) s" >&2
+  sleep $((try * 30))
+done
 
 wait_for() { # url
   for _ in $(seq 1 120); do
