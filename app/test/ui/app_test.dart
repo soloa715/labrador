@@ -1,10 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labrador/app.dart';
 import 'package:labrador/data/secrets.dart';
 import 'package:labrador/model/service.dart';
 import 'package:labrador/state/providers.dart';
 import 'package:labrador/ui/shell.dart';
+import 'package:labrador/update/controller.dart';
+import 'package:labrador/update/updater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fakes.dart';
@@ -16,18 +20,21 @@ Future<ProviderContainer> pumpApp(
   Map<String, dynamic> health = const {},
   Size size = const Size(400, 860),
   MemorySecretStore? secrets,
+  List<Override> extra = const [],
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
     ProviderScope(
-      overrides: overridesFor(
-        config: config,
-        backend: backend,
-        health: health.cast(),
-        secrets: secrets,
-      ),
+      overrides:
+          overridesFor(
+            config: config,
+            backend: backend,
+            health: health.cast(),
+            secrets: secrets,
+          ) +
+          extra,
       child: const LabradorApp(),
     ),
   );
@@ -221,4 +228,102 @@ void main() {
     expect(Theme.of(ctx).brightness, Brightness.light);
     await unmount(t);
   });
+
+  testWidgets('a newer release on GitHub shows on Home and in Settings', (
+    t,
+  ) async {
+    final c = await pumpApp(
+      t,
+      config: const AppConfig(onboarded: true),
+      extra: [
+        currentVersionProvider.overrideWithValue('0.2.0'),
+        updaterProvider.overrideWithValue(_FakeUpdater('0.3.0')),
+      ],
+    );
+    await t.pumpAndSettle();
+    expect(c.read(updateProvider).phase, UpdatePhase.available);
+    expect(find.byKey(const ValueKey('updateBanner')), findsOneWidget);
+    expect(find.text('Labrador 0.3.0 is out.'), findsOneWidget);
+    await t.tap(find.byTooltip('Not now'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('updateBanner')), findsNothing);
+
+    await t.tap(find.byKey(const ValueKey('openSettings')));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.byKey(const ValueKey('installUpdate')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('This is Labrador 0.2.0.'), findsOneWidget);
+    await unmount(t);
+  });
+
+  testWidgets('Settings copies the AI agent setup prompt', (t) async {
+    String? copied;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpApp(t, config: const AppConfig(onboarded: true));
+    await t.tap(find.byKey(const ValueKey('openSettings')));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.byKey(const ValueKey('agentSetup')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.tap(find.byKey(const ValueKey('agentSetup')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('copyAgentPrompt')));
+    await t.pumpAndSettle();
+    expect(copied, contains('POST http://127.0.0.1:8470/api/setup'));
+    expect(
+      find.text('Prompt copied. Paste it into your agent.'),
+      findsOneWidget,
+    );
+    await unmount(t);
+  });
+
+  testWidgets('development builds don’t check GitHub by themselves', (t) async {
+    final fake = _FakeUpdater('9.9.9');
+    final c = await pumpApp(
+      t,
+      config: const AppConfig(onboarded: true),
+      extra: [updaterProvider.overrideWithValue(fake)],
+    );
+    await t.pumpAndSettle();
+    expect(fake.checks, 0);
+    expect(c.read(updateProvider).phase, UpdatePhase.idle);
+    await unmount(t);
+  });
+}
+
+class _FakeUpdater extends Updater {
+  _FakeUpdater(this.version);
+  final String version;
+  var checks = 0;
+
+  @override
+  Future<AppRelease> latest() async {
+    checks++;
+    return AppRelease(
+      version: version,
+      tag: 'v$version',
+      page: 'https://github.com/soloa715/labrador/releases/tag/v$version',
+      notes: '',
+      assets: {'labrador-linux-x64.tar.gz': Uri.parse('https://example/x')},
+    );
+  }
 }

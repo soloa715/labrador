@@ -330,3 +330,62 @@ func TestJoinIsRateLimited(t *testing.T) {
 		t.Fatalf("11th try: %d", st)
 	}
 }
+
+func TestPlainKeysAreTurnedIntoEachAppsScheme(t *testing.T) {
+	l := newLab(t)
+	admin := l.admin()
+	st, out, _ := l.do("PUT", "/api/services", admin, map[string]any{
+		"services": []Service{
+			{ID: "a", IntegrationID: "sonarr", Name: "Sonarr", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "b", IntegrationID: "jellyfin", Name: "Jellyfin", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "c", IntegrationID: "sabnzbd", Name: "SABnzbd", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "d", IntegrationID: "qbittorrent", Name: "qBittorrent", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "e", IntegrationID: "proxmox", Name: "Proxmox", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "f", IntegrationID: "docker", Name: "Docker", Addresses: []Address{{URL: l.app.URL}}},
+		},
+		"credentials": map[string]Credentials{
+			"a": {Key: "k3y"},
+			"b": {Key: "jf"},
+			"c": {Key: "sab"},
+			"d": {Key: "pw", Username: "admin"},
+			"e": {Key: "s3c", Username: "root@pam!lab"},
+			"f": {Key: "nothing"},
+		},
+	})
+	if st != 200 {
+		t.Fatalf("%d %v", st, out)
+	}
+	get := func(id string) Credentials { _, c, _ := l.store.Service(id); return c }
+	if get("a").Headers["X-Api-Key"] != "k3y" || get("a").Key != "" {
+		t.Fatalf("sonarr: %+v", get("a"))
+	}
+	if !strings.Contains(get("b").Headers["Authorization"], `Token="jf"`) {
+		t.Fatalf("jellyfin: %+v", get("b"))
+	}
+	if get("c").Query["apikey"] != "sab" {
+		t.Fatalf("sab: %+v", get("c"))
+	}
+	if c := get("d"); c.Login == nil || c.Login.Path != "/api/v2/auth/login" || c.Login.Fields["password"] != "pw" {
+		t.Fatalf("qbit: %+v", c)
+	}
+	if get("e").Headers["Authorization"] != "PVEAPIToken=root@pam!lab=s3c" {
+		t.Fatalf("proxmox: %+v", get("e"))
+	}
+	if _, has := l.store.st.Credentials["f"]; has {
+		t.Fatal("docker needs no key but one was stored")
+	}
+	if b, _ := json.Marshal(l.store.st); strings.Contains(string(b), `"key"`) {
+		t.Fatal("plain key stored")
+	}
+	st, out, _ = l.do("PUT", "/api/services", admin, map[string]any{
+		"services":    []Service{{ID: "d", IntegrationID: "qbittorrent", Name: "q", Addresses: []Address{{URL: l.app.URL}}}},
+		"credentials": map[string]Credentials{"d": {Key: "pw"}},
+	})
+	if st != 400 || !strings.Contains(out["message"].(string), "username") {
+		t.Fatalf("missing username: %d %v", st, out)
+	}
+	_, out, _ = l.do("GET", "/api/integrations", "", nil)
+	if len(out["integrations"].([]any)) < 15 {
+		t.Fatalf("catalog: %v", out)
+	}
+}

@@ -17,16 +17,23 @@ The Labrador server is a small program you run at home (or anywhere that can rea
 
 ## Run it
 
-Docker (build from this repository for now; a published image comes with the first release):
+### The quick way: let an AI agent do it
+
+Open Claude Code, Codex, Antigravity or any coding agent on the machine that runs your apps (over SSH is fine) and paste [the setup prompt](agent-setup-prompt.md). The same prompt is one tap away in the app under **Settings, Labrador server, Set up with an AI agent**. The agent installs the server, claims it, finds your apps, reads their API keys from their config files (and asks you for the ones only you can make), shares them, checks each one through the server, and hands you an admin invite code. It asks before anything it can't undo, and removes its own access once you've joined.
+
+### By hand
+
+Docker, with the image each release publishes:
 
 ```sh
-docker build -t labrador-server -f core/cmd/labrador-server/Dockerfile core
 docker run -d --name labrador-server --restart unless-stopped \
-  -p 8470:8470 -v labrador-server:/data labrador-server
+  -p 8470:8470 -v labrador-server:/data ghcr.io/soloa715/labrador-server:latest
 docker logs labrador-server   # shows the one-time setup code
 ```
 
-Or the binary: `go build -tags ts_omit_logtail ./cmd/labrador-server` in `core/`, then `labrador-server -data ./data`.
+Or build it from this repository: `docker build -t labrador-server -f core/cmd/labrador-server/Dockerfile core`.
+
+Or the binary for your system (`labrador-server-linux-amd64`, `-linux-arm64` for a Raspberry Pi, `-darwin-arm64`, `-windows-amd64.exe`…) from the [latest release](https://github.com/soloa715/labrador/releases/latest), then `labrador-server -data ./data`.
 
 | Setting | Flag | Environment | Default |
 | --- | --- | --- | --- |

@@ -6,7 +6,9 @@ Labrador is a single app for **Android, Windows, macOS and Linux** that controls
 
 > Status: Phase 1 (foundation) built: onboarding with the built-in Tailscale/Headscale/WireGuard connection, service discovery, health on Home, web UIs over the tunnel ([docs/phase1.md](docs/phase1.md)). Phase 2 in progress: native screens for Sonarr, Radarr, Prowlarr, Jellyfin, Home Assistant, qBittorrent, SABnzbd, Docker, Portainer and Proxmox, live numbers on Home, and Media, Downloads and Servers tabs ([docs/phase2.md](docs/phase2.md)).
 
-**Labrador server**: set your lab up once, and everyone in the household joins with an invite code and gets every app, while the API keys stay on your server. See [docs/server.md](docs/server.md).
+**Labrador server**: set your lab up once, and everyone in the household joins with an invite code and gets every app, while the API keys stay on your server. See [docs/server.md](docs/server.md). An AI coding agent can set it up for you: paste [this prompt](docs/agent-setup-prompt.md) into Claude Code, Codex, Antigravity or similar on your server.
+
+**Download**: every platform's build is on the [releases page](https://github.com/soloa715/labrador/releases/latest), and the app updates itself from there. How releases are made: [docs/releasing.md](docs/releasing.md).
 
 - **Plan**: [docs/PLAN.md](docs/PLAN.md)
 - **Decisions**: [docs/adr](docs/adr)

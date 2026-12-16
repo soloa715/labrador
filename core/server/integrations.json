@@ -1,0 +1,243 @@
+[
+  {
+    "id": "home-assistant",
+    "name": "Home Assistant",
+    "category": "Smart home",
+    "ports": [
+      8123
+    ],
+    "https": false,
+    "healthPath": "/manifest.json",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "Profile > Security > Long-lived access tokens",
+    "nativeScreens": true
+  },
+  {
+    "id": "jellyfin",
+    "name": "Jellyfin",
+    "category": "Media",
+    "ports": [
+      8096,
+      8920
+    ],
+    "https": false,
+    "healthPath": "/System/Info/Public",
+    "auth": "mediaBrowser",
+    "secretLabel": "API key",
+    "where": "Dashboard > API Keys",
+    "nativeScreens": true
+  },
+  {
+    "id": "proxmox",
+    "name": "Proxmox VE",
+    "category": "Servers",
+    "ports": [
+      8006
+    ],
+    "https": true,
+    "healthPath": "/",
+    "auth": "proxmoxToken",
+    "secretLabel": "Token secret",
+    "usernameLabel": "Token ID (user@realm!name)",
+    "where": "Datacenter > Permissions > API Tokens. Give the token PVEVMAdmin to control guests, PVEAuditor to only look.",
+    "nativeScreens": true
+  },
+  {
+    "id": "portainer",
+    "name": "Portainer",
+    "category": "Containers",
+    "ports": [
+      9443,
+      9000
+    ],
+    "https": true,
+    "healthPath": "/api/system/status",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "My account > Access tokens > Add access token",
+    "nativeScreens": true
+  },
+  {
+    "id": "plex",
+    "name": "Plex",
+    "category": "Media",
+    "ports": [
+      32400
+    ],
+    "https": false,
+    "healthPath": "/identity",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "nextcloud",
+    "name": "Nextcloud",
+    "category": "Files",
+    "ports": [
+      443,
+      80,
+      8080,
+      11000
+    ],
+    "https": false,
+    "healthPath": "/status.php",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "immich",
+    "name": "Immich",
+    "category": "Photos",
+    "ports": [
+      2283
+    ],
+    "https": false,
+    "healthPath": "/api/server/ping",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Account settings > API keys",
+    "nativeScreens": false
+  },
+  {
+    "id": "pihole",
+    "name": "Pi-hole",
+    "category": "Network and DNS",
+    "ports": [
+      80,
+      8080,
+      443
+    ],
+    "https": false,
+    "healthPath": "/admin/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "adguard-home",
+    "name": "AdGuard Home",
+    "category": "Network and DNS",
+    "ports": [
+      3000,
+      80,
+      443
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "uptime-kuma",
+    "name": "Uptime Kuma",
+    "category": "Monitoring",
+    "ports": [
+      3001
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "sonarr",
+    "name": "Sonarr",
+    "category": "Media automation",
+    "ports": [
+      8989
+    ],
+    "https": false,
+    "healthPath": "/ping",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Settings > General > Security > API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "radarr",
+    "name": "Radarr",
+    "category": "Media automation",
+    "ports": [
+      7878
+    ],
+    "https": false,
+    "healthPath": "/ping",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Settings > General > Security > API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "prowlarr",
+    "name": "Prowlarr",
+    "category": "Media automation",
+    "ports": [
+      9696
+    ],
+    "https": false,
+    "healthPath": "/ping",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Settings > General > Security > API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "qbittorrent",
+    "name": "qBittorrent",
+    "category": "Downloads",
+    "ports": [
+      8080,
+      8090
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "login",
+    "secretLabel": "Web UI password",
+    "usernameLabel": "Web UI user name",
+    "loginPath": "/api/v2/auth/login",
+    "where": "The user name and password you sign in to the web UI with",
+    "nativeScreens": true
+  },
+  {
+    "id": "sabnzbd",
+    "name": "SABnzbd",
+    "category": "Downloads",
+    "ports": [
+      8080,
+      8085
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "apiKeyQuery",
+    "secretLabel": "API key",
+    "where": "Config > General > Security > API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "seerr",
+    "name": "Seerr",
+    "category": "Media automation",
+    "ports": [
+      5055
+    ],
+    "https": false,
+    "healthPath": "/api/v1/status",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Settings > General > API Key",
+    "nativeScreens": false
+  },
+  {
+    "id": "docker",
+    "name": "Docker Engine",
+    "category": "Containers",
+    "ports": [
+      2375
+    ],
+    "https": false,
+    "healthPath": "/_ping",
+    "auth": "none",
+    "where": "Expose it through a socket proxy (tecnativa/docker-socket-proxy with CONTAINERS=1 and POST=1), never the raw socket",
+    "nativeScreens": true
+  }
+]

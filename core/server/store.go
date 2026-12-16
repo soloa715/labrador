@@ -59,6 +59,11 @@ type Credentials struct {
 	Query map[string]string `json:"query,omitempty"`
 	// Login replaces the form fields of sign-in requests (qBittorrent).
 	Login *Login `json:"login,omitempty"`
+
+	// Key and Username are the plain form: the server works out the
+	// headers, query or sign-in form from the integration. Never stored.
+	Key      string `json:"key,omitempty"`
+	Username string `json:"username,omitempty"`
 }
 
 // Login is a form sign-in whose fields the server fills in.

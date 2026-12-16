@@ -16,8 +16,9 @@ import (
 	"time"
 )
 
-// Version is reported by /api/info.
-const Version = "0.1.0"
+// Version is reported by /api/info; release builds set it with
+// -ldflags "-X github.com/soloa715/labrador/core/server.Version=…".
+var Version = "dev"
 
 // TokenHeader carries a member's device token. It is separate from
 // Authorization, which many apps use themselves.
@@ -67,6 +68,9 @@ func (s *Server) init() {
 		s.limiter = newLimiter(10, time.Minute)
 		m := http.NewServeMux()
 		m.HandleFunc("GET /api/info", s.info)
+		m.HandleFunc("GET /api/integrations", func(w http.ResponseWriter, _ *http.Request) {
+			reply(w, http.StatusOK, map[string]any{"integrations": Catalog()})
+		})
 		m.HandleFunc("POST /api/setup", s.claim)
 		m.HandleFunc("POST /api/join", s.join)
 		m.HandleFunc("GET /api/me", s.auth(RoleViewer, s.me))
@@ -227,6 +231,29 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
+	}
+	byID := map[string]Service{}
+	for _, sv := range req.Services {
+		byID[sv.ID] = sv
+	}
+	for id, c := range req.Credentials {
+		if c == nil || c.Key == "" {
+			continue
+		}
+		sv, ok := byID[id]
+		if !ok {
+			continue
+		}
+		d, err := derive(sv.IntegrationID, c.Key, c.Username)
+		if err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if d == nil {
+			delete(req.Credentials, id)
+			continue
+		}
+		req.Credentials[id] = d
 	}
 	if err := s.Store.Publish(req.Services, req.Credentials); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())

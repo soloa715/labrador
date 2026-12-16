@@ -14,6 +14,7 @@ import 'open_web.dart';
 import 'service_detail.dart';
 import 'service_editor.dart';
 import 'shell.dart';
+import 'update_ui.dart';
 
 /// Home: what needs attention first, then every service as a tile.
 class HomeScreen extends ConsumerWidget {
@@ -70,6 +71,7 @@ class HomeScreen extends ConsumerWidget {
             ),
         ],
         children: [
+          const UpdateBanner(),
           if (net.error != null) ...[
             LabCard(
               accent: context.lab.down,

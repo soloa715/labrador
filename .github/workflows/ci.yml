@@ -146,6 +146,9 @@ jobs:
         run: gcc --version
       - working-directory: app
         run: flutter build windows --release
+      - name: Updater swaps the files and restarts (PowerShell)
+        working-directory: app
+        run: flutter test test/update
       - uses: actions/upload-artifact@v5
         with:
           name: labrador-windows-x64
@@ -167,6 +170,9 @@ jobs:
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
       - working-directory: app
         run: flutter build macos --release
+      - name: Updater swaps the app bundle
+        working-directory: app
+        run: flutter test test/update
       - run: cd app/build/macos/Build/Products/Release && ditto -c -k --keepParent labrador.app labrador-macos.zip
       - uses: actions/upload-artifact@v5
         with:

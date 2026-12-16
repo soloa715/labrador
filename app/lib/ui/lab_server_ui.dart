@@ -34,11 +34,23 @@ class LabServerCard extends ConsumerWidget {
               style: t.body.copyWith(color: c.inkMuted),
             ),
             const SizedBox(height: LabSpace.s3),
-            OutlinedButton.icon(
-              key: const ValueKey('joinServer'),
-              onPressed: () => showJoinServer(context),
-              icon: const Icon(Icons.group_add_outlined),
-              label: const Text('Join or set up a server'),
+            Wrap(
+              spacing: LabSpace.s2,
+              runSpacing: LabSpace.s2,
+              children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('joinServer'),
+                  onPressed: () => showJoinServer(context),
+                  icon: const Icon(Icons.group_add_outlined),
+                  label: const Text('Join or set up a server'),
+                ),
+                TextButton.icon(
+                  key: const ValueKey('agentSetup'),
+                  onPressed: () => showAgentSetup(context),
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  label: const Text('Set up with an AI agent'),
+                ),
+              ],
             ),
           ],
         ),
@@ -555,3 +567,54 @@ class _ServerMembersScreenState extends ConsumerState<ServerMembersScreen> {
     );
   }
 }
+
+/// The prompt that has a coding agent (Claude Code, Codex, Antigravity…)
+/// install, claim and fill a Labrador server. Same text as
+/// docs/agent-setup-prompt.md.
+Future<String> agentSetupPrompt() =>
+    rootBundle.loadString('assets/agent-setup-prompt.md');
+
+Future<void> showAgentSetup(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (context) {
+    final t = context.labText;
+    return AlertDialog(
+      title: const Text('Set up a server with an AI agent'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Text(
+          'Open Claude Code, Codex, Antigravity or any coding agent on the machine that runs your apps '
+          '(over SSH is fine), and paste this prompt. The agent installs the Labrador server, finds your apps '
+          'and their API keys, shares them, and gives you an admin invite code to join with here.\n\n'
+          'It asks before anything it can’t undo and for keys only you can get. Your keys go to the server on '
+          'your machine, not to Labrador.',
+          style: t.body,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+        FilledButton.icon(
+          key: const ValueKey('copyAgentPrompt'),
+          icon: const Icon(Icons.copy),
+          label: const Text('Copy prompt'),
+          onPressed: () async {
+            await Clipboard.setData(
+              ClipboardData(text: await agentSetupPrompt()),
+            );
+            if (context.mounted) {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Prompt copied. Paste it into your agent.'),
+                ),
+              );
+            }
+          },
+        ),
+      ],
+    );
+  },
+);

@@ -1,7 +1,7 @@
 name: labrador
 description: "Labrador: control your homelab from one app."
 publish_to: 'none'
-version: 0.1.0+2
+version: 0.2.0+200
 
 environment:
   sdk: ^3.14.3
@@ -14,6 +14,7 @@ dependencies:
     path: packages/labrador_core
   path_provider: ^2.1.6
   url_launcher: ^6.3.3
+  crypto: ^3.0.6
   webview_flutter: ^4.14.1
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
@@ -31,6 +32,7 @@ flutter:
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-JetBrainsMono.txt
+    - assets/agent-setup-prompt.md
   fonts:
     - family: Bricolage Grotesque
       fonts:

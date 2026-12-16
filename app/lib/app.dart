@@ -7,6 +7,7 @@ import 'state/lab_server.dart';
 import 'state/providers.dart';
 import 'ui/onboarding.dart';
 import 'ui/shell.dart';
+import 'update/controller.dart';
 
 class LabradorApp extends ConsumerStatefulWidget {
   const LabradorApp({super.key});
@@ -23,6 +24,7 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
     Future.microtask(() async {
       await ref.read(networkProvider.notifier).start();
       ref.read(healthProvider.notifier).startPolling();
+      ref.read(updateProvider.notifier).start();
       // Pick up what the Labrador server shares now.
       await ref.read(labServerProvider.notifier).sync();
     });

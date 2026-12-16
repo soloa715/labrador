@@ -4,7 +4,9 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -tags ts_omit_logtail -ldflags="-s -w" \
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -trimpath -tags ts_omit_logtail \
+      -ldflags="-s -w -X github.com/soloa715/labrador/core/server.Version=${VERSION}" \
       -o /labrador-server ./cmd/labrador-server
 
 FROM gcr.io/distroless/static-debian12:nonroot

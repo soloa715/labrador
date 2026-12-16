@@ -29,11 +29,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // Releases are signed with the project's key so each version installs
+    // over the last. The release workflow writes it from repository
+    // secrets; without them (forks, local builds) the debug key is used.
+    val keystore = System.getenv("LABRADOR_KEYSTORE")
+    signingConfigs {
+        if (keystore != null && file(keystore).exists()) {
+            create("labrador") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("LABRADOR_KEYSTORE_PASSWORD")
+                // Unset secrets arrive as empty strings.
+                keyAlias = System.getenv("LABRADOR_KEY_ALIAS")?.ifEmpty { null } ?: "labrador"
+                keyPassword = System.getenv("LABRADOR_KEY_PASSWORD")?.ifEmpty { null }
+                    ?: System.getenv("LABRADOR_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("labrador")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }
@@ -46,4 +62,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // FileProvider, so the updater can hand a downloaded APK to the installer.
+    implementation("androidx.core:core-ktx:1.15.0")
 }
