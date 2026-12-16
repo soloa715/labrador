@@ -421,14 +421,17 @@ void musicAndBooksContract() {
   });
 
   group('Navidrome', skip: notInLab('navidrome'), () {
-    test('signs in through the Subsonic API, scans, reads now playing', () async {
-      final c = NavidromeClient(apiFor('navidrome'));
-      final s = await c.scanStatus();
-      expect(s.songs, greaterThanOrEqualTo(0));
-      await c.startScan();
-      expect(await c.nowPlaying(), isEmpty);
-      await c.newestAlbums();
-    });
+    test(
+      'signs in through the Subsonic API, scans, reads now playing',
+      () async {
+        final c = NavidromeClient(apiFor('navidrome'));
+        final s = await c.scanStatus();
+        expect(s.songs, greaterThanOrEqualTo(0));
+        await c.startScan();
+        expect(await c.nowPlaying(), isEmpty);
+        await c.newestAlbums();
+      },
+    );
 
     test('a wrong password is reported as such', () async {
       final bad = services.apiFor(

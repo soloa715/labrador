@@ -159,7 +159,12 @@ class _Actions extends ConsumerWidget {
             'wanted_search_missing_subtitles_movies',
             Icons.subtitles_outlined,
           ),
-        task('bazarrUpgrade', 'Upgrade subtitles', 'upgrade_subtitles', Icons.upgrade),
+        task(
+          'bazarrUpgrade',
+          'Upgrade subtitles',
+          'upgrade_subtitles',
+          Icons.upgrade,
+        ),
       ],
     );
   }
@@ -210,9 +215,10 @@ class _Wanted extends ConsumerWidget {
               for (final i in w.items)
                 ItemRow(
                   title: i.title,
-                  subtitle: [?i.detail, i.languages.join(', ')]
-                      .where((s) => s.isNotEmpty)
-                      .join(' · '),
+                  subtitle: [
+                    ?i.detail,
+                    i.languages.join(', '),
+                  ].where((s) => s.isNotEmpty).join(' · '),
                 ),
               if (w.total > w.items.length)
                 Padding(

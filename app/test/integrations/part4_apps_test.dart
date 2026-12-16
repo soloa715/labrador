@@ -107,7 +107,10 @@ void main() {
     await pump(t, services: [lidarr], transport: tr);
     await settle(t);
     final tile = find.byKey(const ValueKey('tile-Lidarr'));
-    expect(find.descendant(of: tile, matching: find.text('12')), findsOneWidget);
+    expect(
+      find.descendant(of: tile, matching: find.text('12')),
+      findsOneWidget,
+    );
     await openDetail(t, 'l1');
     expect(find.text('Discovery'), findsOneWidget);
     expect(find.textContaining('New Album'), findsOneWidget);
@@ -119,7 +122,10 @@ void main() {
     await t.tap(find.byKey(const ValueKey('browse-lidarr')));
     await settle(t);
     expect(find.textContaining('30/40 tracks'), findsOneWidget);
-    expect(tr.calls('GET', '/api/v1/queue').first.headers['X-Api-Key'], 'key-l1');
+    expect(
+      tr.calls('GET', '/api/v1/queue').first.headers['X-Api-Key'],
+      'key-l1',
+    );
     await done(t);
   });
 
@@ -170,7 +176,10 @@ void main() {
     await t.tap(find.byKey(const ValueKey('bazarrSearchEpisodes')));
     await settle(t);
     final run = tr.calls('POST', '/api/system/tasks').single;
-    expect(run.url.queryParameters['taskid'], 'wanted_search_missing_subtitles_series');
+    expect(
+      run.url.queryParameters['taskid'],
+      'wanted_search_missing_subtitles_series',
+    );
     expect(run.headers['X-API-KEY'], 'key-b1');
     await done(t);
   });
@@ -282,7 +291,10 @@ void main() {
     await pump(t, services: [abs], transport: tr);
     await settle(t);
     final tile = find.byKey(const ValueKey('tile-Audiobookshelf'));
-    expect(find.descendant(of: tile, matching: find.text('212')), findsOneWidget);
+    expect(
+      find.descendant(of: tile, matching: find.text('212')),
+      findsOneWidget,
+    );
     await openDetail(t, 'a1');
     expect(find.text('Project Hail Mary'), findsOneWidget);
     expect(find.text('dad · Andy Weir · Pixel'), findsOneWidget);

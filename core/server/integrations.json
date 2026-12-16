@@ -328,6 +328,20 @@
     "nativeScreens": true
   },
   {
+    "id": "changedetection",
+    "name": "changedetection.io",
+    "category": "Monitoring",
+    "ports": [
+      5000
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Settings > API > API key.",
+    "nativeScreens": false
+  },
+  {
     "id": "glances",
     "name": "Glances",
     "category": "Monitoring",
@@ -336,6 +350,60 @@
     ],
     "https": false,
     "healthPath": "/api/4/uptime",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "grafana",
+    "name": "Grafana",
+    "category": "Monitoring",
+    "ports": [
+      3000
+    ],
+    "https": false,
+    "healthPath": "/api/health",
+    "auth": "bearer",
+    "secretLabel": "Service account token",
+    "where": "Administration > Users and access > Service accounts > Add service account (Viewer), then Add service account token.",
+    "nativeScreens": false
+  },
+  {
+    "id": "linkding",
+    "name": "linkding",
+    "category": "Other",
+    "ports": [
+      9090
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "header",
+    "secretLabel": "REST API token",
+    "authHeader": "Authorization",
+    "authPrefix": "Token ",
+    "where": "Settings > Integrations > REST API.",
+    "nativeScreens": false
+  },
+  {
+    "id": "netdata",
+    "name": "Netdata",
+    "category": "Monitoring",
+    "ports": [
+      19999
+    ],
+    "https": false,
+    "healthPath": "/api/v1/info",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "category": "Other",
+    "ports": [
+      11434
+    ],
+    "https": false,
+    "healthPath": "/",
     "auth": "none",
     "nativeScreens": false
   },
@@ -356,6 +424,32 @@
     "nativeScreens": false
   },
   {
+    "id": "prometheus",
+    "name": "Prometheus",
+    "category": "Monitoring",
+    "ports": [
+      9090
+    ],
+    "https": false,
+    "healthPath": "/-/healthy",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "syncthing",
+    "name": "Syncthing",
+    "category": "Files",
+    "ports": [
+      8384
+    ],
+    "https": false,
+    "healthPath": "/rest/noauth/health",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Actions (top right) > Settings > General > API Key.",
+    "nativeScreens": false
+  },
+  {
     "id": "tautulli",
     "name": "Tautulli",
     "category": "Media",
@@ -367,6 +461,18 @@
     "auth": "apiKeyQuery",
     "secretLabel": "API key",
     "where": "Settings > Web Interface > API (turn on Enable API).",
+    "nativeScreens": false
+  },
+  {
+    "id": "traefik",
+    "name": "Traefik",
+    "category": "Network and DNS",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/api/overview",
+    "auth": "none",
     "nativeScreens": false
   }
 ]

@@ -301,13 +301,11 @@ class _UpcomingCard extends ConsumerWidget {
       title: 'Next 7 days',
       value: ref.watch(arr.upcomingData(serviceId)),
       builder: (context, items) => items.isEmpty
-          ? EmptyNote(
-              switch (arr.kind) {
-                MediaKind.show => 'No episodes airing this week.',
-                MediaKind.artist => 'No albums out this week.',
-                MediaKind.movie => 'No releases this week.',
-              },
-            )
+          ? EmptyNote(switch (arr.kind) {
+              MediaKind.show => 'No episodes airing this week.',
+              MediaKind.artist => 'No albums out this week.',
+              MediaKind.movie => 'No releases this week.',
+            })
           : UpcomingList(items: items),
     );
   }

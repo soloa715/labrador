@@ -1,0 +1,18 @@
+{
+  "id": "changedetection",
+  "name": "changedetection.io",
+  "category": "monitoring",
+  "ports": [5000],
+  "fingerprints": [{"title": "Change Detection"}],
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "Settings > API > API key."
+  },
+  "stats": [
+    {"label": "Watches", "path": "/api/v1/watch", "field": "length"},
+    {"label": "With errors", "path": "/api/v1/watch?with_errors=1", "field": "length"}
+  ],
+  "actions": [
+    {"label": "Check everything now", "method": "GET", "path": "/api/v1/watch?recheck_all=1"}
+  ]
+}

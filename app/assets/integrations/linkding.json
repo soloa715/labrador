@@ -1,0 +1,20 @@
+{
+  "id": "linkding",
+  "name": "linkding",
+  "category": "other",
+  "ports": [9090],
+  "fingerprints": [{"title": "linkding"}],
+  "health": "/health",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "label": "REST API token",
+    "hint": "Settings > Integrations > REST API."
+  },
+  "stats": [
+    {"label": "Bookmarks", "path": "/api/bookmarks/?limit=1", "field": "count"},
+    {"label": "Archived", "path": "/api/bookmarks/archived/?limit=1", "field": "count"},
+    {"label": "Tags", "path": "/api/tags/?limit=1", "field": "count"}
+  ]
+}

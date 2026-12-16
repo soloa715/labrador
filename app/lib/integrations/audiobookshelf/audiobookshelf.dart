@@ -103,9 +103,8 @@ class AudiobookshelfIntegration extends Integration {
   Future<List<Metric>> dashboard(ServiceApi api) async {
     final c = AudiobookshelfClient(api);
     final (libs, now) = await both(c.libraries(), c.listening());
-    int count(String type) => libs
-        .where((l) => l.mediaType == type)
-        .fold(0, (a, l) => a + l.items);
+    int count(String type) =>
+        libs.where((l) => l.mediaType == type).fold(0, (a, l) => a + l.items);
     return [
       if (now != null) Metric('${now.length}', 'Listening'),
       Metric('${count('book')}', 'Books'),
@@ -121,7 +120,9 @@ class AudiobookshelfIntegration extends Integration {
         title: 'Listening now',
         value: ref.watch(listeningData(s.id)),
         builder: (context, now) => now == null
-            ? const EmptyNote('Only an admin\'s API key can see who is listening.')
+            ? const EmptyNote(
+                'Only an admin\'s API key can see who is listening.',
+              )
             : now.isEmpty
             ? const EmptyNote('Nobody is listening.')
             : Column(

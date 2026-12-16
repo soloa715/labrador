@@ -32,10 +32,14 @@ class NavidromeClient {
   NavidromeClient(this.api);
   final ServiceApi api;
 
-  Future<Map<String, Object?>> call(String method, [Map<String, Object?>? q]) async {
-    final r = (await api.get('/rest/$method', query: q)).asMap.obj(
-      'subsonic-response',
-    );
+  Future<Map<String, Object?>> call(
+    String method, [
+    Map<String, Object?>? q,
+  ]) async {
+    final r = (await api.get(
+      '/rest/$method',
+      query: q,
+    )).asMap.obj('subsonic-response');
     if (r.str('status') == 'failed') {
       final e = r.obj('error');
       // 40: wrong user name or password; 50: not allowed (startScan needs
@@ -60,7 +64,9 @@ class NavidromeClient {
   }
 
   Future<List<NowListening>> nowPlaying() async => [
-    for (final e in (await call('getNowPlaying')).obj('nowPlaying').list('entry'))
+    for (final e in (await call(
+      'getNowPlaying',
+    )).obj('nowPlaying').list('entry'))
       NowListening(
         e.asMap.str('title'),
         e.asMap.str('artist'),
@@ -147,10 +153,7 @@ class NavidromeIntegration extends Integration {
               Metric(scan.scanning ? 'Scanning' : 'Idle', 'Scanner'),
             ]),
             if (scan.lastScan != null)
-              ItemRow(
-                title: 'Last scan',
-                subtitle: formatDay(scan.lastScan!),
-              ),
+              ItemRow(title: 'Last scan', subtitle: formatDay(scan.lastScan!)),
           ],
         ),
       ),
@@ -167,9 +170,10 @@ class NavidromeIntegration extends Integration {
                     ItemRow(
                       leading: const Icon(Icons.headphones, size: 18),
                       title: '${n.title} · ${n.artist}',
-                      subtitle: [n.user, n.player]
-                          .where((x) => x.isNotEmpty)
-                          .join(' · '),
+                      subtitle: [
+                        n.user,
+                        n.player,
+                      ].where((x) => x.isNotEmpty).join(' · '),
                     ),
                 ],
               ),
