@@ -10,6 +10,7 @@ import '../data/config_store.dart';
 import '../design/widgets.dart' show Health;
 import '../data/secrets.dart';
 import '../model/gate.dart';
+import '../model/prefs.dart';
 import '../model/service.dart';
 import '../model/wake.dart';
 import '../net/backend.dart';
@@ -78,6 +79,15 @@ class ConfigController extends Notifier<AppConfig> {
     state.copyWith(
       wakeTargets: state.wakeTargets.where((w) => w.id != id).toList(),
     ),
+  );
+
+  Future<void> setNotify(NotifyPrefs n) => _set(state.copyWith(notify: n));
+  Future<void> setSync(SyncPrefs s) => _set(state.copyWith(sync: s));
+
+  /// Takes the services and Wake-on-LAN devices of [merged] (a synced
+  /// setup merged into this one).
+  Future<void> applySynced(AppConfig merged) => _set(
+    state.copyWith(services: merged.services, wakeTargets: merged.wakeTargets),
   );
 
   /// Points requests to the Labrador server at [base], one of its

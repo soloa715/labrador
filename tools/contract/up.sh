@@ -282,6 +282,7 @@ LS=http://127.0.0.1:8470
 rm -rf server-data
 (cd ../../core && go build -tags ts_omit_logtail -o ../tools/contract/labrador-server ./cmd/labrador-server)
 LABRADOR_SETUP_CODE=TEST-SETU-PCOD nohup ./labrador-server -data server-data -listen 127.0.0.1:8470 -name "Contract lab" \
+  -docker /var/run/docker.sock -watch 5s \
   > labrador-server.log 2>&1 &
 echo $! > labrador-server.pid
 wait_for $LS/api/info

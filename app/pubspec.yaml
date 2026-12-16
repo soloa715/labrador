@@ -1,7 +1,7 @@
 name: labrador
 description: "Labrador: control your homelab from one app."
 publish_to: 'none'
-version: 0.7.0+700
+version: 0.8.0+800
 
 environment:
   sdk: ^3.14.3
@@ -20,6 +20,10 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   app_links: ^7.2.2
   file_picker: ^13.6.3
+  flutter_local_notifications: ^23.2.0
+  unifiedpush_android: ^3.5.1
+  unifiedpush_platform_interface: ^4.1.0
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:

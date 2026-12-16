@@ -103,6 +103,10 @@ func (s *Server) eventsFeed(w http.ResponseWriter, r *http.Request) {
 	wait, _ := strconv.Atoi(r.URL.Query().Get("wait"))
 	wait = min(max(wait, 0), 55)
 	list, last, changed := s.feed.after(after)
+	if after > last {
+		// The server restarted since the app last asked: all of it is new.
+		list, last, changed = s.feed.after(0)
+	}
 	if len(list) == 0 && wait > 0 && after >= 0 {
 		select {
 		case <-changed:

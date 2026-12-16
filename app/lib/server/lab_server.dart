@@ -1,5 +1,6 @@
 import '../integrations/api.dart';
 import '../integrations/manifest.dart';
+import '../model/lab_event.dart';
 import '../model/service.dart';
 import '../net/health.dart' show authHeaders;
 
@@ -181,6 +182,91 @@ class LabServerClient {
   }
 
   Future<void> revokeInvite(String id) => api.delete('/api/invites/$id');
+
+  /// Events after [after] (the latest few when null). With [wait] the
+  /// server holds the request until something happens or [wait] passes.
+  Future<(List<LabEvent>, int last)> events({
+    int? after,
+    Duration wait = Duration.zero,
+  }) async {
+    final j = (await api.get(
+      '/api/events',
+      query: {
+        'after': ?after,
+        if (after != null && wait > Duration.zero) 'wait': wait.inSeconds,
+      },
+      timeout: wait + const Duration(seconds: 20),
+    )).asMap;
+    return (
+      [for (final e in j.list('events')) LabEvent.fromJson(e.asMap)],
+      j.integer('last'),
+    );
+  }
+
+  /// Has the server push to this device (a UnifiedPush endpoint, with
+  /// its Web Push keys so only this device can read the messages).
+  Future<void> setPush(
+    String url, {
+    Set<EventKind> kinds = const {},
+    String? p256dh,
+    String? auth,
+  }) => api.put(
+    '/api/push',
+    body: {
+      'url': url,
+      if (kinds.isNotEmpty) 'kinds': [for (final k in kinds) k.name],
+      'p256dh': ?p256dh,
+      'auth': ?auth,
+    },
+  );
+
+  Future<void> removePush(String url) =>
+      api.delete('/api/push', query: {'url': url});
+
+  Future<List<LabNotifier>> notifiers() async => [
+    for (final n in (await api.get('/api/notifiers')).asMap.list('notifiers'))
+      LabNotifier.fromJson(n.asMap),
+  ];
+
+  Future<void> setNotifiers(List<LabNotifier> list) => api.put(
+    '/api/notifiers',
+    body: {
+      'notifiers': [for (final n in list) n.toJson()],
+    },
+  );
+
+  /// Sends a test notification; returns what failed.
+  Future<List<String>> testNotify() async => [
+    for (final p in (await api.post('/api/notify/test')).asMap.list('problems'))
+      '$p',
+  ];
+
+  /// This server's sync salt.
+  Future<String> syncSalt() async =>
+      (await api.get('/api/sync')).asMap.str('salt');
+
+  /// The encrypted setup kept under [id], or null.
+  Future<(String data, DateTime updated)?> getSync(String id) async {
+    try {
+      final j = (await api.get('/api/sync/$id')).asMap;
+      return (j.str('data'), j.date('updated') ?? DateTime.now());
+    } on ApiException catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Keeps [data] under [id]. [base] is the copy it replaces; a 409
+  /// [ApiException] means another device synced since.
+  Future<DateTime> putSync(String id, String data, {DateTime? base}) async {
+    final j = (await api.put(
+      '/api/sync/$id',
+      body: {'data': data, 'base': ?base?.toUtc().toIso8601String()},
+    )).asMap;
+    return j.date('updated') ?? DateTime.now();
+  }
+
+  Future<void> deleteSync(String id) => api.delete('/api/sync/$id');
 }
 
 /// `nas:8470` → `http://nas:8470`, no trailing slash.

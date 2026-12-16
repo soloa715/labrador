@@ -293,6 +293,11 @@ func TestEventsLongPollAndRights(t *testing.T) {
 	if len(list) != 0 {
 		t.Fatalf("empty wait: %s", titles(list))
 	}
+	// After a restart ids start again: an app ahead of the server gets
+	// everything at once instead of waiting.
+	if list, _ := w.events(viewer, last+100, 10); len(list) != 1 {
+		t.Fatalf("after a restart: %s", titles(list))
+	}
 	if st, _, _ := w.do("GET", "/api/events?after=x", viewer, nil); st != 400 {
 		t.Fatalf("bad after: %d", st)
 	}

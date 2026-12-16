@@ -8,7 +8,7 @@ Labrador is a single app for **Android, Windows, macOS and Linux** that controls
 
 **Testing the beta?** Start with the [beta guide](docs/beta.md): install, connect, update and report problems.
 
-**Labrador server**: set your lab up once, and everyone in the household joins with an invite code and gets every app, while the API keys stay on your server. See [docs/server.md](docs/server.md). An AI coding agent can set it up for you: paste [this prompt](docs/agent-setup-prompt.md) into Claude Code, Codex, Antigravity or similar on your server.
+**Labrador server**: set your lab up once, and everyone in the household joins with an invite code and gets every app, while the API keys stay on your server. It also sends notifications (a service down, a download finished, a new episode), shares the Docker on its own machine safely, and syncs your own setup between your devices, end-to-end encrypted ([docs/phase3.md](docs/phase3.md)). See [docs/server.md](docs/server.md). An AI coding agent can set it up for you: paste [this prompt](docs/agent-setup-prompt.md) into Claude Code, Codex, Antigravity or similar on your server.
 
 **Download**: every platform's build is on the [releases page](https://github.com/soloa715/labrador/releases/latest), and the app updates itself from there. How releases are made: [docs/releasing.md](docs/releasing.md).
 
