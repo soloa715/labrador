@@ -14,6 +14,7 @@ class ApiRequest {
     this.body,
     this.trustSelfSigned = false,
     this.timeout = const Duration(seconds: 15),
+    this.context,
   });
   final String method;
   final Uri url;
@@ -23,6 +24,10 @@ class ApiRequest {
   final String? body;
   final bool trustSelfSigned;
   final Duration timeout;
+
+  /// TLS context with a client certificate, for services behind mutual
+  /// TLS; null for the default.
+  final SecurityContext? context;
 
   @override
   String toString() => '$method $url';
@@ -58,14 +63,14 @@ abstract interface class Transport {
 /// tailnet names, WireGuard addresses and public URLs all work.
 class HttpTransport implements Transport {
   HttpTransport(this.clients);
-  final HttpClient Function() clients;
+  final HttpClient Function({SecurityContext? context}) clients;
 
   /// Largest body read. Libraries of a few thousand items fit easily.
   static const maxBytes = 64 * 1024 * 1024;
 
   @override
   Future<ApiResponse> send(ApiRequest r) async {
-    final client = clients();
+    final client = clients(context: r.context);
     if (r.trustSelfSigned) client.badCertificateCallback = (_, _, _) => true;
     client.connectionTimeout = r.timeout;
     try {
@@ -100,13 +105,25 @@ class HttpTransport implements Transport {
       throw ApiException(0, 'Timed out reaching ${r.url.host}');
     } on SocketException catch (e) {
       throw ApiException(0, e.osError?.message ?? e.message);
-    } on HandshakeException {
-      throw const ApiException(
+    } on HandshakeException catch (e) {
+      final m = '${e.osError?.message ?? ''} ${e.message}'.toUpperCase();
+      throw ApiException(
         0,
-        'Untrusted certificate. Turn on "Trust self-signed certificate" for this service if you expect this.',
+        r.context == null &&
+                (m.contains('CERTIFICATE_REQUIRED') ||
+                    m.contains('HANDSHAKE_FAILURE'))
+            ? 'This address asks for a client certificate. Add one under the service\'s Public URL protection.'
+            : m.contains('CERTIFICATE_VERIFY_FAILED')
+            ? 'Untrusted certificate. Turn on "Trust self-signed certificate" for this service if you expect this.'
+            : 'Secure connection failed: ${e.osError?.message ?? e.message}',
       );
     } on HttpException catch (e) {
-      throw ApiException(0, e.message);
+      throw ApiException(
+        0,
+        r.url.scheme == 'https' && r.context == null
+            ? '${e.message}. If this address asks for a client certificate, add one under the service\'s Public URL protection.'
+            : e.message,
+      );
     } finally {
       client.close(force: true);
     }
@@ -136,6 +153,7 @@ class ServiceApi {
     this.trustSelfSigned = false,
     this.username,
     this.secret,
+    this.context,
   });
 
   /// Base URL, e.g. `http://nas:8989`.
@@ -153,6 +171,9 @@ class ServiceApi {
   /// ([AuthKind.login]); their client exchanges these for a session.
   final String? username;
   final String? secret;
+
+  /// Client certificate for a gated public URL (AccessGate).
+  final SecurityContext? context;
 
   /// Per-API scratch space for a client's session (cookies, tokens). Lives
   /// as long as this API object: until the address or key changes.
@@ -245,6 +266,7 @@ class ServiceApi {
       body: text,
       trustSelfSigned: trustSelfSigned,
       timeout: timeout ?? const Duration(seconds: 15),
+      context: context,
     ),
   );
 

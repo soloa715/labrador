@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../integrations/api.dart';
 import '../integrations/catalog.dart';
+import '../model/gate.dart';
 import '../model/service.dart';
 import '../server/lab_server.dart';
 import 'providers.dart';
@@ -136,12 +137,16 @@ class LabServerController extends Notifier<LabServerStatus> {
     final secrets = ref.read(secretsProvider);
     final creds = <String, Map<String, Object?>>{};
     for (final s in services) {
-      final cred = serverCredentials(
-        manifestFor(s.integrationId),
-        await secrets.read(s.secretKey),
-        username: s.options['username'] as String?,
-      );
-      if (cred != null) creds[s.id] = cred;
+      final gate = await AccessGate.read(secrets, s.id);
+      final cred = {
+        ...?serverCredentials(
+          manifestFor(s.integrationId),
+          await secrets.read(s.secretKey),
+          username: s.options['username'] as String?,
+        ),
+        if (gate != null) 'gate': gate.toServer(),
+      };
+      if (cred.isNotEmpty) creds[s.id] = cred;
     }
     await c.publish(services, creds);
     await sync();

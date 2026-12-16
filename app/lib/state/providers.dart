@@ -9,7 +9,9 @@ import 'package:labrador_core/labrador_core.dart';
 import '../data/config_store.dart';
 import '../design/widgets.dart' show Health;
 import '../data/secrets.dart';
+import '../model/gate.dart';
 import '../model/service.dart';
+import '../model/wake.dart';
 import '../net/backend.dart';
 import '../net/health.dart';
 
@@ -53,12 +55,30 @@ class ConfigController extends Notifier<AppConfig> {
 
   Future<void> removeService(String id) async {
     await ref.read(secretsProvider).write('service/$id/credential', null);
+    await ref.read(secretsProvider).write(AccessGate.keyFor(id), null);
     await _set(
       state.copyWith(
         services: state.services.where((s) => s.id != id).toList(),
       ),
     );
   }
+
+  Future<void> upsertWakeTarget(WakeTarget w) {
+    final list = [...state.wakeTargets];
+    final i = list.indexWhere((e) => e.id == w.id);
+    if (i < 0) {
+      list.add(w);
+    } else {
+      list[i] = w;
+    }
+    return _set(state.copyWith(wakeTargets: list));
+  }
+
+  Future<void> removeWakeTarget(String id) => _set(
+    state.copyWith(
+      wakeTargets: state.wakeTargets.where((w) => w.id != id).toList(),
+    ),
+  );
 
   /// Points requests to the Labrador server at [base], one of its
   /// addresses (home network or tailnet). Keeps everything else.
@@ -375,6 +395,7 @@ class HealthController extends Notifier<Map<String, HealthResult>> {
           s,
           clients: ref.read(backendProvider).httpClient,
           credential: await secrets.read(s.secretKey),
+          gate: await AccessGate.read(secrets, s.id),
         );
       }
       if (!ref.mounted) return r;

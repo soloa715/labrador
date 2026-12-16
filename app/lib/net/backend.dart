@@ -23,7 +23,8 @@ abstract class NetBackend {
   List<String> logs();
 
   /// An HttpClient whose traffic goes through the lab connection.
-  HttpClient httpClient();
+  /// [context] adds a client certificate (see AccessGate).
+  HttpClient httpClient({SecurityContext? context});
 }
 
 class CoreBackend implements NetBackend {
@@ -92,5 +93,8 @@ class CoreBackend implements NetBackend {
   List<String> logs() => core.logs();
 
   @override
-  HttpClient httpClient() => proxiedHttpClient(_proxy ?? start());
+  HttpClient httpClient({SecurityContext? context}) => proxiedHttpClient(
+    _proxy ?? start(),
+    client: HttpClient(context: context),
+  );
 }

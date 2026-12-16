@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show TlsException;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
@@ -8,6 +9,7 @@ import '../design/widgets.dart' show Health, Metric;
 import '../integrations/api.dart';
 import '../integrations/catalog.dart';
 import '../integrations/registry.dart';
+import '../model/gate.dart';
 import '../model/service.dart';
 import '../net/health.dart' show authHeaders;
 import '../server/lab_server.dart' show labTokenHeader;
@@ -60,6 +62,7 @@ class ServerFailover implements Transport {
           body: r.body,
           trustSelfSigned: r.trustSelfSigned,
           timeout: r.timeout,
+          context: r.context,
         );
         try {
           final resp = await inner.send(moved);
@@ -128,6 +131,18 @@ final serviceApiProvider = FutureProvider.family<ServiceApi, String>((
   if (m.usernameLabel != null && (user ?? '').isEmpty) {
     throw NotReady('Add the ${m.usernameLabel!.toLowerCase()} for ${s.name}.');
   }
+  final gate = AccessGate.appliesTo(address.url)
+      ? await AccessGate.read(ref.watch(secretsProvider), s.id)
+      : null;
+  if (gate != null && gate.hasCert) {
+    try {
+      gate.context();
+    } on TlsException {
+      throw NotReady(
+        'The client certificate for ${s.name} can\'t be opened. Check its password, and that the file has the private key too.',
+      );
+    }
+  }
   return apiFor(
     m,
     base: address.url,
@@ -135,6 +150,7 @@ final serviceApiProvider = FutureProvider.family<ServiceApi, String>((
     key: key,
     username: user,
     trustSelfSigned: s.trustSelfSigned,
+    gate: gate,
   );
 }, retry: noRetry);
 
@@ -146,10 +162,15 @@ ServiceApi apiFor(
   String? key,
   String? username,
   bool trustSelfSigned = false,
+  AccessGate? gate,
 }) => ServiceApi(
   base: base,
   transport: transport,
-  headers: authHeaders(m, key, username: username),
+  headers: {
+    ...?gate?.headers,
+    ...authHeaders(m, key, username: username),
+  },
+  context: gate?.context(),
   query: switch (m.auth) {
     AuthKind.apiKeyQuery when key != null => {m.authQuery: key},
     AuthKind.subsonic when key != null => subsonicQuery(username ?? '', key),

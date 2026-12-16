@@ -135,6 +135,32 @@ The Labrador server shares all of them, including Navidrome's query sign-in.
 
 Tests added: 6 screen tests with recorded responses, file-format tests for the new counting, a server test for the Subsonic sign-in, and contract tests against real Lidarr, Bazarr, Navidrome and Audiobookshelf in the lab (directly, and Navidrome and Audiobookshelf through the server). Emby isn't in the lab (its setup wizard can't be scripted reliably), so it's tested against recorded responses; it uses the same calls as Jellyfin, which is. The file-based apps are checked against each app's source for the fields they read.
 
+## Fifth slice: ad blocking and Wake-on-LAN on the Network tab
+
+- **DNS ad blocking**: every Pi-hole and AdGuard Home in one card on the Network tab, each with an on/off switch and today's queries and blocked share. Turning one off asks for how long: 5 minutes, 1 hour, or until you turn it back on. The full numbers and most-blocked domains stay on each app's own screen.
+- **Wake-on-LAN**: add a PC or server with its MAC address (any common spelling), and an optional broadcast address and port, then wake it with one button. On a device linked to a Labrador server the packet is sent by the server, which sits on the home network, so it works from anywhere; otherwise it's sent from the device itself, which works on the home network. Each device can be switched to send it locally instead.
+- **Server**: new `POST /api/wake` (admins and members; view-only members can't). The server needs `--network host` for the packet to reach the LAN, which the setup prompt already uses.
+
+Tests added: MAC parsing and the magic packet (app and server), a real UDP send on loopback (both), saving devices with the config, adding and waking a device from the Network tab locally and through the server, editing and removing it, and pausing Pi-hole for an hour from the Network tab.
+
+## Sixth slice: public URLs behind Cloudflare Access or a client certificate
+
+Many people put their apps on the internet behind a front door: Cloudflare Access (often with a Cloudflare Tunnel), or a reverse proxy that asks for a client certificate (mutual TLS in Caddy, Traefik, nginx or Cloudflare). Each service now has **Public URL protection** in its editor:
+
+- **Cloudflare Access service token**: the client ID and secret from Zero Trust, Access, Service credentials. They're sent as `CF-Access-Client-Id` and `CF-Access-Client-Secret`. The app needs a Service Auth policy that allows the token.
+- **Client certificate**: a `.p12` or `.pfx` file with its password (including OpenSSL 3's AES-encrypted ones), or a `.pem` file with the certificate and an unencrypted private key. A wrong password or a file without the key is caught when saving.
+
+How it's used:
+
+- Only for https addresses. Home and tailnet addresses never get the token or the certificate.
+- App screens, health checks and the Labrador server's relay all use it. Sharing a service sends its protection to the server, which checks the certificate when it's shared and presents it to the app.
+- Opening the web UI sends the Access token with the first page (Android and macOS), and Cloudflare answers with a sign-in cookie the page keeps using. Web pages can't present a client certificate yet, and on Windows and Linux the web UI opens in the system browser, which uses its own sign-in.
+- When a health check lands on a Cloudflare Access sign-in page, the service shows "Cloudflare Access" instead of looking healthy. When an https address drops the connection without a certificate, the error suggests adding one.
+
+Secrets stay in the keychain (`service/<id>/gate`) and are removed with the service.
+
+Tests added: against a real TLS server that requires a client certificate, with throwaway certificates made by openssl on each run: PEM and password-protected `.p12`, the Access headers, a wrong password, a missing certificate, and health checks (app). The Labrador server relays to a server that requires and verifies a client certificate, with PEM and `.p12`, and never sends the token over http (server). The editor saves the token to the keychain, refuses a broken certificate file, and the token reaches the app's requests (screen test).
+
 ## Next in Phase 2
 
-Public-URL extras (client certificates, Cloudflare Access), then the closed beta.
+The closed beta: install and feedback notes.

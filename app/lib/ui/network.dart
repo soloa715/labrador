@@ -6,6 +6,7 @@ import '../design/theme.dart';
 import '../design/widgets.dart';
 import '../state/providers.dart';
 import 'connect_forms.dart';
+import 'network_tools.dart';
 import 'shell.dart';
 
 /// Network: the built-in tailnet node and WireGuard tunnel, their peers and
@@ -27,11 +28,11 @@ class NetworkScreen extends ConsumerWidget {
     return PageFrame(
       title: 'Network',
       subtitle: Text(
-        'How Labrador reaches your lab. Addresses on your home network and public URLs need nothing here.',
+        'How Labrador reaches your lab, ad blocking for the whole network, and waking sleeping machines. Addresses on your home network and public URLs need no tunnel.',
         style: context.labText.body.copyWith(color: context.lab.inkMuted),
       ),
       children: [
-        if (wide)
+        if (wide) ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -39,11 +40,24 @@ class NetworkScreen extends ConsumerWidget {
               const SizedBox(width: LabSpace.s4),
               Expanded(child: wg),
             ],
-          )
-        else ...[
+          ),
+          const SizedBox(height: LabSpace.s4),
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: DnsBlockingCard()),
+              SizedBox(width: LabSpace.s4),
+              Expanded(child: WakeOnLanCard()),
+            ],
+          ),
+        ] else ...[
           tailnet,
           const SizedBox(height: LabSpace.s4),
           wg,
+          const SizedBox(height: LabSpace.s4),
+          const DnsBlockingCard(),
+          const SizedBox(height: LabSpace.s4),
+          const WakeOnLanCard(),
         ],
       ],
     );

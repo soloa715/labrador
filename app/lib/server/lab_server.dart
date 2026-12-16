@@ -121,6 +121,12 @@ class LabServerClient {
 
   Future<void> leave() => api.delete('/api/me');
 
+  /// Has the server send a Wake-on-LAN packet on its own network.
+  Future<void> wake(String mac, {String? broadcast, int port = 9}) => api.post(
+    '/api/wake',
+    body: {'mac': mac, 'broadcast': ?broadcast, 'port': port},
+  );
+
   /// The shared services, marked [ServiceInstance.shared].
   Future<List<ServiceInstance>> services() async => [
     for (final s in (await api.get('/api/services')).asMap.list('services'))
