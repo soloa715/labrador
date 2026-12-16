@@ -42,3 +42,34 @@ services:
     image: python:3-alpine
     command: ["python", "/srv/fake_newznab.py"]
     volumes: [./fake_newznab.py:/srv/fake_newznab.py:ro]
+  qbittorrent:
+    image: linuxserver/qbittorrent:latest
+    environment:
+      <<: *arr
+      WEBUI_PORT: "8080"
+    ports: ["127.0.0.1:8080:8080"]
+  sabnzbd:
+    image: linuxserver/sabnzbd:latest
+    environment: *arr
+    ports: ["127.0.0.1:8085:8080"]
+  # Docker's API the way self-hosters usually expose it: through a socket
+  # proxy, never the raw socket.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    environment:
+      CONTAINERS: "1"
+      POST: "1"
+      INFO: "1"
+      VERSION: "1"
+      PING: "1"
+      DISABLE_IPV6: "1"
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    ports: ["127.0.0.1:2375:2375"]
+  portainer:
+    image: portainer/portainer-ce:lts
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    ports: ["127.0.0.1:9000:9000"]
+  # Something harmless for the contract tests to restart and stop.
+  scratch:
+    image: busybox:latest
+    command: ["sh", "-c", "echo labrador scratch up; while true; do sleep 3600; done"]

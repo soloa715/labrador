@@ -41,6 +41,9 @@ class _ServiceEditorState extends ConsumerState<ServiceEditor> {
   ];
   late bool _trust = widget.existing?.trustSelfSigned ?? false;
   final _key = TextEditingController();
+  late final _user = TextEditingController(
+    text: widget.existing?.options['username'] as String? ?? '',
+  );
   bool _hasKey = false;
   String? _error;
 
@@ -83,7 +86,7 @@ class _ServiceEditorState extends ConsumerState<ServiceEditor> {
       return;
     }
     final name = _name.text.trim().isEmpty ? _m.name : _name.text.trim();
-    final s =
+    final base =
         (widget.existing ??
                 ServiceInstance.create(
                   integrationId: _integration,
@@ -96,6 +99,11 @@ class _ServiceEditorState extends ConsumerState<ServiceEditor> {
               addresses: addrs,
               trustSelfSigned: _trust,
             );
+    final s = _m.usernameLabel == null
+        ? base
+        : base.copyWith(
+            options: {...base.options, 'username': _user.text.trim()},
+          );
     if (_key.text.isNotEmpty) {
       await ref.read(secretsProvider).write(s.secretKey, _key.text.trim());
     }
@@ -236,16 +244,26 @@ class _ServiceEditorState extends ConsumerState<ServiceEditor> {
               'Only for this service. Use it for Proxmox and other apps with their own certificate.',
             ),
           ),
+          if (_m.usernameLabel != null) ...[
+            const SizedBox(height: LabSpace.s4),
+            TextField(
+              key: const ValueKey('serviceUser'),
+              controller: _user,
+              autocorrect: false,
+              decoration: InputDecoration(labelText: _m.usernameLabel),
+            ),
+          ],
           if (_m.auth != AuthKind.none) ...[
             const SizedBox(height: LabSpace.s4),
             TextField(
+              key: const ValueKey('serviceKey'),
               controller: _key,
               obscureText: true,
               autocorrect: false,
               decoration: InputDecoration(
                 labelText: _hasKey
-                    ? 'API key (saved; type to replace)'
-                    : 'API key (optional)',
+                    ? '${_m.secretLabel} (saved; type to replace)'
+                    : '${_m.secretLabel} (optional)',
                 helperText: [
                   ?_m.authHint,
                   secretsPersistent

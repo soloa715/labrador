@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Starts real Sonarr, Radarr, Prowlarr, Jellyfin and Home Assistant in
+# Starts real Sonarr, Radarr, Prowlarr, Jellyfin, Home Assistant,
+# qBittorrent, SABnzbd, Docker (through a socket proxy) and Portainer in
 # Docker, sets them up (Jellyfin wizard, libraries and a playing session;
-# Home Assistant onboarding with the demo platform) and writes their
+# Home Assistant onboarding with the demo platform; a torrent and an NZB in
+# the download queues; Portainer's admin and API key) and writes their
 # addresses and keys to tools/contract/lab.json for the contract tests:
 #
 #   tools/contract/up.sh
@@ -29,6 +31,10 @@ wait_for http://127.0.0.1:7878/ping
 wait_for http://127.0.0.1:9696/ping
 wait_for http://127.0.0.1:8096/System/Info/Public
 wait_for http://127.0.0.1:8123/manifest.json
+wait_for http://127.0.0.1:8080/
+wait_for http://127.0.0.1:8085/
+wait_for http://127.0.0.1:2375/_ping
+wait_for http://127.0.0.1:9000/api/system/status
 
 # A ten-minute test video, as a movie and as an episode.
 docker compose exec -T jellyfin sh -c '
@@ -62,10 +68,20 @@ if [ "$(curl -fsS "$J/Library/VirtualFolders" -H "$U" | json '.__len__()')" = "0
   curl -fsS -XPOST "$J/Library/VirtualFolders?name=Movies&collectionType=movies&paths=%2Fmedia%2Fmovies&refreshLibrary=true" -H "$U" -H "$CT" -d '{"LibraryOptions":{}}'
   curl -fsS -XPOST "$J/Library/VirtualFolders?name=Shows&collectionType=tvshows&paths=%2Fmedia%2Ftv&refreshLibrary=true" -H "$U" -H "$CT" -d '{"LibraryOptions":{}}'
 fi
-for _ in $(seq 1 60); do
-  [ "$(curl -fsS "$J/Items/Counts" -H "$U" | json '["MovieCount"]')" = "1" ] && break
+# Both libraries scanned. A library added while the first-run scan is still
+# going can be skipped, so ask for another scan now and then.
+for i in $(seq 1 90); do
+  C=$(curl -fsS "$J/Items/Counts" -H "$U")
+  [ "$(echo "$C" | json '["MovieCount"]')/$(echo "$C" | json '["SeriesCount"]')" = "1/1" ] && break
+  [ $((i % 10)) = 1 ] && curl -fsS -XPOST "$J/Library/Refresh" -H "$U"
   sleep 2
 done
+if [ "$(echo "$C" | json '["MovieCount"]')" = "0" ]; then
+  echo "Jellyfin found no movie: $C" >&2
+  curl -fsS "$J/Library/VirtualFolders" -H "$U" >&2
+  docker compose logs --tail 80 jellyfin >&2
+  exit 1
+fi
 MOVIE=$(curl -fsS "$J/Items?Recursive=true&IncludeItemTypes=Movie" -H "$U" | json '["Items"][0]["Id"]')
 curl -fsS -XPOST $J/Sessions/Capabilities/Full -H "$U" -H "$CT" \
   -d '{"PlayableMediaTypes":["Video"],"SupportedCommands":["DisplayMessage"],"SupportsMediaControl":true}'
@@ -111,13 +127,81 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
+# qBittorrent: replace the temporary password from the log with ours, then
+# add a torrent. Its hash matches nothing, so it never finds peers and sits
+# fetching metadata, with or without internet (a real torrent would start
+# downloading in CI and change state under the tests).
+Q=http://127.0.0.1:8080
+QJ=$(mktemp)
+# 4.x answers 200 "Ok.", 5.x 204; both set a session cookie.
+qlogin() { curl -fsS -o /dev/null -c "$QJ" -H "Referer: $Q" $Q/api/v2/auth/login \
+  --data-urlencode username=admin --data-urlencode "password=$1" && grep -q SID "$QJ"; }
+if ! qlogin labrador-test; then
+  for _ in $(seq 1 30); do
+    TMP=$(docker compose logs qbittorrent 2>/dev/null | grep -o 'temporary password is provided for this session: [^ ]*' | tail -1 | awk '{print $NF}')
+    [ -n "$TMP" ] && break
+    sleep 2
+  done
+  qlogin "$TMP"
+  curl -fsS -b "$QJ" -H "Referer: $Q" $Q/api/v2/app/setPreferences \
+    --data-urlencode 'json={"web_ui_password":"labrador-test"}'
+  qlogin labrador-test
+fi
+if [ "$(curl -fsS -b "$QJ" -H "Referer: $Q" $Q/api/v2/torrents/info)" = "[]" ]; then
+  curl -fsS -b "$QJ" -H "Referer: $Q" $Q/api/v2/torrents/add \
+    --data-urlencode 'urls=magnet:?xt=urn:btih:1abe1ad0c0ffee000000000000000000000c0de0&dn=Big+Buck+Bunny' \
+    --data-urlencode category=movies >/dev/null
+fi
+rm -f "$QJ"
+
+# SABnzbd: its API key is in its config; queue the test NZB (no news
+# server here, so it waits in the queue).
+S=http://127.0.0.1:8085
+for _ in $(seq 1 30); do
+  SKEY=$(docker compose exec -T sabnzbd sh -c "grep -m1 '^api_key' /config/sabnzbd.ini" 2>/dev/null | awk '{print $3}' | tr -d '\r')
+  [ -n "$SKEY" ] && break
+  sleep 2
+done
+curl -fsS "$S/api?mode=set_config&section=misc&keyword=bandwidth_max&value=100M&output=json&apikey=$SKEY" >/dev/null
+if [ "$(curl -fsS "$S/api?mode=queue&output=json&apikey=$SKEY" | json '["queue"]["noofslots_total"]')" = "0" ]; then
+  curl -fsS "$S/api?mode=addfile&output=json&apikey=$SKEY&nzbname=Labrador+test+download" -F name=@test.nzb >/dev/null
+fi
+
+# Portainer: the first admin needs the setup token from its log; then an
+# environment for the local Docker and an API key.
+P=http://127.0.0.1:9000
+if ! curl -fsS -o /dev/null $P/api/users/admin/check; then
+  for _ in $(seq 1 30); do
+    ST=$(docker compose logs portainer 2>/dev/null | grep -o 'setup_token=[0-9a-f]*' | tail -1 | cut -d= -f2)
+    [ -n "$ST" ] && break
+    sleep 2
+  done
+  curl -fsS -XPOST $P/api/users/admin/init -H "$CT" -H "X-Setup-Token: $ST" \
+    -d '{"Username":"admin","Password":"labrador-test-pw"}' >/dev/null
+fi
+JWT=$(curl -fsS -XPOST $P/api/auth -H "$CT" -d '{"Username":"admin","Password":"labrador-test-pw"}' | json '["jwt"]')
+if [ "$(curl -fsS $P/api/endpoints -H "Authorization: Bearer $JWT")" = "[]" ]; then
+  curl -fsS -XPOST $P/api/endpoints -H "Authorization: Bearer $JWT" \
+    -F Name=local -F EndpointCreationType=1 >/dev/null
+fi
+PKEY=$(curl -fsS -XPOST $P/api/users/1/tokens -H "Authorization: Bearer $JWT" -H "$CT" \
+  -d '{"description":"labrador","password":"labrador-test-pw"}' | json '["rawAPIKey"]')
+for _ in $(seq 1 30); do
+  curl -fsS $P/api/endpoints -H "X-API-Key: $PKEY" | grep -q '"RunningContainerCount"' && break
+  sleep 2
+done
+
 cat > lab.json <<JSON
 {
   "sonarr": {"url": "http://127.0.0.1:8989", "key": "50a0000000000000000000000000000a"},
   "radarr": {"url": "http://127.0.0.1:7878", "key": "7ad0000000000000000000000000000a"},
   "prowlarr": {"url": "http://127.0.0.1:9696", "key": "9a0000000000000000000000000000aa"},
   "jellyfin": {"url": "$J", "key": "$JKEY"},
-  "home-assistant": {"url": "$H", "key": "$HTOK"}
+  "home-assistant": {"url": "$H", "key": "$HTOK"},
+  "qbittorrent": {"url": "$Q", "key": "labrador-test", "username": "admin"},
+  "sabnzbd": {"url": "$S", "key": "$SKEY"},
+  "docker": {"url": "http://127.0.0.1:2375"},
+  "portainer": {"url": "$P", "key": "$PKEY"}
 }
 JSON
 echo "contract lab is up: tools/contract/lab.json"

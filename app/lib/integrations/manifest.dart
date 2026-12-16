@@ -34,6 +34,15 @@ enum AuthKind {
   /// `Authorization: MediaBrowser Token="<key>"` (Jellyfin, Emby). Jellyfin
   /// 10.11 and later reject the older `X-Emby-Token` header by default.
   mediaBrowser,
+
+  /// `?apikey=<key>` on every request (SABnzbd).
+  apiKeyQuery,
+
+  /// Username and password, exchanged for a session cookie (qBittorrent).
+  login,
+
+  /// `Authorization: PVEAPIToken=<user@realm!tokenid>=<secret>` (Proxmox VE).
+  proxmoxToken,
 }
 
 /// Which part of a response a fingerprint looks at.
@@ -82,6 +91,8 @@ class IntegrationManifest {
     this.version,
     this.auth = AuthKind.none,
     this.authHint,
+    this.usernameLabel,
+    this.secretLabel = 'API key',
     this.hasWebUi = true,
     this.webPath = '/',
     this.level = 1,
@@ -106,6 +117,13 @@ class IntegrationManifest {
 
   /// Where to find the API key, shown under the field.
   final String? authHint;
+
+  /// When set, the editor also asks for a user name (kept in the service's
+  /// options as `username`, not in the keychain).
+  final String? usernameLabel;
+
+  /// What the secret is called in the editor: API key, password, token.
+  final String secretLabel;
   final bool hasWebUi;
   final String webPath;
 

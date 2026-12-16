@@ -170,3 +170,161 @@ class QueueEntry {
   final String? problem;
   final int size;
 }
+
+/// What the Downloads tab shows and controls: qBittorrent and SABnzbd.
+abstract interface class DownloadClient {
+  Future<DownloadState> downloads(ServiceApi api);
+  Future<void> pauseAll(ServiceApi api);
+  Future<void> resumeAll(ServiceApi api);
+  Future<void> pause(ServiceApi api, DownloadItem item);
+  Future<void> resume(ServiceApi api, DownloadItem item);
+  Future<void> remove(
+    ServiceApi api,
+    DownloadItem item, {
+    bool deleteFiles = false,
+  });
+
+  /// Sets the download speed limit; null removes it.
+  Future<void> setLimit(ServiceApi api, int? bytesPerSecond);
+}
+
+class DownloadState {
+  const DownloadState({
+    required this.items,
+    this.downSpeed = 0,
+    this.upSpeed,
+    this.paused = false,
+    this.limit,
+    this.history = const [],
+    this.note,
+  });
+  final List<DownloadItem> items;
+
+  /// Bytes per second.
+  final int downSpeed;
+  final int? upSpeed;
+
+  /// The whole client is paused.
+  final bool paused;
+
+  /// Download limit in bytes per second; null for none.
+  final int? limit;
+
+  /// Recently finished or failed (SABnzbd).
+  final List<DownloadItem> history;
+
+  /// A connection warning, e.g. "Firewalled".
+  final String? note;
+}
+
+class DownloadItem {
+  const DownloadItem({
+    required this.id,
+    required this.name,
+    this.progress = 0,
+    this.state = '',
+    this.paused = false,
+    this.failed = false,
+    this.done = false,
+    this.speed = 0,
+    this.eta,
+    this.size = 0,
+    this.category,
+    this.detail,
+  });
+  final String id;
+  final String name;
+
+  /// 0–1.
+  final double progress;
+
+  /// In words: Downloading, Stalled, Seeding, Queued…
+  final String state;
+  final bool paused;
+  final bool failed;
+  final bool done;
+  final int speed;
+  final Duration? eta;
+  final int size;
+  final String? category;
+
+  /// Why it failed, seeds and peers…
+  final String? detail;
+}
+
+/// What the Servers tab shows and controls: containers, VMs, LXCs.
+abstract interface class WorkloadHost {
+  Future<List<Workload>> workloads(ServiceApi api);
+  Future<void> act(ServiceApi api, Workload w, WorkloadAction action);
+
+  /// The last lines of a workload's log, oldest first; null if the host
+  /// can't show logs.
+  Future<String?> logs(ServiceApi api, Workload w);
+}
+
+enum WorkloadAction {
+  start('Start', destructive: false),
+  stop('Stop'),
+  shutdown('Shut down'),
+  restart('Restart'),
+  reboot('Reboot');
+
+  const WorkloadAction(this.label, {this.destructive = true});
+  final String label;
+
+  /// Asks first: it interrupts what's running.
+  final bool destructive;
+}
+
+enum WorkloadKind {
+  container('Container'),
+  vm('VM'),
+  lxc('LXC'),
+  node('Node');
+
+  const WorkloadKind(this.label);
+  final String label;
+}
+
+class Workload {
+  const Workload({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.running,
+    this.state = '',
+    this.group,
+    this.detail,
+    this.health,
+    this.cpu,
+    this.memory,
+    this.memoryMax,
+    this.actions = const {},
+    this.ref = const {},
+  });
+  final String id;
+  final String name;
+  final WorkloadKind kind;
+  final bool running;
+
+  /// In words: Running, Exited (0), Stopped, Paused…
+  final String state;
+
+  /// Docker host, Portainer environment or Proxmox node.
+  final String? group;
+
+  /// Image, uptime, OS…
+  final String? detail;
+
+  /// Container health check: healthy, unhealthy, starting.
+  final String? health;
+
+  /// CPU use 0–1, memory in bytes.
+  final double? cpu;
+  final int? memory;
+  final int? memoryMax;
+  final Set<WorkloadAction> actions;
+
+  /// Whatever the host needs to act on it (node, endpoint id…).
+  final Map<String, Object?> ref;
+}

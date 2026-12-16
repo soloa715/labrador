@@ -17,8 +17,11 @@ import 'shell.dart';
 
 /// Home: what needs attention first, then every service as a tile.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, this.onOpenNetwork});
+  const HomeScreen({super.key, this.onOpenNetwork, this.onOpenSettings});
   final VoidCallback? onOpenNetwork;
+
+  /// Phones only: Settings isn't in the tab bar there.
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,6 +61,13 @@ class HomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.add),
             onPressed: () => openServiceEditor(context),
           ),
+          if (onOpenSettings != null)
+            IconButton(
+              key: const ValueKey('openSettings'),
+              tooltip: 'Settings',
+              icon: const Icon(Icons.tune),
+              onPressed: onOpenSettings,
+            ),
         ],
         children: [
           if (net.error != null) ...[

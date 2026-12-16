@@ -21,6 +21,7 @@ class SonarrIntegration extends ArrIntegration {
     for (final r in (await api.get(
       '/api/v3/series/lookup',
       query: {'term': term},
+      timeout: lookupTimeout,
     )).asList)
       _hit(r.asMap),
   ];

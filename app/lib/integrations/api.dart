@@ -29,10 +29,23 @@ class ApiRequest {
 }
 
 class ApiResponse {
-  const ApiResponse(this.status, this.body, {this.headers = const {}});
+  const ApiResponse(
+    this.status,
+    this.body, {
+    this.headers = const {},
+    List<int>? bytes,
+    // ignore: prefer_initializing_formals
+  }) : _bytes = bytes;
   final int status;
   final String body;
+
+  /// Header names in lower case; repeated headers joined with `, `, except
+  /// `set-cookie`, joined with `\n`.
   final Map<String, String> headers;
+  final List<int>? _bytes;
+
+  /// The body as sent (Docker logs are binary frames).
+  List<int> get bytes => _bytes ?? utf8.encode(body);
 }
 
 /// Sends requests. The app's transport goes through the lab connection
@@ -73,11 +86,15 @@ class HttpTransport implements Transport {
         }
       }
       final h = <String, String>{};
-      resp.headers.forEach((k, v) => h[k] = v.join(', '));
+      resp.headers.forEach(
+        (k, v) => h[k.toLowerCase()] = v.join(k == 'set-cookie' ? '\n' : ', '),
+      );
+      final bytes = out.takeBytes();
       return ApiResponse(
         resp.statusCode,
-        utf8.decode(out.takeBytes(), allowMalformed: true),
+        utf8.decode(bytes, allowMalformed: true),
         headers: h,
+        bytes: bytes,
       );
     } on TimeoutException {
       throw ApiException(0, 'Timed out reaching ${r.url.host}');
@@ -115,7 +132,10 @@ class ServiceApi {
     required this.base,
     required this.transport,
     this.headers = const {},
+    this.query = const {},
     this.trustSelfSigned = false,
+    this.username,
+    this.secret,
   });
 
   /// Base URL, e.g. `http://nas:8989`.
@@ -124,11 +144,24 @@ class ServiceApi {
 
   /// Credential headers and anything else every request carries.
   final Map<String, String> headers;
+
+  /// Query parameters every request carries (SABnzbd's `apikey`).
+  final Map<String, String> query;
   final bool trustSelfSigned;
+
+  /// For services that sign in with a user name and password
+  /// ([AuthKind.login]); their client exchanges these for a session.
+  final String? username;
+  final String? secret;
+
+  /// Per-API scratch space for a client's session (cookies, tokens). Lives
+  /// as long as this API object: until the address or key changes.
+  final Map<String, String> session = {};
 
   Uri uri(String path, [Map<String, Object?>? query]) {
     final u = joinUrl(base, path);
     final q = <String, String>{
+      ...this.query,
       ...u.queryParameters,
       if (query != null)
         for (final e in query.entries)
@@ -137,8 +170,13 @@ class ServiceApi {
     return q.isEmpty ? u : u.replace(queryParameters: q);
   }
 
-  Future<Object?> get(String path, {Map<String, Object?>? query}) =>
-      _call('GET', path, query: query);
+  /// [timeout] for calls the service answers by asking someone else
+  /// (an arr's metadata lookups), which can take longer than usual.
+  Future<Object?> get(
+    String path, {
+    Map<String, Object?>? query,
+    Duration? timeout,
+  }) => _call('GET', path, query: query, timeout: timeout);
   Future<Object?> post(
     String path, {
     Object? body,
@@ -152,34 +190,102 @@ class ServiceApi {
   Future<Object?> delete(String path, {Map<String, Object?>? query}) =>
       _call('DELETE', path, query: query);
 
-  Future<Object?> _call(
+  /// POSTs a URL-encoded form (qBittorrent).
+  Future<Object?> postForm(
+    String path,
+    Map<String, String> form, {
+    Map<String, Object?>? query,
+  }) => _call(
+    'POST',
+    path,
+    query: query,
+    text: Uri(queryParameters: form).query,
+    contentType: 'application/x-www-form-urlencoded',
+  );
+
+  /// GETs the raw body (Docker's log stream).
+  Future<List<int>> getBytes(String path, {Map<String, Object?>? query}) async {
+    var r = await send('GET', path, query: query);
+    if ((r.status == 401 || r.status == 403) &&
+        relogin != null &&
+        await relogin!(this)) {
+      r = await send('GET', path, query: query);
+    }
+    return check(r).bytes;
+  }
+
+  /// Sends a request and returns the response whatever its status.
+  Future<ApiResponse> send(
     String method,
     String path, {
-    Object? body,
     Map<String, Object?>? query,
-  }) async {
-    final r = await transport.send(
-      ApiRequest(
-        method,
-        uri(path, query),
-        headers: {
-          'Accept': 'application/json',
-          if (body != null) 'Content-Type': 'application/json',
-          ...headers,
-        },
-        body: body == null ? null : jsonEncode(body),
-        trustSelfSigned: trustSelfSigned,
-      ),
-    );
+    String? text,
+    String? contentType,
+    Map<String, String> extraHeaders = const {},
+    Duration? timeout,
+  }) => transport.send(
+    ApiRequest(
+      method,
+      uri(path, query),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': ?contentType,
+        ...headers,
+        'Cookie': ?session['cookie'],
+        ...extraHeaders,
+      },
+      body: text,
+      trustSelfSigned: trustSelfSigned,
+      timeout: timeout ?? const Duration(seconds: 15),
+    ),
+  );
+
+  /// Throws an [ApiException] for anything but 2xx.
+  static ApiResponse check(ApiResponse r) {
     if (r.status < 200 || r.status >= 300) {
       throw ApiException(r.status, _errorText(r));
     }
+    return r;
+  }
+
+  /// JSON if the body is JSON, the text otherwise, null when empty.
+  static Object? decode(ApiResponse r) {
     if (r.body.trim().isEmpty) return null;
     try {
       return jsonDecode(r.body);
     } on FormatException {
       return r.body;
     }
+  }
+
+  /// Hook for clients with a session: called with a request that came back
+  /// 401/403; return true after signing in again to retry it once.
+  Future<bool> Function(ServiceApi api)? relogin;
+
+  Future<Object?> _call(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, Object?>? query,
+    String? text,
+    String? contentType,
+    Duration? timeout,
+  }) async {
+    Future<ApiResponse> go() => send(
+      method,
+      path,
+      query: query,
+      timeout: timeout,
+      text: text ?? (body == null ? null : jsonEncode(body)),
+      contentType: contentType ?? (body == null ? null : 'application/json'),
+    );
+    var r = await go();
+    if ((r.status == 401 || r.status == 403) &&
+        relogin != null &&
+        await relogin!(this)) {
+      r = await go();
+    }
+    return decode(check(r));
   }
 
   static String _errorText(ApiResponse r) {

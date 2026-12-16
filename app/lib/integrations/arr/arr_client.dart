@@ -60,6 +60,10 @@ class LibraryItem {
 }
 
 /// What Sonarr, Radarr and Prowlarr share: the Servarr API.
+/// Lookups go through the arr's metadata servers (TheTVDB, TMDB), which
+/// can be slow; Sonarr and Radarr themselves wait up to 100 seconds.
+const lookupTimeout = Duration(seconds: 60);
+
 class ArrClient {
   ArrClient(this.api, {this.version = 'v3'});
   final ServiceApi api;

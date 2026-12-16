@@ -17,8 +17,12 @@ import 'package:labrador/integrations/catalog.dart';
 import 'package:labrador/integrations/home_assistant/home_assistant.dart';
 import 'package:labrador/integrations/integration.dart';
 import 'package:labrador/integrations/jellyfin/jellyfin.dart';
+import 'package:labrador/integrations/docker/docker.dart';
+import 'package:labrador/integrations/portainer/portainer.dart';
 import 'package:labrador/integrations/prowlarr/prowlarr.dart';
-import 'package:labrador/net/health.dart' show authHeaders;
+import 'package:labrador/integrations/qbittorrent/qbittorrent.dart';
+import 'package:labrador/integrations/sabnzbd/sabnzbd.dart';
+import 'package:labrador/state/services.dart' as services;
 
 Map<String, Object?>? _loadLab() {
   final f = File(
@@ -36,11 +40,16 @@ final skip = lab == null
 
 String url(String id) => (lab![id] as Map)['url'] as String;
 
-ServiceApi apiFor(String id) => ServiceApi(
-  base: url(id),
-  transport: HttpTransport(HttpClient.new),
-  headers: authHeaders(manifestFor(id), (lab![id] as Map)['key'] as String),
-);
+ServiceApi apiFor(String id) {
+  final s = lab![id] as Map;
+  return services.apiFor(
+    manifestFor(id),
+    base: s['url'] as String,
+    transport: HttpTransport(HttpClient.new),
+    key: s['key'] as String?,
+    username: s['username'] as String?,
+  );
+}
 
 /// Metadata lookups need the internet (TheTVDB/TMDB via the arr's own
 /// servers). CI has it; a sandbox may not.
@@ -367,6 +376,244 @@ void main() {
       expect(m.first.label, 'Lights on');
       expect(m.last.label, 'Entities');
       expect(int.parse(m.last.value), greaterThan(50));
+    });
+  });
+
+  downloadsContract();
+  serversContract();
+}
+
+void downloadsContract() {
+  /// Waits until [check] passes on the client's state (they apply
+  /// changes asynchronously).
+  Future<DownloadState> settle(
+    DownloadClient c,
+    ServiceApi api,
+    bool Function(DownloadState) check,
+  ) async {
+    late DownloadState s;
+    for (var i = 0; i < 40; i++) {
+      s = await c.downloads(api);
+      if (check(s)) return s;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    return s;
+  }
+
+  group('qBittorrent', skip: skip, () {
+    final qb = QbittorrentIntegration();
+    late ServiceApi api;
+    setUp(() => api = apiFor('qbittorrent'));
+
+    test('signs in and lists the torrent', () async {
+      expect(await QbitClient(api).version(), startsWith('v'));
+      final s = await qb.downloads(api);
+      final t = s.items.singleWhere((t) => t.name.contains('Big Buck Bunny'));
+      expect(t.id, hasLength(40));
+    });
+
+    test('a wrong password is reported as such', () async {
+      final bad = services.apiFor(
+        manifestFor('qbittorrent'),
+        base: url('qbittorrent'),
+        transport: HttpTransport(HttpClient.new),
+        key: 'wrong',
+        username: 'admin',
+      );
+      await expectLater(
+        qb.downloads(bad),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('user name or password'),
+          ),
+        ),
+      );
+    });
+
+    test('signs in again when the session expires', () async {
+      await qb.downloads(api);
+      api.session['cookie'] = 'QBT_SID_8080=expired';
+      expect((await qb.downloads(api)).items, isNotEmpty);
+    });
+
+    test('pause and resume one, then all', () async {
+      final t = (await qb.downloads(api)).items.first;
+      await qb.pause(api, t);
+      expect(
+        (await settle(qb, api, (s) => s.items.first.paused)).items.first.paused,
+        isTrue,
+      );
+      await qb.resume(api, t);
+      expect(
+        (await settle(
+          qb,
+          api,
+          (s) => !s.items.first.paused,
+        )).items.first.paused,
+        isFalse,
+      );
+      await qb.pauseAll(api);
+      expect((await settle(qb, api, (s) => s.paused)).paused, isTrue);
+      await qb.resumeAll(api);
+      expect((await settle(qb, api, (s) => !s.paused)).paused, isFalse);
+    });
+
+    test('speed limit', () async {
+      await qb.setLimit(api, 2 * 1024 * 1024);
+      expect((await qb.downloads(api)).limit, 2 * 1024 * 1024);
+      await qb.setLimit(api, null);
+      expect((await qb.downloads(api)).limit, isNull);
+    });
+
+    test('dashboard', () async {
+      final m = await qb.dashboard(api);
+      expect(m.map((e) => e.label), contains('Down'));
+    });
+  });
+
+  group('SABnzbd', skip: skip, () {
+    final sab = SabnzbdIntegration();
+    late ServiceApi api;
+    setUp(() => api = apiFor('sabnzbd'));
+
+    test('lists the queued NZB', () async {
+      final s = await sab.downloads(api);
+      final job = s.items.firstWhere((j) => j.name.contains('Labrador test'));
+      expect(job.id, isNotEmpty);
+      expect(job.state, isNotEmpty);
+    });
+
+    test('a wrong API key is reported as such', () async {
+      final bad = services.apiFor(
+        manifestFor('sabnzbd'),
+        base: url('sabnzbd'),
+        transport: HttpTransport(HttpClient.new),
+        key: 'wrong',
+      );
+      await expectLater(
+        sab.downloads(bad),
+        throwsA(
+          isA<ApiException>().having((e) => e.unauthorized, 'auth', isTrue),
+        ),
+      );
+    });
+
+    test('pause and resume one, then all', () async {
+      final j = (await sab.downloads(api)).items.first;
+      await sab.pause(api, j);
+      expect(
+        (await settle(
+          sab,
+          api,
+          (s) => s.items.first.paused,
+        )).items.first.paused,
+        isTrue,
+      );
+      await sab.resume(api, j);
+      expect(
+        (await settle(
+          sab,
+          api,
+          (s) => !s.items.first.paused,
+        )).items.first.paused,
+        isFalse,
+      );
+      await sab.pauseAll(api);
+      expect((await settle(sab, api, (s) => s.paused)).paused, isTrue);
+      await sab.resumeAll(api);
+      expect((await settle(sab, api, (s) => !s.paused)).paused, isFalse);
+    });
+
+    test('speed limit', () async {
+      await sab.setLimit(api, 2 * 1024 * 1024);
+      expect(
+        (await settle(sab, api, (s) => s.limit != null)).limit,
+        2 * 1024 * 1024,
+      );
+      await sab.setLimit(api, null);
+      expect((await settle(sab, api, (s) => s.limit == null)).limit, isNull);
+    });
+  });
+}
+
+void serversContract() {
+  Future<Workload> scratch(WorkloadHost h, ServiceApi api) async =>
+      (await h.workloads(api)).singleWhere((w) => w.name.contains('scratch'));
+
+  Future<Workload> settle(WorkloadHost h, ServiceApi api, bool running) async {
+    late Workload w;
+    for (var i = 0; i < 40; i++) {
+      w = await scratch(h, api);
+      if (w.running == running) return w;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    return w;
+  }
+
+  Future<void> hostContract(WorkloadHost h, String id, String group) async {
+    final api = apiFor(id);
+    var w = await settle(h, api, true);
+    expect(w.kind, WorkloadKind.container);
+    expect(w.group, contains(group));
+    expect(w.detail, startsWith('busybox'));
+    expect(w.actions, contains(WorkloadAction.restart));
+    expect(await h.logs(api, w), contains('labrador scratch up'));
+
+    await h.act(api, w, WorkloadAction.restart);
+    w = await settle(h, api, true);
+    expect(w.running, isTrue);
+
+    await h.act(api, w, WorkloadAction.stop);
+    w = await settle(h, api, false);
+    expect(w.running, isFalse);
+    expect(w.actions, {WorkloadAction.start});
+
+    await h.act(api, w, WorkloadAction.start);
+    expect((await settle(h, api, true)).running, isTrue);
+  }
+
+  group('Docker', skip: skip, () {
+    test('containers: logs, restart, stop, start', () async {
+      await hostContract(DockerIntegration(), 'docker', 'labrador-contract');
+    });
+
+    test('dashboard', () async {
+      final m = await DockerIntegration().dashboard(apiFor('docker'));
+      expect(m.first.label, 'Running');
+      expect(int.parse(m.first.value), greaterThanOrEqualTo(10));
+    });
+  });
+
+  group('Portainer', skip: skip, () {
+    test('environments', () async {
+      final envs = await PortainerClient(apiFor('portainer')).environments();
+      expect(envs.single.name, 'local');
+      expect(envs.single.docker, isTrue);
+      expect(envs.single.up, isTrue);
+    });
+
+    test(
+      'containers through the environment: logs, restart, stop, start',
+      () async {
+        await hostContract(PortainerIntegration(), 'portainer', 'local');
+      },
+    );
+
+    test('a wrong API key is reported as such', () async {
+      final bad = services.apiFor(
+        manifestFor('portainer'),
+        base: url('portainer'),
+        transport: HttpTransport(HttpClient.new),
+        key: 'ptr_wrong',
+      );
+      await expectLater(
+        PortainerIntegration().workloads(bad),
+        throwsA(
+          isA<ApiException>().having((e) => e.unauthorized, 'auth', isTrue),
+        ),
+      );
     });
   });
 }

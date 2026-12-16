@@ -15,6 +15,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:labrador/app.dart';
 import 'package:labrador/data/config_store.dart';
 import 'package:labrador/data/secrets.dart';
+import 'package:labrador/integrations/ui.dart' show ItemRow;
 import 'package:labrador/model/service.dart';
 import 'package:labrador/state/providers.dart';
 import 'package:labrador/ui/service_detail.dart';
@@ -57,6 +58,10 @@ void main() {
       'prowlarr': 'Prowlarr',
       'jellyfin': 'Jellyfin',
       'home-assistant': 'Home Assistant',
+      'qbittorrent': 'qBittorrent',
+      'sabnzbd': 'SABnzbd',
+      'docker': 'Docker',
+      'portainer': 'Portainer',
     };
     final services = [
       for (final e in names.entries)
@@ -78,12 +83,14 @@ void main() {
                     'climate.hvac',
                   ],
                 }
-              : const {},
+              : {'username': ?lab[e.key]!['username'] as String?},
         ),
     ];
     final secrets = MemorySecretStore();
     for (final s in services) {
-      await secrets.write(s.secretKey, lab[s.id]!['key'] as String);
+      if (lab[s.id]!['key'] case final String key) {
+        await secrets.write(s.secretKey, key);
+      }
     }
     final config = AppConfig(onboarded: true, services: services);
     final stateDir = await Directory.systemTemp.createTemp('labrador-shots-');
@@ -149,11 +156,43 @@ void main() {
     await wait(t, 3000);
     await shot(t, 'media-search');
 
+    await t.tap(find.byKey(const ValueKey('nav-downloads')));
+    await wait(t, 4000);
+    expect(find.textContaining('Big Buck Bunny'), findsWidgets);
+    expect(find.text('Labrador test download'), findsOneWidget);
+    await shot(t, 'downloads');
+
+    await t.tap(find.byKey(const ValueKey('nav-servers')));
+    await wait(t, 4000);
+    expect(find.textContaining('scratch'), findsWidgets);
+    await shot(t, 'servers');
+    final menu = find.descendant(
+      of: find.ancestor(
+        of: find.text('labrador-contract-scratch-1'),
+        matching: find.byType(ItemRow),
+      ),
+      matching: find.byType(PopupMenuButton<Object>),
+    );
+    await t.ensureVisible(menu.first);
+    await t.tap(menu.first);
+    await wait(t, 800);
+    await t.tap(find.text('Logs').last);
+    await wait(t, 3000);
+    expect(find.textContaining('labrador scratch up'), findsOneWidget);
+    await shot(t, 'container-logs');
+    await back();
+
     // Phone layout.
     t.view.physicalSize = const Size(412, 900);
     await t.tap(find.byKey(const ValueKey('nav-home')));
     await wait(t);
     await shot(t, 'home-phone');
+    await t.tap(find.byKey(const ValueKey('nav-downloads')));
+    await wait(t, 3000);
+    await shot(t, 'downloads-phone');
+    await t.tap(find.byKey(const ValueKey('nav-servers')));
+    await wait(t, 3000);
+    await shot(t, 'servers-phone');
     await t.pumpWidget(const SizedBox());
   });
 }

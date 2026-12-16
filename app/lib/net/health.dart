@@ -38,7 +38,11 @@ class HealthResult {
 typedef ClientFactory = HttpClient Function();
 
 /// Request headers carrying the service's credential, if it has one.
-Map<String, String> authHeaders(IntegrationManifest m, String? credential) {
+Map<String, String> authHeaders(
+  IntegrationManifest m,
+  String? credential, {
+  String? username,
+}) {
   if (credential == null || credential.isEmpty) return const {};
   return switch (m.auth) {
     AuthKind.apiKeyHeader => {'X-Api-Key': credential},
@@ -47,7 +51,11 @@ Map<String, String> authHeaders(IntegrationManifest m, String? credential) {
       'Authorization':
           'MediaBrowser Client="Labrador", Device="Labrador", DeviceId="labrador", Version="0.2.0", Token="$credential"',
     },
-    AuthKind.none => const {},
+    AuthKind.proxmoxToken => {
+      'Authorization': 'PVEAPIToken=${username ?? ''}=$credential',
+    },
+    // Sent as a query parameter or exchanged for a cookie by the client.
+    AuthKind.apiKeyQuery || AuthKind.login || AuthKind.none => const {},
   };
 }
 
