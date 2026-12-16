@@ -8,7 +8,7 @@ x-arr-env: &arr
   TZ: Etc/UTC
 services:
   sonarr:
-    image: linuxserver/sonarr:latest
+    image: mirror.gcr.io/linuxserver/sonarr:latest
     environment:
       <<: *arr
       SONARR__AUTH__APIKEY: 50a0000000000000000000000000000a
@@ -16,7 +16,7 @@ services:
     volumes: [./media/tv:/tv]
     ports: ["127.0.0.1:8989:8989"]
   radarr:
-    image: linuxserver/radarr:latest
+    image: mirror.gcr.io/linuxserver/radarr:latest
     environment:
       <<: *arr
       RADARR__AUTH__APIKEY: 7ad0000000000000000000000000000a
@@ -24,7 +24,7 @@ services:
     volumes: [./media/movies:/movies]
     ports: ["127.0.0.1:7878:7878"]
   lidarr:
-    image: linuxserver/lidarr:latest
+    image: mirror.gcr.io/linuxserver/lidarr:latest
     environment:
       <<: *arr
       LIDARR__AUTH__APIKEY: 11d0000000000000000000000000000a
@@ -32,38 +32,38 @@ services:
     volumes: [./media/music:/music]
     ports: ["127.0.0.1:8686:8686"]
   prowlarr:
-    image: linuxserver/prowlarr:latest
+    image: mirror.gcr.io/linuxserver/prowlarr:latest
     environment:
       <<: *arr
       PROWLARR__AUTH__APIKEY: 9a0000000000000000000000000000aa
       PROWLARR__AUTH__METHOD: External
     ports: ["127.0.0.1:9696:9696"]
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    image: mirror.gcr.io/jellyfin/jellyfin:latest
     volumes: [./media:/media]
     ports: ["127.0.0.1:8096:8096"]
   home-assistant:
-    image: homeassistant/home-assistant:stable
+    image: mirror.gcr.io/homeassistant/home-assistant:stable
     volumes: [./ha:/config]
     ports: ["127.0.0.1:8123:8123"]
   fake-indexer:
-    image: python:3-alpine
+    image: mirror.gcr.io/library/python:3-alpine
     command: ["python", "/srv/fake_newznab.py"]
     volumes: [./fake_newznab.py:/srv/fake_newznab.py:ro]
   qbittorrent:
-    image: linuxserver/qbittorrent:latest
+    image: mirror.gcr.io/linuxserver/qbittorrent:latest
     environment:
       <<: *arr
       WEBUI_PORT: "8080"
     ports: ["127.0.0.1:8080:8080"]
   sabnzbd:
-    image: linuxserver/sabnzbd:latest
+    image: mirror.gcr.io/linuxserver/sabnzbd:latest
     environment: *arr
     ports: ["127.0.0.1:8085:8080"]
   # Docker's API the way self-hosters usually expose it: through a socket
   # proxy, never the raw socket.
   docker-proxy:
-    image: tecnativa/docker-socket-proxy:latest
+    image: mirror.gcr.io/tecnativa/docker-socket-proxy:latest
     environment:
       CONTAINERS: "1"
       POST: "1"
@@ -74,22 +74,22 @@ services:
     volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
     ports: ["127.0.0.1:2375:2375"]
   portainer:
-    image: portainer/portainer-ce:lts
+    image: mirror.gcr.io/portainer/portainer-ce:lts
     volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
     ports: ["127.0.0.1:9000:9000"]
   # Something harmless for the contract tests to restart and stop.
   pihole:
-    image: pihole/pihole:latest
+    image: mirror.gcr.io/pihole/pihole:latest
     environment:
       FTLCONF_webserver_api_password: labrador-test
       # No real DNS here; keep Pi-hole from looking for upstreams.
       FTLCONF_dns_upstreams: 127.0.0.1
     ports: ["127.0.0.1:8053:80"]
   adguard:
-    image: adguard/adguardhome:latest
+    image: mirror.gcr.io/adguard/adguardhome:latest
     ports: ["127.0.0.1:3003:3000"]
   nextcloud:
-    image: nextcloud:apache
+    image: mirror.gcr.io/library/nextcloud:apache
     environment:
       SQLITE_DATABASE: nextcloud
       NEXTCLOUD_ADMIN_USER: admin
@@ -103,11 +103,11 @@ services:
       TZ: Etc/UTC
     ports: ["127.0.0.1:5055:5055"]
   bazarr:
-    image: linuxserver/bazarr:latest
+    image: mirror.gcr.io/linuxserver/bazarr:latest
     environment: {PUID: "1000", PGID: "1000", TZ: Etc/UTC}
     ports: ["127.0.0.1:6767:6767"]
   navidrome:
-    image: deluan/navidrome:latest
+    image: mirror.gcr.io/deluan/navidrome:latest
     environment:
       ND_MUSICFOLDER: /music
       ND_SCANSCHEDULE: "0"
@@ -118,5 +118,5 @@ services:
     volumes: ["./media/audiobooks:/audiobooks"]
     ports: ["127.0.0.1:13378:80"]
   scratch:
-    image: busybox:latest
+    image: mirror.gcr.io/library/busybox:latest
     command: ["sh", "-c", "echo labrador scratch up; while true; do sleep 3600; done"]

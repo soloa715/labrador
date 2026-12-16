@@ -1,7 +1,8 @@
 # Build from core/: docker build -f cmd/labrador-server/Dockerfile .
 # The build stage runs on the builder's own CPU and cross-compiles, so
 # the arm64 image doesn't compile Go under (slow) emulation.
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+# mirror.gcr.io: Docker Hub's official images without its rate limits.
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/golang:1.27-alpine AS build
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
