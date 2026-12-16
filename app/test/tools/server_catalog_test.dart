@@ -7,25 +7,45 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labrador/integrations/catalog.dart';
+import 'package:labrador/integrations/declared.dart';
+
+/// The built-in catalogue plus the shipped declared files.
+List<IntegrationManifest> everything() => [
+  for (final m in builtInCatalog)
+    if (m.id != webApp.id) m,
+  for (final f
+      in (Directory('assets/integrations').listSync().whereType<File>().toList()
+        ..sort((a, b) => a.path.compareTo(b.path))))
+    if (f.path.endsWith('.json'))
+      DeclaredIntegration.fromJson(
+        (jsonDecode(f.readAsStringSync()) as Map).cast(),
+      ).manifest,
+];
 
 String generate() {
   final out = [
-    for (final m in catalog)
-      if (m.id != webApp.id)
-        {
-          'id': m.id,
-          'name': m.name,
-          'category': m.category.label,
-          'ports': m.ports,
-          'https': m.https,
-          'healthPath': m.healthPath,
-          'auth': m.auth.name,
-          'secretLabel': m.auth == AuthKind.none ? null : m.secretLabel,
-          'usernameLabel': m.usernameLabel,
-          'loginPath': m.loginPath,
-          'where': m.authHint,
-          'nativeScreens': m.level >= 4,
-        }..removeWhere((_, v) => v == null),
+    for (final m in everything())
+      {
+        'id': m.id,
+        'name': m.name,
+        'category': m.category.label,
+        'ports': m.ports,
+        'https': m.https,
+        'healthPath': m.healthPath,
+        'auth': m.auth.name,
+        'secretLabel': m.auth == AuthKind.none ? null : m.secretLabel,
+        'usernameLabel': m.usernameLabel,
+        'loginPath': m.loginPath,
+        'authHeader': m.auth == AuthKind.header ? m.authHeader : null,
+        'authPrefix': m.auth == AuthKind.header && m.authPrefix.isNotEmpty
+            ? m.authPrefix
+            : null,
+        'authQuery': m.auth == AuthKind.apiKeyQuery && m.authQuery != 'apikey'
+            ? m.authQuery
+            : null,
+        'where': m.authHint,
+        'nativeScreens': m.level >= 4,
+      }..removeWhere((_, v) => v == null),
   ];
   return '${const JsonEncoder.withIndent('  ').convert(out)}\n';
 }

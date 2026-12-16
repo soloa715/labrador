@@ -26,6 +26,9 @@ type Integration struct {
 	SecretLabel   string `json:"secretLabel,omitempty"`
 	UsernameLabel string `json:"usernameLabel,omitempty"`
 	LoginPath     string `json:"loginPath,omitempty"`
+	AuthHeader    string `json:"authHeader,omitempty"`
+	AuthPrefix    string `json:"authPrefix,omitempty"`
+	AuthQuery     string `json:"authQuery,omitempty"`
 	Where         string `json:"where,omitempty"`
 	NativeScreens bool   `json:"nativeScreens"`
 }
@@ -68,7 +71,13 @@ func derive(integration, key, username string) (*Credentials, error) {
 	case "mediaBrowser":
 		return &Credentials{Headers: map[string]string{"Authorization": `MediaBrowser Client="Labrador", Device="Labrador", DeviceId="labrador", Version="0.2.0", Token="` + key + `"`}}, nil
 	case "apiKeyQuery":
-		return &Credentials{Query: map[string]string{"apikey": key}}, nil
+		name := in.AuthQuery
+		if name == "" {
+			name = "apikey"
+		}
+		return &Credentials{Query: map[string]string{name: key}}, nil
+	case "header":
+		return &Credentials{Headers: map[string]string{in.AuthHeader: in.AuthPrefix + key}}, nil
 	case "login":
 		if username == "" {
 			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)

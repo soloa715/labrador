@@ -179,7 +179,7 @@ Map<String, Object?>? serverCredentials(
   if (m.auth == AuthKind.none || (key ?? '').isEmpty) return null;
   return switch (m.auth) {
     AuthKind.apiKeyQuery => {
-      'query': {'apikey': key},
+      'query': {m.authQuery: key},
     },
     AuthKind.login => {
       'login': {

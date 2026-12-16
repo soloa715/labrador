@@ -51,6 +51,12 @@ Read keys from the app's own config where you can; otherwise ask me, telling me 
 - Home Assistant: ask me for a long-lived access token (Profile > Security).
 - Proxmox: on the Proxmox host, `pveum user token add root@pam labrador --privsep 0` prints the secret. The key is the secret and the username is the token id, `root@pam!labrador`.
 - Portainer, Immich: ask me for an API key (`where` says where).
+- Pi-hole 6: `auth` is `jsonLogin`. The key is the web password: ask me for it (it may be in the container's `FTLCONF_webserver_api_password` variable; `docker inspect` shows it, but ask before using it).
+- AdGuard Home: ask me for the admin user name and password (`AdGuardHome.yaml` only holds a hash). Send them as `key` and `username`.
+- Plex: `PlexOnlineToken` in `Preferences.xml` in the Plex config volume (`Library/Application Support/Plex Media Server/`).
+- Nextcloud: ask me to make an app password (Personal settings > Security > Devices & sessions). Send it as `key` with my user name as `username`.
+- Uptime Kuma: ask me for an API key (Settings > API Keys). No user name.
+- Paperless-ngx, Tautulli and other apps added from a file: `where` says where; ask me.
 - Docker: share it only through a socket proxy, never the raw socket: `tecnativa/docker-socket-proxy` with `CONTAINERS=1` (add `POST=1` only if I want to start and stop containers from the app). Ask me before starting one, and don't publish its port beyond this machine.
 - `auth` of `none`: no key needed.
 

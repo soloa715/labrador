@@ -80,6 +80,20 @@ services:
   adguard:
     image: adguard/adguardhome:latest
     ports: ["127.0.0.1:3003:3000"]
+  nextcloud:
+    image: nextcloud:apache
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: labrador-test
+      NEXTCLOUD_TRUSTED_DOMAINS: 127.0.0.1 localhost
+    ports: ["127.0.0.1:8090:80"]
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    environment:
+      TZ: Etc/UTC
+    ports: ["127.0.0.1:5055:5055"]
   scratch:
     image: busybox:latest
     command: ["sh", "-c", "echo labrador scratch up; while true; do sleep 3600; done"]

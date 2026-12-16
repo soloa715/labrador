@@ -1,0 +1,50 @@
+{
+  "id": "glances",
+  "name": "Glances",
+  "category": "monitoring",
+  "ports": [
+    61208
+  ],
+  "fingerprints": [
+    {
+      "path": "/api/4/quicklook",
+      "contains": "cpu_name"
+    }
+  ],
+  "health": "/api/4/uptime",
+  "auth": {
+    "type": "none"
+  },
+  "stats": [
+    {
+      "label": "CPU",
+      "path": "/api/4/quicklook",
+      "field": "cpu",
+      "format": "percent100"
+    },
+    {
+      "label": "Memory",
+      "path": "/api/4/quicklook",
+      "field": "mem",
+      "format": "percent100"
+    },
+    {
+      "label": "Disk /",
+      "path": "/api/4/fs",
+      "field": "0.percent",
+      "format": "percent100"
+    },
+    {
+      "label": "Swap",
+      "path": "/api/4/quicklook",
+      "field": "swap",
+      "format": "percent100"
+    },
+    {
+      "label": "Up for",
+      "path": "/api/4/uptime",
+      "field": "",
+      "format": "text"
+    }
+  ]
+}

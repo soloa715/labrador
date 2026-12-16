@@ -60,6 +60,9 @@ Map<String, String> authHeaders(
           'Basic ${base64.encode(utf8.encode('${username ?? ''}:$credential'))}',
     },
     AuthKind.plexToken => {'X-Plex-Token': credential},
+    AuthKind.header => {
+      m.authHeader ?? 'X-Api-Key': '${m.authPrefix}$credential',
+    },
     // Sent as a query parameter or exchanged for a session by the client.
     AuthKind.apiKeyQuery ||
     AuthKind.login ||

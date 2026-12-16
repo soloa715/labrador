@@ -19,7 +19,9 @@ import 'package:labrador/integrations/integration.dart';
 import 'package:labrador/integrations/jellyfin/jellyfin.dart';
 import 'package:labrador/integrations/adguard/adguard.dart';
 import 'package:labrador/integrations/docker/docker.dart';
+import 'package:labrador/integrations/nextcloud/nextcloud.dart';
 import 'package:labrador/integrations/pihole/pihole.dart';
+import 'package:labrador/integrations/seerr/seerr.dart';
 import 'package:labrador/integrations/portainer/portainer.dart';
 import 'package:labrador/integrations/prowlarr/prowlarr.dart';
 import 'package:labrador/integrations/qbittorrent/qbittorrent.dart';
@@ -386,7 +388,50 @@ void main() {
   downloadsContract();
   serversContract();
   blockersContract();
+  moreAppsContract();
   serverContract();
+}
+
+String? notInLab(String id) =>
+    skip ?? (lab?[id] == null ? '$id is not in this lab' : null);
+
+void moreAppsContract() {
+  group('Nextcloud', skip: notInLab('nextcloud'), () {
+    test('an admin sees server info and their quota', () async {
+      final i = await NextcloudClient(apiFor('nextcloud')).info();
+      expect(i.version, isNotNull);
+      expect(i.maintenance, isFalse);
+      expect(i.users, 1);
+      expect(i.files, greaterThan(0));
+      expect(i.quotaUsed, isNotNull);
+      final m = await NextcloudIntegration().dashboard(apiFor('nextcloud'));
+      expect(m.map((e) => e.label), contains('Files'));
+    });
+  });
+
+  group('Seerr', skip: notInLab('seerr'), () {
+    test('searches with spaces, requests a movie and lists it', () async {
+      final c = SeerrClient(apiFor('seerr'));
+      final List<SeerrHit> hits;
+      try {
+        hits = await c.search('Big Buck Bunny');
+      } on ApiException catch (e) {
+        if (e.status >= 500) {
+          markTestSkipped('TMDB unreachable: ${e.message}');
+          return;
+        }
+        rethrow;
+      }
+      final bbb = hits.firstWhere((h) => h.tmdbId == 10378);
+      expect(bbb.kind, MediaKind.movie);
+      if (bbb.state == null) await c.request(bbb);
+      final reqs = await c.requests();
+      final r = reqs.firstWhere((r) => r.tmdbId == 10378);
+      expect(r.title, 'Big Buck Bunny');
+      expect(r.status, isNot(RequestStatus.pending)); // admins auto-approve
+      expect((await c.counts()).total, greaterThanOrEqualTo(1));
+    });
+  });
 }
 
 void blockersContract() {
@@ -689,6 +734,8 @@ void serverContract() {
       'docker',
       'pihole',
       'adguard-home',
+      'nextcloud',
+      if (lab?['seerr'] != null) 'seerr',
     ];
     String serverUrl() => (lab!['labrador-server'] as Map)['url'] as String;
 
@@ -804,6 +851,22 @@ void serverContract() {
         throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
       );
     });
+
+    test(
+      'Nextcloud, and Seerr search with spaces, through the server',
+      () async {
+        final n = await NextcloudClient(via('nextcloud', memberToken)).info();
+        expect(n.users, 1);
+        if (lab?['seerr'] == null) return;
+        final c = SeerrClient(via('seerr', memberToken));
+        expect((await c.counts()).total, greaterThanOrEqualTo(0));
+        try {
+          expect(await c.search('Big Buck Bunny'), isNotEmpty);
+        } on ApiException catch (e) {
+          if (e.status < 500) rethrow; // 400 would mean the query was mangled
+        }
+      },
+    );
 
     test('a member can act; a viewer can only look', () async {
       final scratch = (await DockerIntegration().workloads(

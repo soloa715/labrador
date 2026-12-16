@@ -1,0 +1,21 @@
+{
+  "id": "paperless-ngx",
+  "name": "Paperless-ngx",
+  "category": "files",
+  "ports": [8000],
+  "fingerprints": [{"title": "Paperless-ngx"}],
+  "health": "/api/",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "label": "API token",
+    "hint": "Your profile (top right) > My Profile > API Auth Token."
+  },
+  "stats": [
+    {"label": "Documents", "path": "/api/statistics/", "field": "documents_total"},
+    {"label": "Inbox", "path": "/api/statistics/", "field": "documents_inbox"},
+    {"label": "Tags", "path": "/api/statistics/", "field": "tag_count"},
+    {"label": "Correspondents", "path": "/api/statistics/", "field": "correspondent_count"}
+  ]
+}

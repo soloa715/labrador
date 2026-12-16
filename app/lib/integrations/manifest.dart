@@ -51,6 +51,10 @@ enum AuthKind {
   /// `X-Plex-Token: <token>` (Plex).
   plexToken,
 
+  /// The key in a header a declared integration names, with an optional
+  /// prefix (`Authorization: Token <key>`): [IntegrationManifest.authHeader].
+  header,
+
   /// A password POSTed as JSON to [IntegrationManifest.loginPath] for a
   /// session id the client then sends (Pi-hole 6: `{"password": …}`).
   jsonLogin,
@@ -105,6 +109,9 @@ class IntegrationManifest {
     this.usernameLabel,
     this.secretLabel = 'API key',
     this.loginPath,
+    this.authHeader,
+    this.authPrefix = '',
+    this.authQuery = 'apikey',
     this.hasWebUi = true,
     this.webPath = '/',
     this.level = 1,
@@ -141,6 +148,13 @@ class IntegrationManifest {
   /// name and password (fields `username` and `password`).
   /// [AuthKind.jsonLogin]: where the JSON `{"password": …}` goes.
   final String? loginPath;
+
+  /// [AuthKind.header]: the header's name and what goes before the key.
+  final String? authHeader;
+  final String authPrefix;
+
+  /// [AuthKind.apiKeyQuery]: the query parameter's name.
+  final String authQuery;
   final bool hasWebUi;
   final String webPath;
 

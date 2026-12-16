@@ -96,7 +96,7 @@ ServiceApi apiFor(
   transport: transport,
   headers: authHeaders(m, key, username: username),
   query: m.auth == AuthKind.apiKeyQuery && key != null
-      ? {'apikey': key}
+      ? {m.authQuery: key}
       : const {},
   trustSelfSigned: trustSelfSigned,
   username: username,

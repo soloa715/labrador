@@ -5,7 +5,7 @@ export 'manifest.dart';
 /// The integration catalogue, in the order of docs/PLAN.md section 4
 /// (Wave 1, ranked by how many self-hosters run each app), then the
 /// generic entries. Fingerprints use requests that need no credentials.
-const catalog = <IntegrationManifest>[
+const builtInCatalog = <IntegrationManifest>[
   IntegrationManifest(
     id: 'home-assistant',
     name: 'Home Assistant',
@@ -248,7 +248,22 @@ const catalog = <IntegrationManifest>[
 ];
 
 /// The generic entry for any web service without its own integration.
-final IntegrationManifest webApp = catalog.firstWhere((m) => m.id == 'web');
+final IntegrationManifest webApp = builtInCatalog.firstWhere(
+  (m) => m.id == 'web',
+);
+
+/// Every known app: the built-in ones, then declared ones (community
+/// files in assets/integrations and the user's own), then "Web app".
+final List<IntegrationManifest> catalog = [...builtInCatalog];
+
+/// Adds declared integrations' manifests before the generic entry.
+/// Ids already known are skipped (built-ins win).
+void addToCatalog(Iterable<IntegrationManifest> more) {
+  for (final m in more) {
+    if (catalog.any((c) => c.id == m.id)) continue;
+    catalog.insert(catalog.length - 1, m);
+  }
+}
 
 IntegrationManifest manifestFor(String id) =>
     catalog.firstWhere((m) => m.id == id, orElse: () => webApp);

@@ -252,5 +252,47 @@
     "auth": "none",
     "where": "Expose it through a socket proxy (tecnativa/docker-socket-proxy with CONTAINERS=1 and POST=1), never the raw socket",
     "nativeScreens": true
+  },
+  {
+    "id": "glances",
+    "name": "Glances",
+    "category": "Monitoring",
+    "ports": [
+      61208
+    ],
+    "https": false,
+    "healthPath": "/api/4/uptime",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "paperless-ngx",
+    "name": "Paperless-ngx",
+    "category": "Files",
+    "ports": [
+      8000
+    ],
+    "https": false,
+    "healthPath": "/api/",
+    "auth": "header",
+    "secretLabel": "API token",
+    "authHeader": "Authorization",
+    "authPrefix": "Token ",
+    "where": "Your profile (top right) > My Profile > API Auth Token.",
+    "nativeScreens": false
+  },
+  {
+    "id": "tautulli",
+    "name": "Tautulli",
+    "category": "Media",
+    "ports": [
+      8181
+    ],
+    "https": false,
+    "healthPath": "/status",
+    "auth": "apiKeyQuery",
+    "secretLabel": "API key",
+    "where": "Settings > Web Interface > API (turn on Enable API).",
+    "nativeScreens": false
   }
 ]

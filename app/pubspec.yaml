@@ -33,6 +33,7 @@ flutter:
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-JetBrainsMono.txt
     - assets/agent-setup-prompt.md
+    - assets/integrations/
   fonts:
     - family: Bricolage Grotesque
       fonts:

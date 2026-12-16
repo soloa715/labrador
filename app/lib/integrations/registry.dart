@@ -41,4 +41,11 @@ final List<Integration> integrations = [
 
 final Map<String, Integration> _byId = {for (final i in integrations) i.id: i};
 
+/// Adds an integration loaded at start-up (a declared one).
+void register(Integration i) {
+  if (_byId.containsKey(i.id)) return;
+  integrations.add(i);
+  _byId[i.id] = i;
+}
+
 Integration? integrationFor(String id) => _byId[id];
