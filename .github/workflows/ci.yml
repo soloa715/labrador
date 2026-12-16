@@ -153,7 +153,10 @@ jobs:
 
   macos:
     name: macOS app
-    runs-on: macos-latest
+    # GitHub keeps failing to find an Apple-silicon runner for this repo
+    # ("not acquired… due to capacity constraints"), so build on Intel.
+    # Flutter's release build is universal either way.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
