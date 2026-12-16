@@ -6,7 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/theme.dart';
+import 'l10n/app_localizations.dart';
 import 'model/service.dart';
+import 'platform/status.dart';
+import 'security/lock.dart';
 import 'server/invite_link.dart';
 import 'state/events.dart';
 import 'state/lab_server.dart';
@@ -15,6 +18,9 @@ import 'ui/lab_server_ui.dart' show showJoinServer;
 import 'ui/onboarding.dart';
 import 'ui/shell.dart';
 import 'update/controller.dart';
+
+/// Forces a text direction; null follows the locale. For tests.
+final textDirectionProvider = Provider<TextDirection?>((_) => null);
 
 class LabradorApp extends ConsumerStatefulWidget {
   const LabradorApp({super.key});
@@ -71,6 +77,18 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
       await events.startPush();
       events.follow();
     });
+    // The home-screen widget and tray icon follow the health checks.
+    final surfaces = ref.read(statusSurfacesProvider);
+    for (final s in surfaces) {
+      s.start(checkNow: () => ref.read(healthProvider.notifier).checkAll());
+    }
+    if (surfaces.isNotEmpty) {
+      ref.listenManual(labStatusProvider, (_, s) {
+        for (final out in surfaces) {
+          out.show(s);
+        }
+      }, fireImmediately: true);
+    }
     // Joining, switching or leaving a server restarts the feed.
     ref.listenManual(
       configProvider.select((c) => c.server?.url),
@@ -85,6 +103,13 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
       navigatorKey: _nav,
       title: 'Labrador',
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: L.localizationsDelegates,
+      supportedLocales: L.supportedLocales,
+      // Tests lay the app out right to left to check RTL languages.
+      builder: (context, child) => switch (ref.watch(textDirectionProvider)) {
+        final d? => Directionality(textDirection: d, child: child!),
+        null => child!,
+      },
       theme: labTheme(Brightness.light),
       darkTheme: labTheme(Brightness.dark),
       themeMode: switch (cfg.theme) {
@@ -92,7 +117,7 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
         ThemePref.dark => ThemeMode.dark,
         ThemePref.light => ThemeMode.light,
       },
-      home: cfg.onboarded ? const Shell() : const Onboarding(),
+      home: cfg.onboarded ? const LockGate(child: Shell()) : const Onboarding(),
     );
   }
 }

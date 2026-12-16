@@ -96,5 +96,12 @@ An app with actions is level 3 (it can change things); without, level 2 (read on
 - [Grafana](../app/assets/integrations/grafana.json): dashboards and database health.
 - [linkding](../app/assets/integrations/linkding.json): bookmarks, archived, tags.
 - [changedetection.io](../app/assets/integrations/changedetection.json): watches, ones with errors, check everything now.
+- Added for 1.0: Gitea and Forgejo (new notifications), TrueNAS (uptime, memory, alerts), authentik (users, applications), Frigate (cameras, uptime), Gatus (endpoints), Komga (libraries, series, books), Mealie (recipes), BookStack (books, pages), Scrutiny (drives), Miniflux (unread, feeds), Headscale (nodes, users), Pterodactyl (game servers), and status with web UI for Deluge, Vaultwarden, Nginx Proxy Manager, Authelia, Node-RED, File Browser, Dockge, n8n and Open WebUI.
+
+A file with no `stats` is fine when discovery can find the app (`fingerprints`): it still shows up or down and opens the web UI.
+
+## Community files
+
+Files people share for everyone live in [`community/`](../community) and are added from the app (Settings > Integrations > Browse community apps). See [community/README.md](../community/README.md).
 
 `app/test/integrations/declared_test.dart` checks every shipped file loads. Add a test with a recorded answer from the real app when you add one.

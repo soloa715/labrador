@@ -1,0 +1,44 @@
+{
+  "id": "truenas",
+  "name": "TrueNAS",
+  "category": "files",
+  "ports": [
+    443
+  ],
+  "https": true,
+  "fingerprints": [
+    {
+      "title": "TrueNAS"
+    }
+  ],
+  "health": "/",
+  "version": {
+    "path": "/api/v2.0/system/info",
+    "field": "version",
+    "needsAuth": true
+  },
+  "auth": {
+    "type": "bearer",
+    "label": "API key",
+    "hint": "Top right user menu > API Keys > Add."
+  },
+  "stats": [
+    {
+      "label": "Uptime",
+      "path": "/api/v2.0/system/info",
+      "field": "uptime_seconds",
+      "format": "seconds"
+    },
+    {
+      "label": "Memory",
+      "path": "/api/v2.0/system/info",
+      "field": "physmem",
+      "format": "bytes"
+    },
+    {
+      "label": "Alerts",
+      "path": "/api/v2.0/alert/list",
+      "field": "length"
+    }
+  ]
+}

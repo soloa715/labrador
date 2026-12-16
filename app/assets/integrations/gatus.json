@@ -1,0 +1,21 @@
+{
+  "id": "gatus",
+  "name": "Gatus",
+  "category": "monitoring",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "Gatus"
+    }
+  ],
+  "health": "/health",
+  "stats": [
+    {
+      "label": "Endpoints",
+      "path": "/api/v1/endpoints/statuses",
+      "field": "length"
+    }
+  ]
+}

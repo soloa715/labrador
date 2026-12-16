@@ -64,42 +64,58 @@ class TailnetChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.lab;
     final color = connected ? c.tailnet : c.inkMuted;
-    return Material(
-      color: c.surfaceRaised,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: connected ? c.tailnet.withValues(alpha: .4) : c.line,
+    final chip = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: c.surfaceRaised,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: connected ? c.tailnet.withValues(alpha: .4) : c.line,
+          ),
         ),
       ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: connected ? color : Colors.transparent,
+                shape: BoxShape.circle,
+                border: Border.all(color: color, width: 1.5),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: context.labText.label.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (onTap == null) return chip;
+    // The chip stays small; the area you can tap is 48 high, as touch
+    // guidelines ask.
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: connected ? color : Colors.transparent,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: color, width: 1.5),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.labText.label.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1,
+            child: chip,
           ),
         ),
       ),
@@ -194,85 +210,92 @@ class _ServiceTileState extends State<ServiceTile> {
     final c = context.lab;
     final t = context.labText;
     Offset last = Offset.zero;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        onSecondaryTapUp: widget.onSecondary == null
-            ? null
-            : (d) => widget.onSecondary!(d.globalPosition),
-        onLongPressStart: widget.onSecondary == null
-            ? null
-            : (d) => last = d.globalPosition,
-        onLongPress: widget.onSecondary == null
-            ? null
-            : () => widget.onSecondary!(last),
-        child: Material(
-          color: _hover ? c.surfaceRaised : c.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(LabRadius.md),
-            side: BorderSide(color: c.line),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(LabRadius.md),
-            onTap: widget.onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(LabSpace.s4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      ServiceLogo(name: widget.name),
-                      const SizedBox(width: LabSpace.s2),
-                      Expanded(
-                        child: Text(
-                          widget.name,
-                          style: t.label,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: LabSpace.s2),
-                      StatusPill(widget.health, label: widget.healthLabel),
-                    ],
-                  ),
-                  if (widget.subtitle != null) ...[
-                    const SizedBox(height: LabSpace.s2),
-                    Text(
-                      widget.subtitle!,
-                      style: t.caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  if (widget.metrics.isNotEmpty) ...[
-                    const SizedBox(height: LabSpace.s3),
+    // Screen readers hear the name and state on the tile, which also
+    // carries the long-press menu.
+    return Semantics(
+      container: true,
+      label: '${widget.name}, ${widget.healthLabel ?? widget.health.name}',
+      onLongPressHint: widget.onSecondary == null ? null : 'More actions',
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          onSecondaryTapUp: widget.onSecondary == null
+              ? null
+              : (d) => widget.onSecondary!(d.globalPosition),
+          onLongPressStart: widget.onSecondary == null
+              ? null
+              : (d) => last = d.globalPosition,
+          onLongPress: widget.onSecondary == null
+              ? null
+              : () => widget.onSecondary!(last),
+          child: Material(
+            color: _hover ? c.surfaceRaised : c.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(LabRadius.md),
+              side: BorderSide(color: c.line),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(LabRadius.md),
+              onTap: widget.onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(LabSpace.s4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Row(
                       children: [
-                        for (final m in widget.metrics)
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m.value,
-                                  style: t.metric,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(m.label, style: t.caption),
-                              ],
-                            ),
+                        ServiceLogo(name: widget.name),
+                        const SizedBox(width: LabSpace.s2),
+                        Expanded(
+                          child: Text(
+                            widget.name,
+                            style: t.label,
+                            overflow: TextOverflow.ellipsis,
                           ),
+                        ),
+                        const SizedBox(width: LabSpace.s2),
+                        StatusPill(widget.health, label: widget.healthLabel),
                       ],
                     ),
+                    if (widget.subtitle != null) ...[
+                      const SizedBox(height: LabSpace.s2),
+                      Text(
+                        widget.subtitle!,
+                        style: t.caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    if (widget.metrics.isNotEmpty) ...[
+                      const SizedBox(height: LabSpace.s3),
+                      Row(
+                        children: [
+                          for (final m in widget.metrics)
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    m.value,
+                                    style: t.metric,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(m.label, style: t.caption),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (widget.action != null) ...[
+                      const SizedBox(height: LabSpace.s3),
+                      widget.action!,
+                    ],
                   ],
-                  if (widget.action != null) ...[
-                    const SizedBox(height: LabSpace.s3),
-                    widget.action!,
-                  ],
-                ],
+                ),
               ),
             ),
           ),

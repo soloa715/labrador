@@ -1,0 +1,14 @@
+{
+  "id": "filebrowser",
+  "name": "File Browser",
+  "category": "files",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "File Browser"
+    }
+  ],
+  "health": "/health"
+}

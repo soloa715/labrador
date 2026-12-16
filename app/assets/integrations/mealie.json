@@ -1,0 +1,30 @@
+{
+  "id": "mealie",
+  "name": "Mealie",
+  "category": "other",
+  "ports": [
+    9925
+  ],
+  "fingerprints": [
+    {
+      "title": "Mealie"
+    }
+  ],
+  "health": "/api/app/about",
+  "version": {
+    "path": "/api/app/about",
+    "field": "version"
+  },
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "Profile > Manage your API tokens > Generate."
+  },
+  "stats": [
+    {
+      "label": "Recipes",
+      "path": "/api/recipes?perPage=1",
+      "field": "total"
+    }
+  ]
+}

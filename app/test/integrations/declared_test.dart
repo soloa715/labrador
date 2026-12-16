@@ -25,7 +25,13 @@ void main() {
       expect(name, '${d.id}.json', reason: 'file named after its id');
       expect(ids.add(d.id), isTrue, reason: 'duplicate id ${d.id}');
       expect(builtInCatalog.map((m) => m.id), isNot(contains(d.id)));
-      expect(d.stats, isNotEmpty, reason: '$name shows nothing');
+      // Status-only files are fine (up/down, version, open the web UI),
+      // but then discovery must be able to find the app.
+      expect(
+        d.stats.isNotEmpty || d.manifest.fingerprints.isNotEmpty,
+        isTrue,
+        reason: '$name shows nothing and can’t be found',
+      );
     }
     expect(ids, containsAll(['glances', 'paperless-ngx', 'tautulli']));
   });

@@ -180,6 +180,31 @@ if [ "$(curl -fsS "$S/api?mode=queue&output=json&apikey=$SKEY" | json '["queue"]
   curl -fsS "$S/api?mode=addfile&output=json&apikey=$SKEY&nzbname=Labrador+test+download" -F name=@test.nzb >/dev/null
 fi
 
+# Transmission: a torrent that never finds peers, like qBittorrent's.
+T=http://127.0.0.1:9091
+wait_for_code() { # url code
+  for _ in $(seq 1 60); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' -u labrador:labrador-test "$1")" = "$2" ] && return 0
+    sleep 2
+  done
+  echo "timed out waiting for $1" >&2; return 1
+}
+wait_for_code $T/transmission/rpc 409
+TSID=$(curl -s -u labrador:labrador-test -D - -o /dev/null $T/transmission/rpc | grep -i '^x-transmission-session-id' | awk '{print $2}' | tr -d '\r')
+trpc() { curl -fsS -u labrador:labrador-test -H "X-Transmission-Session-Id: $TSID" $T/transmission/rpc -d "$1"; }
+if [ "$(trpc '{"method":"torrent-get","arguments":{"fields":["id"]}}' | json '["arguments"]["torrents"].__len__()')" = "0" ]; then
+  trpc '{"method":"torrent-add","arguments":{"filename":"magnet:?xt=urn:btih:1abe1ad0c0ffee000000000000000000000c0de0&dn=Big+Buck+Bunny","labels":["movies"]}}' >/dev/null
+fi
+
+# NZBGet: paused (no news server), with the test NZB queued.
+N=http://127.0.0.1:6789/jsonrpc
+for _ in $(seq 1 60); do curl -fsS -o /dev/null -u nzbget:labrador-test $N -d '{"method":"version","params":[],"id":1}' && break; sleep 2; done
+nrpc() { curl -fsS -u nzbget:labrador-test $N -d "$1"; }
+nrpc '{"method":"pausedownload","params":[],"id":1}' >/dev/null
+if [ "$(nrpc '{"method":"listgroups","params":[0],"id":1}' | json '["result"].__len__()')" = "0" ]; then
+  nrpc "{\"method\":\"append\",\"params\":[\"Labrador test download.nzb\",\"$(base64 -w0 test.nzb)\",\"tv\",0,false,false,\"\",0,\"SCORE\",[]],\"id\":1}" >/dev/null
+fi
+
 # Portainer: the first admin needs the setup token from its log; then an
 # environment for the local Docker and an API key.
 P=http://127.0.0.1:9000
@@ -304,6 +329,8 @@ cat > lab.json <<JSON
   "home-assistant": {"url": "$H", "key": "$HTOK"},
   "qbittorrent": {"url": "$Q", "key": "labrador-test", "username": "admin"},
   "sabnzbd": {"url": "$S", "key": "$SKEY"},
+  "transmission": {"url": "$T", "key": "labrador-test", "username": "labrador"},
+  "nzbget": {"url": "http://127.0.0.1:6789", "key": "labrador-test", "username": "nzbget"},
   "docker": {"url": "http://127.0.0.1:2375"},
   "portainer": {"url": "$P", "key": "$PKEY"},
   "pihole": {"url": "http://127.0.0.1:8053", "key": "labrador-test"},

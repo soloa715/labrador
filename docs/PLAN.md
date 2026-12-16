@@ -206,7 +206,7 @@ Readarr is left out: the project was retired in 2025.
 | 1. Foundation | 3–6 | App shell, design system in Flutter (tokens from `design/system/tokens.json`), tailnet onboarding, service model, keychain, L0 web UI tabs, discovery. Report: [`docs/phase1.md`](phase1.md). |
 | 2. MVP integrations | 7–12 | Wave 1 catalogue at L2–L4, WireGuard and public-URL modes, declarative integration format. Home, Media, Downloads, Network, Servers screens. Contract tests with docker fixtures. Closed beta (Play internal testing or APKs, desktop builds on GitHub Releases). Progress: [`docs/phase2.md`](phase2.md). |
 | 3. Agent and sync | 13–16 | `labrador-agent`, push notifications, E2E sync, Docker without exposing the socket. Done in the Labrador server, which took the agent's role: [`docs/phase3.md`](phase3.md). |
-| 4. v1.0 | 17–22 | Wave 2 catalogue, public community catalogue, widgets, tray app, accessibility and localisation pass, store submissions (Play, F-Droid, Flathub, a Debian package, winget, Homebrew cask). |
+| 4. v1.0 | 17–22 | Wave 2 catalogue, public community catalogue, widgets, tray app, accessibility and localisation pass, store submissions (Play, F-Droid, Flathub, a Debian package, winget, Homebrew cask). Done in 1.0.0: [`docs/phase4.md`](phase4.md); store steps in [`docs/stores.md`](stores.md). |
 
 ## 7. Repository layout (target)
 

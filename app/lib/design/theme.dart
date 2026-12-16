@@ -201,6 +201,8 @@ ThemeData labTheme(Brightness brightness) {
       filled: true,
       fillColor: c.surfaceRaised,
       isDense: true,
+      // Touch guidelines: at least 48 high.
+      constraints: const BoxConstraints(minHeight: 48),
       labelStyle: t.label.copyWith(color: c.inkMuted),
       hintStyle: t.body.copyWith(color: c.inkMuted),
       border: OutlineInputBorder(

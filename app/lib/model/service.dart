@@ -309,6 +309,7 @@ class AppConfig {
     this.wakeTargets = const [],
     this.notify = const NotifyPrefs(),
     this.sync = const SyncPrefs(),
+    this.appLock = false,
   });
 
   factory AppConfig.fromJson(Map<String, Object?> j) => AppConfig(
@@ -334,6 +335,7 @@ class AppConfig {
     sync: j['sync'] is Map
         ? SyncPrefs.fromJson((j['sync'] as Map).cast<String, Object?>())
         : const SyncPrefs(),
+    appLock: j['appLock'] as bool? ?? false,
   );
 
   /// Version of this file's format.
@@ -354,6 +356,9 @@ class AppConfig {
   /// Encrypted sync of this setup between the person's devices.
   final SyncPrefs sync;
 
+  /// Ask for a fingerprint, face or the device PIN to open Labrador.
+  final bool appLock;
+
   AppConfig copyWith({
     bool? onboarded,
     ConnectionSettings? connection,
@@ -363,6 +368,7 @@ class AppConfig {
     List<WakeTarget>? wakeTargets,
     NotifyPrefs? notify,
     SyncPrefs? sync,
+    bool? appLock,
   }) => AppConfig(
     onboarded: onboarded ?? this.onboarded,
     connection: connection ?? this.connection,
@@ -372,6 +378,7 @@ class AppConfig {
     wakeTargets: wakeTargets ?? this.wakeTargets,
     notify: notify ?? this.notify,
     sync: sync ?? this.sync,
+    appLock: appLock ?? this.appLock,
   );
 
   Map<String, Object?> toJson() => {
@@ -385,5 +392,6 @@ class AppConfig {
       'wake': [for (final w in wakeTargets) w.toJson()],
     'notify': notify.toJson(),
     if (sync.on) 'sync': sync.toJson(),
+    if (appLock) 'appLock': true,
   };
 }

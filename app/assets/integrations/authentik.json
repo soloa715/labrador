@@ -1,0 +1,37 @@
+{
+  "id": "authentik",
+  "name": "authentik",
+  "category": "other",
+  "ports": [
+    9000,
+    9443
+  ],
+  "fingerprints": [
+    {
+      "title": "authentik"
+    }
+  ],
+  "health": "/-/health/live/",
+  "version": {
+    "path": "/api/v3/admin/version/",
+    "field": "version_current",
+    "needsAuth": true
+  },
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "Admin interface > Directory > Tokens and App passwords > Create (intent API)."
+  },
+  "stats": [
+    {
+      "label": "Users",
+      "path": "/api/v3/core/users/?page_size=1",
+      "field": "pagination.count"
+    },
+    {
+      "label": "Applications",
+      "path": "/api/v3/core/applications/?page_size=1",
+      "field": "pagination.count"
+    }
+  ]
+}

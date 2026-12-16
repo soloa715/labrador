@@ -13,6 +13,8 @@
 | `labrador-windows-x64-setup.exe` | Windows installer (Inno Setup, [packaging/windows](../packaging/windows/labrador.iss)). Installs for the current user into `%LOCALAPPDATA%\Programs\Labrador` with no admin prompt, adds a Start menu entry and an uninstaller. Choosing "all users" installs to Program Files instead. |
 | `labrador-macos.dmg` | Disk image: drag Labrador to Applications. Universal (Apple silicon and Intel). Unsigned: the first time, right-click the app and choose Open. |
 | `labrador-linux-amd64.deb` | Debian/Ubuntu package ([packaging/linux](../packaging/linux/build-deb.sh)): the app in `/opt/labrador`, `labrador` on the PATH, a menu entry and the `labrador://` link handler. Built on Ubuntu 22.04, runs on Debian 12 and later. |
+| `labrador-linux-x86_64.tar.gz` | The plain Linux bundle, for Flathub and anyone repackaging it. |
+| `labrador-store-files.zip` | Flathub, winget and Homebrew manifests with this release's checksums ([stores.md](stores.md)). |
 | `labrador-server-<os>-<arch>` | The [Labrador server](server.md) for Linux (amd64, arm64, arm), macOS and Windows. |
 | `SHA256SUMS` | Checksums. The app's updater refuses a download that doesn't match. |
 

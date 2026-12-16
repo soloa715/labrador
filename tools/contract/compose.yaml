@@ -60,6 +60,20 @@ services:
     image: mirror.gcr.io/linuxserver/sabnzbd:latest
     environment: *arr
     ports: ["127.0.0.1:8085:8080"]
+  transmission:
+    image: mirror.gcr.io/linuxserver/transmission:latest
+    environment:
+      <<: *arr
+      USER: labrador
+      PASS: labrador-test
+    ports: ["127.0.0.1:9091:9091"]
+  nzbget:
+    image: mirror.gcr.io/linuxserver/nzbget:latest
+    environment:
+      <<: *arr
+      NZBGET_USER: nzbget
+      NZBGET_PASS: labrador-test
+    ports: ["127.0.0.1:6789:6789"]
   # Docker's API the way self-hosters usually expose it: through a socket
   # proxy, never the raw socket.
   docker-proxy:

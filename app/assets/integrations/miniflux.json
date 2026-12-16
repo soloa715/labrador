@@ -1,0 +1,33 @@
+{
+  "id": "miniflux",
+  "name": "Miniflux",
+  "category": "other",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "Miniflux"
+    }
+  ],
+  "health": "/healthcheck",
+  "auth": {
+    "type": "header",
+    "header": "X-Auth-Token",
+    "prefix": "",
+    "label": "API key",
+    "hint": "Settings > API Keys > Create a new API key."
+  },
+  "stats": [
+    {
+      "label": "Unread",
+      "path": "/v1/feeds/counters",
+      "field": "unreads.sum"
+    },
+    {
+      "label": "Feeds",
+      "path": "/v1/feeds",
+      "field": "length"
+    }
+  ]
+}

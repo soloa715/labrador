@@ -1,0 +1,14 @@
+{
+  "id": "dockge",
+  "name": "Dockge",
+  "category": "containers",
+  "ports": [
+    5001
+  ],
+  "fingerprints": [
+    {
+      "title": "Dockge"
+    }
+  ],
+  "health": "/"
+}

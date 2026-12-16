@@ -1,0 +1,38 @@
+[
+  {
+    "id": "excalidraw",
+    "name": "Excalidraw",
+    "category": "other",
+    "description": "Whiteboard."
+  },
+  {
+    "id": "homarr",
+    "name": "Homarr",
+    "category": "other",
+    "description": "Dashboard."
+  },
+  {
+    "id": "it-tools",
+    "name": "IT-Tools",
+    "category": "other",
+    "description": "Handy developer tools."
+  },
+  {
+    "id": "searxng",
+    "name": "SearXNG",
+    "category": "other",
+    "description": "Private meta search engine."
+  },
+  {
+    "id": "stirling-pdf",
+    "name": "Stirling-PDF",
+    "category": "files",
+    "description": "PDF tools in the browser."
+  },
+  {
+    "id": "wikijs",
+    "name": "Wiki.js",
+    "category": "other",
+    "description": "Wiki."
+  }
+]

@@ -12,8 +12,10 @@ import '../integrations/catalog.dart';
 import '../model/service.dart';
 import '../state/providers.dart';
 import '../update/updater.dart' show appVersion;
+import 'community_ui.dart';
 import 'lab_server_ui.dart';
 import 'notify_ui.dart';
+import 'privacy_ui.dart';
 import 'shell.dart';
 import 'sync_ui.dart';
 import 'update_ui.dart';
@@ -55,6 +57,8 @@ class SettingsScreen extends ConsumerWidget {
           const SyncCard(),
           const SizedBox(height: LabSpace.s4),
         ],
+        const PrivacyCard(),
+        const SizedBox(height: LabSpace.s4),
         const UpdateCard(),
         const SizedBox(height: LabSpace.s4),
         LabCard(
@@ -91,6 +95,16 @@ class SettingsScreen extends ConsumerWidget {
                       labelStyle: text.caption.copyWith(color: c.ink),
                     ),
                 ],
+              ),
+              const SizedBox(height: LabSpace.s3),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('openCommunity'),
+                  icon: const Icon(Icons.travel_explore),
+                  label: const Text('Browse community apps'),
+                  onPressed: () => openCommunity(context),
+                ),
               ),
             ],
           ),

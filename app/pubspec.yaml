@@ -1,7 +1,7 @@
 name: labrador
 description: "Labrador: control your homelab from one app."
 publish_to: 'none'
-version: 0.8.0+800
+version: 1.0.0+10000
 
 environment:
   sdk: ^3.14.3
@@ -24,6 +24,13 @@ dependencies:
   unifiedpush_android: ^3.5.1
   unifiedpush_platform_interface: ^4.1.0
   cryptography: ^2.9.0
+  local_auth: ^3.0.4
+  home_widget: ^0.11.0
+  tray_manager: ^0.9.2
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  nativeapi: ^0.6.3
 
 dev_dependencies:
   flutter_test:
@@ -34,12 +41,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-JetBrainsMono.txt
     - assets/agent-setup-prompt.md
     - assets/integrations/
+    - assets/tray/
   fonts:
     - family: Bricolage Grotesque
       fonts:
@@ -50,3 +59,10 @@ flutter:
     - family: JetBrains Mono
       fonts:
         - asset: assets/fonts/JetBrainsMono.ttf
+
+# The tray icon's native library (tray_manager -> nativeapi) is built from
+# source by a build hook; phones have no tray, so skip it there.
+hooks:
+  user_defines:
+    cnativeapi:
+      skip_platforms: [android, ios]

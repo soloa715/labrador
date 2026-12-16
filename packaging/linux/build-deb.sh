@@ -27,7 +27,7 @@ Version: $version
 Architecture: amd64
 Maintainer: Labrador <https://github.com/soloa715/labrador>
 Installed-Size: $size
-Depends: libgtk-3-0 | libgtk-3-0t64, libsecret-1-0
+Depends: libgtk-3-0 | libgtk-3-0t64, libsecret-1-0, libx11-6, libxi6
 Recommends: gnome-keyring | kwalletmanager
 Section: net
 Priority: optional

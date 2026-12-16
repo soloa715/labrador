@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.soloa715.labrador</id>
+  <name>Labrador</name>
+  <summary>Control your homelab: media, downloads, servers and network</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.soloa715">
+    <name>Labrador contributors</name>
+  </developer>
+  <description>
+    <p>
+      Labrador controls the apps self-hosters run from one place: Sonarr, Radarr,
+      Jellyfin, Plex, qBittorrent, Transmission, SABnzbd, Docker, Proxmox,
+      Home Assistant, Pi-hole, AdGuard and dozens more.
+    </p>
+    <p>
+      Tailscale, Headscale and WireGuard are built in, so it reaches your lab from
+      anywhere without a separate VPN app. A shared Labrador server can keep the
+      keys for a household, so everyone gets every app without seeing passwords.
+    </p>
+    <ul>
+      <li>Health and numbers for every service on one Home screen</li>
+      <li>Media, downloads, servers and network tabs with real controls</li>
+      <li>Notifications when something goes down or finishes</li>
+      <li>Search everything with Ctrl K, app lock and encrypted backups</li>
+      <li>No account, no telemetry, no Labrador cloud</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.soloa715.labrador.desktop</launchable>
+  <url type="homepage">https://github.com/soloa715/labrador</url>
+  <url type="bugtracker">https://github.com/soloa715/labrador/issues</url>
+  <url type="vcs-browser">https://github.com/soloa715/labrador</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <keywords>
+    <keyword>homelab</keyword>
+    <keyword>selfhosted</keyword>
+    <keyword>tailscale</keyword>
+    <keyword>jellyfin</keyword>
+    <keyword>sonarr</keyword>
+    <keyword>docker</keyword>
+  </keywords>
+  <categories>
+    <category>Network</category>
+    <category>Utility</category>
+  </categories>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <url type="details">https://github.com/soloa715/labrador/releases/tag/v@VERSION@</url>
+    </release>
+  </releases>
+</component>

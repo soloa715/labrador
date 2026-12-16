@@ -18,8 +18,16 @@ import 'update_ui.dart';
 
 /// Home: what needs attention first, then every service as a tile.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, this.onOpenNetwork, this.onOpenSettings});
+  const HomeScreen({
+    super.key,
+    this.onOpenNetwork,
+    this.onOpenSettings,
+    this.onSearch,
+  });
   final VoidCallback? onOpenNetwork;
+
+  /// Phones only: desktops search from the sidebar and Ctrl/Cmd K.
+  final VoidCallback? onSearch;
 
   /// Phones only: Settings isn't in the tab bar there.
   final VoidCallback? onOpenSettings;
@@ -50,6 +58,13 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
         actions: [
+          if (onSearch != null)
+            IconButton(
+              key: const ValueKey('search'),
+              tooltip: 'Search',
+              icon: const Icon(Icons.search),
+              onPressed: onSearch,
+            ),
           IconButton(
             key: const ValueKey('discover'),
             tooltip: 'Find services',

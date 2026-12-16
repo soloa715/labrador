@@ -1,0 +1,33 @@
+{
+  "id": "headscale",
+  "name": "Headscale",
+  "category": "network",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "path": "/health",
+      "contains": "pass"
+    }
+  ],
+  "health": "/health",
+  "web": false,
+  "auth": {
+    "type": "bearer",
+    "label": "API key",
+    "hint": "Run: headscale apikeys create"
+  },
+  "stats": [
+    {
+      "label": "Nodes",
+      "path": "/api/v1/node",
+      "field": "nodes.length"
+    },
+    {
+      "label": "Users",
+      "path": "/api/v1/user",
+      "field": "users.length"
+    }
+  ]
+}

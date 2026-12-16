@@ -17,6 +17,17 @@ class UpdateCard extends ConsumerWidget {
     final text = context.labText;
     final c = context.lab;
     final r = s.release;
+    final store = ref.watch(managedByProvider);
+    if (store != null) {
+      return LabCard(
+        key: const ValueKey('updateCard'),
+        title: 'Updates',
+        child: Text(
+          'This is Labrador $current, installed from $store, which keeps it up to date.',
+          style: text.body,
+        ),
+      );
+    }
     final line = switch (s.phase) {
       UpdatePhase.idle =>
         current == 'dev'

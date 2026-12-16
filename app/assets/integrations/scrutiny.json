@@ -1,0 +1,21 @@
+{
+  "id": "scrutiny",
+  "name": "Scrutiny",
+  "category": "monitoring",
+  "ports": [
+    8080
+  ],
+  "fingerprints": [
+    {
+      "title": "Scrutiny"
+    }
+  ],
+  "health": "/api/health",
+  "stats": [
+    {
+      "label": "Drives",
+      "path": "/api/summary",
+      "field": "data.summary.length"
+    }
+  ]
+}

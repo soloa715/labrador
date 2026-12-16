@@ -1,0 +1,32 @@
+{
+  "id": "forgejo",
+  "name": "Forgejo",
+  "category": "other",
+  "ports": [
+    3000
+  ],
+  "fingerprints": [
+    {
+      "title": "Forgejo"
+    }
+  ],
+  "health": "/api/healthz",
+  "version": {
+    "path": "/api/v1/version",
+    "field": "version"
+  },
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "token ",
+    "label": "Access token",
+    "hint": "Settings > Applications > Generate new token (read:notification is enough)."
+  },
+  "stats": [
+    {
+      "label": "New notifications",
+      "path": "/api/v1/notifications/new",
+      "field": "new"
+    }
+  ]
+}

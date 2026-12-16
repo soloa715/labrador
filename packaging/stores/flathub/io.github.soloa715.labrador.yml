@@ -1,0 +1,50 @@
+# Flathub manifest. packaging/stores/render.sh fills in the version and
+# checksum for each release; the filled-in copy is in the release's
+# labrador-store-files.zip. Submit it to github.com/flathub/flathub (see
+# docs/stores.md).
+#
+# Like other Flutter apps on Flathub, it repackages the release's Linux
+# bundle, which GitHub Actions builds from this repository's source.
+app-id: io.github.soloa715.labrador
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: labrador
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=network
+  # Keys and passwords go in the system keychain.
+  - --talk-name=org.freedesktop.secrets
+  # Tray icon (StatusNotifierItem).
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Notifications.
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: labrador
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/labrador /app/bin
+      - cp -a bundle/. /app/lib/labrador/
+      - ln -s /app/lib/labrador/labrador /app/bin/labrador
+      - install -Dm644 io.github.soloa715.labrador.metainfo.xml -t /app/share/metainfo/
+      - install -Dm644 labrador.desktop /app/share/applications/io.github.soloa715.labrador.desktop
+      - desktop-file-edit --set-icon=io.github.soloa715.labrador /app/share/applications/io.github.soloa715.labrador.desktop
+      - install -Dm644 icon-256.png /app/share/icons/hicolor/256x256/apps/io.github.soloa715.labrador.png
+      - install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/io.github.soloa715.labrador.png
+    sources:
+      - type: archive
+        url: https://github.com/soloa715/labrador/releases/download/v@VERSION@/labrador-linux-x86_64.tar.gz
+        sha256: '@SHA_LINUX_TAR@'
+        dest: bundle
+        only-arches: [x86_64]
+      - type: file
+        path: io.github.soloa715.labrador.metainfo.xml
+      - type: file
+        path: labrador.desktop
+      - type: file
+        path: icon-256.png
+      - type: file
+        path: icon-512.png

@@ -48,6 +48,10 @@ class UpdateStatus {
 
 /// The running build's version; tests override it.
 final currentVersionProvider = Provider<String>((_) => appVersion);
+
+/// Where updates come from when a store installed Labrador. Tests
+/// override it.
+final managedByProvider = Provider<String?>((_) => managedBy);
 final updaterProvider = Provider<Updater>((_) => Updater());
 
 /// The operating system and CPU the updater picks a build for.
@@ -74,6 +78,8 @@ class UpdateController extends Notifier<UpdateStatus> {
   /// only check when asked.
   void start() {
     if (isDevBuild || _timer != null) return;
+    // The store updates it.
+    if (ref.read(managedByProvider) != null) return;
     unawaited(check());
     _timer = Timer.periodic(const Duration(hours: 12), (_) => check());
   }

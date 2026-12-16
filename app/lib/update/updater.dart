@@ -17,6 +17,17 @@ const appVersion = String.fromEnvironment(
   defaultValue: 'dev',
 );
 
+/// The store this copy came from, which then does the updating: set at
+/// build time with --dart-define=LABRADOR_STORE=fdroid (or play,
+/// homebrew, winget), and Flathub is noticed at run time. Null for the
+/// installers from GitHub, which update themselves.
+String? get managedBy {
+  const store = String.fromEnvironment('LABRADOR_STORE');
+  if (store.isNotEmpty) return store;
+  if (Platform.environment.containsKey('FLATPAK_ID')) return 'Flathub';
+  return null;
+}
+
 /// One published Labrador release.
 class AppRelease {
   const AppRelease({

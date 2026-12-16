@@ -14,6 +14,8 @@ import 'package:labrador/integrations/arr/arr_integration.dart';
 import 'package:labrador/integrations/audiobookshelf/audiobookshelf.dart';
 import 'package:labrador/integrations/bazarr/bazarr.dart';
 import 'package:labrador/integrations/navidrome/navidrome.dart';
+import 'package:labrador/integrations/nzbget/nzbget.dart';
+import 'package:labrador/integrations/transmission/transmission.dart';
 import 'package:labrador/integrations/arr/lidarr.dart';
 import 'package:labrador/integrations/arr/radarr.dart';
 import 'package:labrador/integrations/arr/sonarr.dart';
@@ -645,6 +647,105 @@ void downloadsContract() {
     });
   });
 
+  group('Transmission', skip: skip, () {
+    final tr = TransmissionIntegration();
+    late ServiceApi api;
+    setUp(() => api = apiFor('transmission'));
+
+    test('shakes hands and lists the torrent', () async {
+      final s = await tr.downloads(api);
+      final t = s.items.singleWhere((t) => t.name.contains('Big'));
+      expect(t.category, 'movies');
+      expect(api.session['header:X-Transmission-Session-Id'], isNotEmpty);
+    });
+
+    test('a wrong password is reported', () async {
+      final bad = services.apiFor(
+        manifestFor('transmission'),
+        base: url('transmission'),
+        transport: HttpTransport(HttpClient.new),
+        key: 'wrong',
+        username: 'labrador',
+      );
+      await expectLater(
+        tr.downloads(bad),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)),
+      );
+    });
+
+    test('pause and resume one, then all', () async {
+      final t = (await tr.downloads(api)).items.first;
+      await tr.pause(api, t);
+      expect(
+        (await settle(tr, api, (s) => s.items.first.paused)).items.first.paused,
+        isTrue,
+      );
+      await tr.resume(api, t);
+      expect(
+        (await settle(
+          tr,
+          api,
+          (s) => !s.items.first.paused,
+        )).items.first.paused,
+        isFalse,
+      );
+      await tr.pauseAll(api);
+      expect((await settle(tr, api, (s) => s.paused)).paused, isTrue);
+      await tr.resumeAll(api);
+      expect((await settle(tr, api, (s) => !s.paused)).paused, isFalse);
+    });
+
+    test('speed limit', () async {
+      await tr.setLimit(api, 2000000);
+      expect((await tr.downloads(api)).limit, 2000000);
+      await tr.setLimit(api, null);
+      expect((await tr.downloads(api)).limit, isNull);
+    });
+  });
+
+  group('NZBGet', skip: skip, () {
+    final nz = NzbgetIntegration();
+    late ServiceApi api;
+    setUp(() => api = apiFor('nzbget'));
+
+    test('lists the queued NZB', () async {
+      final s = await nz.downloads(api);
+      final i = s.items.singleWhere((i) => i.name.contains('Labrador test'));
+      expect(i.category, 'tv');
+      expect(i.size, greaterThan(0));
+      expect(s.paused, isTrue, reason: 'up.sh pauses it: no news server');
+    });
+
+    test('pause and resume one; resume and pause all', () async {
+      final i = (await nz.downloads(api)).items.first;
+      await nz.pause(api, i);
+      expect(
+        (await settle(nz, api, (s) => s.items.first.paused)).items.first.paused,
+        isTrue,
+      );
+      await nz.resume(api, i);
+      expect(
+        (await settle(
+          nz,
+          api,
+          (s) => !s.items.first.paused,
+        )).items.first.paused,
+        isFalse,
+      );
+      await nz.resumeAll(api);
+      expect((await settle(nz, api, (s) => !s.paused)).paused, isFalse);
+      await nz.pauseAll(api);
+      expect((await settle(nz, api, (s) => s.paused)).paused, isTrue);
+    });
+
+    test('speed limit', () async {
+      await nz.setLimit(api, 2 * 1024 * 1024);
+      expect((await nz.downloads(api)).limit, 2 * 1024 * 1024);
+      await nz.setLimit(api, null);
+      expect((await nz.downloads(api)).limit, isNull);
+    });
+  });
+
   group('SABnzbd', skip: skip, () {
     final sab = SabnzbdIntegration();
     late ServiceApi api;
@@ -802,6 +903,8 @@ void serverContract() {
       'home-assistant',
       'qbittorrent',
       'sabnzbd',
+      'transmission',
+      'nzbget',
       'docker',
       'pihole',
       'adguard-home',
@@ -902,6 +1005,15 @@ void serverContract() {
         via('qbittorrent', memberToken),
       );
       expect(s.items, isNotEmpty);
+    });
+
+    test('Transmission and NZBGet through the server', () async {
+      final t = await TransmissionIntegration().downloads(
+        via('transmission', memberToken),
+      );
+      expect(t.items, isNotEmpty);
+      final n = await NzbgetIntegration().downloads(via('nzbget', memberToken));
+      expect(n.items, isNotEmpty);
     });
 
     test('SABnzbd key in the URL, and Docker, through the server', () async {
