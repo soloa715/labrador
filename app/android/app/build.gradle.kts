@@ -56,6 +56,19 @@ android {
     }
 }
 
+// The UnifiedPush connector brings tink-android and flutter_secure_storage
+// brings tink (the JVM build): the same classes twice. Use tink-android
+// for both, as the UnifiedPush docs advise.
+configurations.all {
+    val tink = "com.google.crypto.tink:tink-android:1.24.0"
+    resolutionStrategy {
+        force(tink)
+        dependencySubstitution {
+            substitute(module("com.google.crypto.tink:tink")).using(module(tink))
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
