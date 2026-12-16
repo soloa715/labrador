@@ -301,7 +301,10 @@ open ${_sh(target)}
 Wait-Process -Id $waitPid -ErrorAction SilentlyContinue
 \$new = Join-Path ${_ps(work)} 'new'
 if (Test-Path \$new) { Remove-Item -Recurse -Force \$new }
-Expand-Archive -LiteralPath ${_ps(archive)} -DestinationPath \$new -Force
+# Not Expand-Archive: Windows PowerShell 5.1's fails on some machines
+# ("Cannot find an overload for ExtractToDirectory").
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory(${_ps(archive)}, \$new)
 Copy-Item -Path (Join-Path \$new '*') -Destination ${_ps(target)} -Recurse -Force
 Remove-Item -Recurse -Force \$new
 Remove-Item -Force ${_ps(archive)}
