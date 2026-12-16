@@ -73,7 +73,7 @@ jobs:
           packaging/linux/build-deb.sh 0.0.0-ci app/build/linux/x64/release/bundle dist/labrador-linux-amd64.deb
       - name: Install the .deb on Debian 12 and start it
         run: |
-          docker run --rm -v "$PWD/dist:/dist:ro" debian:12 bash -ec '
+          docker run --rm -v "$PWD/dist:/dist:ro" mirror.gcr.io/library/debian:12 bash -ec '
             apt-get update -qq && apt-get install -y -qq /dist/labrador-linux-amd64.deb libegl1 libgles2 xvfb xauth >/dev/null
             test -x /opt/labrador/labrador && test -f /usr/share/applications/labrador.desktop
             set +e; timeout 10 xvfb-run -a labrador; code=$?
