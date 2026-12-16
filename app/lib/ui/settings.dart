@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -107,6 +109,19 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              ListTile(
+                key: const ValueKey('reportProblem'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.feedback_outlined),
+                title: const Text('Report a problem or ask for an app'),
+                subtitle: const Text(
+                  'Opens a form on GitHub with this version filled in. Reports are public, so leave out passwords and addresses.',
+                ),
+                onTap: () => launchUrl(
+                  reportUri(),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
               const SizedBox(height: LabSpace.s2),
               Align(
                 alignment: Alignment.centerLeft,
@@ -180,3 +195,16 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 }
+
+/// A new GitHub issue from the bug form, with this build filled in.
+Uri reportUri() => Uri.https('github.com', '/soloa715/labrador/issues/new', {
+  'template': 'bug.yml',
+  'version': appVersion,
+  'platform': switch (Platform.operatingSystem) {
+    'android' => 'Android',
+    'macos' => 'macOS',
+    'windows' => 'Windows',
+    'linux' => 'Linux',
+    final o => o,
+  },
+});

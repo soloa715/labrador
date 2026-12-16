@@ -1,0 +1,53 @@
+name: Something isn't working
+description: A screen, button, connection or update that doesn't do what it should.
+labels: [bug, beta]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Labrador. Reports are **public**: leave out passwords, API keys, invite codes, tokens and your public addresses.
+  - type: input
+    id: version
+    attributes:
+      label: Labrador version
+      description: Settings, About (the report button in the app fills this in).
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Device
+      description: Android, Windows, macOS or Linux, and which (for example "Pixel 8, Android 16" or "Debian 13").
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How the app reaches your lab
+      multiple: true
+      options:
+        - Home network
+        - Tailscale (built in)
+        - Headscale (built in)
+        - WireGuard (built in)
+        - Public URL
+        - Labrador server (shared lab)
+  - type: input
+    id: apps
+    attributes:
+      label: Which apps are involved
+      placeholder: Sonarr 4, Jellyfin 10.11, Pi-hole 6…
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Steps to see it again help most. Screenshots are welcome (check them for addresses first).
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: Settings, Troubleshooting, Diagnostics, then the bug button copies them. Read them before pasting and remove anything you don't want public.
+      render: json

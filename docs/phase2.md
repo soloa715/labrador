@@ -161,6 +161,8 @@ Secrets stay in the keychain (`service/<id>/gate`) and are removed with the serv
 
 Tests added: against a real TLS server that requires a client certificate, with throwaway certificates made by openssl on each run: PEM and password-protected `.p12`, the Access headers, a wrong password, a missing certificate, and health checks (app). The Labrador server relays to a server that requires and verifies a client certificate, with PEM and `.p12`, and never sends the token over http (server). The editor saves the token to the keychain, refuses a broken certificate file, and the token reaches the app's requests (screen test).
 
-## Next in Phase 2
+## Closed beta
 
-The closed beta: install and feedback notes.
+[beta.md](beta.md) is the guide for testers: installing on each platform (including the unsigned-app warnings), connecting, what to try, updates, and reporting problems. Settings, Troubleshooting has **Report a problem or ask for an app**, which opens a GitHub issue form (`.github/ISSUE_TEMPLATE`) with the app version and platform filled in, and copied diagnostics now include the app version and OS. Google Play testing isn't set up: it needs a paid Play developer account.
+
+That completes Phase 2.
