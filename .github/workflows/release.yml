@@ -98,8 +98,14 @@ jobs:
           flutter build windows --release \
             --build-name=${{ needs.prepare.outputs.version }} --build-number=${{ needs.prepare.outputs.build }} \
             --dart-define=LABRADOR_VERSION=${{ needs.prepare.outputs.version }}
-          mkdir -p ../dist
-          (cd build/windows/x64/runner/Release && 7z a -tzip ../../../../../../dist/labrador-windows-x64.zip . >/dev/null)
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup not found" }
+          & $iscc /Qp /DAppVersion=${{ needs.prepare.outputs.version }} /DOutputDir="$PWD\dist" packaging\windows\labrador.iss
+          if ($LASTEXITCODE) { throw "iscc failed" }
       - uses: actions/upload-artifact@v5
         with: { name: dist-windows, path: dist }
 
@@ -119,7 +125,7 @@ jobs:
             --build-name=${{ needs.prepare.outputs.version }} --build-number=${{ needs.prepare.outputs.build }} \
             --dart-define=LABRADOR_VERSION=${{ needs.prepare.outputs.version }}
           mkdir -p ../dist
-          ditto -c -k --keepParent build/macos/Build/Products/Release/labrador.app ../dist/labrador-macos.zip
+          ../packaging/macos/build-dmg.sh build/macos/Build/Products/Release/labrador.app ../dist/labrador-macos.dmg
       - uses: actions/upload-artifact@v5
         with: { name: dist-macos, path: dist }
 
@@ -141,7 +147,7 @@ jobs:
             --build-name=${{ needs.prepare.outputs.version }} --build-number=${{ needs.prepare.outputs.build }} \
             --dart-define=LABRADOR_VERSION=${{ needs.prepare.outputs.version }}
           mkdir -p ../dist
-          tar -C build/linux/x64/release -czf ../dist/labrador-linux-x64.tar.gz bundle
+          ../packaging/linux/build-deb.sh ${{ needs.prepare.outputs.version }} build/linux/x64/release/bundle ../dist/labrador-linux-amd64.deb
       - uses: actions/upload-artifact@v5
         with: { name: dist-linux, path: dist }
 

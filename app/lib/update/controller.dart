@@ -128,7 +128,7 @@ class UpdateController extends Notifier<UpdateStatus> {
     DesktopInstall? desktop;
     if (os != 'android') {
       desktop = DesktopInstall(os: os, executable: Platform.resolvedExecutable);
-      if (!await desktop.writable()) {
+      if (!await desktop.canUpdate()) {
         // Installed somewhere this user can't write (a system package,
         // Program Files): let them download it themselves.
         return openReleasePage();
@@ -169,8 +169,8 @@ class UpdateController extends Notifier<UpdateStatus> {
         );
       } else {
         await desktop.launch(file);
-        // The script waits for this process to end, then swaps the files
-        // and starts the new version.
+        // The script waits for this process to end, then installs the
+        // new version and starts it.
         exit(0);
       }
     } catch (e) {

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Labrador
+GenericName=Homelab remote
+Comment=Control your homelab: media, downloads, servers and network
+Exec=labrador %u
+Icon=labrador
+Terminal=false
+Categories=Network;Utility;
+Keywords=homelab;selfhosted;tailscale;sonarr;jellyfin;docker;
+MimeType=x-scheme-handler/labrador;
+StartupWMClass=labrador

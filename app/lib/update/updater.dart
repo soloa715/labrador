@@ -85,10 +85,10 @@ String? assetFor(String os, Abi abi) => switch (os) {
     Abi.androidX64 => 'labrador-android-x86_64.apk',
     _ => null,
   },
-  'windows' => abi == Abi.windowsX64 ? 'labrador-windows-x64.zip' : null,
+  'windows' => abi == Abi.windowsX64 ? 'labrador-windows-x64-setup.exe' : null,
   // Flutter's macOS build is universal.
-  'macos' => 'labrador-macos.zip',
-  'linux' => abi == Abi.linuxX64 ? 'labrador-linux-x64.tar.gz' : null,
+  'macos' => 'labrador-macos.dmg',
+  'linux' => abi == Abi.linuxX64 ? 'labrador-linux-amd64.deb' : null,
   _ => null,
 };
 
@@ -209,8 +209,9 @@ class AccumulatorSink<T> implements Sink<T> {
   void close() {}
 }
 
-/// How a desktop build replaces itself: where it is installed, and the
-/// script that swaps the files once the app has quit.
+/// How a desktop build updates itself from the release's installer: where
+/// it is installed, and the script that installs the new version once the
+/// app has quit.
 class DesktopInstall {
   DesktopInstall({required this.os, required this.executable});
 
@@ -224,15 +225,15 @@ class DesktopInstall {
   String get target {
     final exe = File(executable);
     if (os == 'macos') {
-      // labrador.app/Contents/MacOS/labrador
+      // Labrador.app/Contents/MacOS/labrador
       return exe.parent.parent.parent.path;
     }
     return exe.parent.path;
   }
 
-  /// Whether this user can replace the installed files. Linux packages
-  /// in /usr or a Program Files install can't be, so those link to the
-  /// release page instead.
+  /// Whether this user can replace the installed files. An all-users
+  /// install (Program Files, an /Applications owned by someone else) can't
+  /// be, so the app links to the release page instead.
   Future<bool> writable() async {
     final dir = os == 'macos' ? Directory(target).parent : Directory(target);
     final probe = File(
@@ -247,12 +248,22 @@ class DesktopInstall {
     }
   }
 
-  /// The script that waits for process [waitPid] to exit, unpacks
-  /// [archive] over [target] and starts the app again.
-  String script(String archive, int waitPid, String work) => switch (os) {
-    'windows' => _windows(archive, waitPid, work),
-    'macos' => _macos(archive, waitPid, work),
-    _ => _linux(archive, waitPid, work),
+  /// Installed from the .deb (in /opt), so updating needs the admin
+  /// password: the script asks for it with pkexec.
+  bool get needsAdmin => os == 'linux' && target.startsWith('/opt/');
+
+  /// Whether the app can update itself here.
+  Future<bool> canUpdate() async => needsAdmin || await writable();
+
+  /// The script that waits for process [waitPid] to exit, installs
+  /// [installer] over [target] and starts the app again.
+  String script(String installer, int waitPid, String work) => switch (os) {
+    'windows' => _windows(installer, waitPid),
+    'macos' => _macos(installer, waitPid, work),
+    _ =>
+      needsAdmin
+          ? _linuxPackage(installer, waitPid)
+          : _linuxFolder(installer, waitPid, work),
   };
 
   String get scriptName =>
@@ -261,7 +272,24 @@ class DesktopInstall {
   static String _sh(String s) => "'${s.replaceAll("'", r"'\''")}'";
   static String _ps(String s) => "'${s.replaceAll("'", "''")}'";
 
-  String _linux(String archive, int waitPid, String work) =>
+  /// The .deb, installed by apt after the system's password prompt. If
+  /// that's cancelled, the release page opens instead.
+  String _linuxPackage(String deb, int waitPid) =>
+      '''
+#!/bin/sh
+# Labrador updater: installs the new package once the app has quit.
+while kill -0 $waitPid 2>/dev/null; do sleep 0.3; done
+if pkexec apt-get install -y --allow-downgrades ${_sh(deb)}; then
+  rm -f ${_sh(deb)}
+else
+  xdg-open ${_sh(releasesPage)} >/dev/null 2>&1 &
+fi
+nohup ${_sh(executable)} >/dev/null 2>&1 &
+''';
+
+  /// A copy of the app in a folder this user owns (an older tarball
+  /// install): unpack the .deb's app files over it.
+  String _linuxFolder(String deb, int waitPid, String work) =>
       '''
 #!/bin/sh
 # Labrador updater: replaces ${_sh(target)} once the app has quit.
@@ -269,54 +297,54 @@ set -e
 while kill -0 $waitPid 2>/dev/null; do sleep 0.3; done
 work=${_sh(work)}
 rm -rf "\$work/new" && mkdir -p "\$work/new"
-tar -xzf ${_sh(archive)} -C "\$work/new"
-cp -a "\$work/new/bundle/." ${_sh(target)}/
-rm -rf "\$work/new" ${_sh(archive)}
+dpkg-deb -x ${_sh(deb)} "\$work/new"
+cp -a "\$work/new/opt/labrador/." ${_sh(target)}/
+rm -rf "\$work/new" ${_sh(deb)}
 cd ${_sh(target)}
 nohup ${_sh(executable)} >/dev/null 2>&1 &
 ''';
 
-  String _macos(String archive, int waitPid, String work) =>
+  /// Copies the app out of the disk image over the installed one.
+  String _macos(String dmg, int waitPid, String work) =>
       '''
 #!/bin/sh
 # Labrador updater: replaces ${_sh(target)} once the app has quit.
 set -e
 while kill -0 $waitPid 2>/dev/null; do sleep 0.3; done
 work=${_sh(work)}
-rm -rf "\$work/new" && mkdir -p "\$work/new"
-ditto -x -k ${_sh(archive)} "\$work/new"
-app=\$(ls -d "\$work"/new/*.app | head -n 1)
-xattr -dr com.apple.quarantine "\$app" 2>/dev/null || true
+mnt="\$work/mnt"
+rm -rf "\$work/new" "\$mnt" && mkdir -p "\$work/new" "\$mnt"
+hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "\$mnt" ${_sh(dmg)} >/dev/null
+app=\$(ls -d "\$mnt"/*.app | head -n 1)
+ditto "\$app" "\$work/new/new.app"
+hdiutil detach "\$mnt" -force >/dev/null || true
+xattr -dr com.apple.quarantine "\$work/new/new.app" 2>/dev/null || true
 rm -rf ${_sh('$target.old')}
 mv ${_sh(target)} ${_sh('$target.old')}
-mv "\$app" ${_sh(target)}
-rm -rf ${_sh('$target.old')} "\$work/new" ${_sh(archive)}
+mv "\$work/new/new.app" ${_sh(target)}
+rm -rf ${_sh('$target.old')} "\$work/new" "\$mnt" ${_sh(dmg)}
 open ${_sh(target)}
 ''';
 
-  String _windows(String archive, int waitPid, String work) =>
+  /// Runs the installer silently into the folder the app runs from, for
+  /// this user only (no admin prompt).
+  String _windows(String setup, int waitPid) =>
       '''
-# Labrador updater: replaces ${_ps(target)} once the app has quit.
+# Labrador updater: installs the new version into ${_ps(target)} once the app has quit.
 \$ErrorActionPreference = 'Stop'
 Wait-Process -Id $waitPid -ErrorAction SilentlyContinue
-\$new = Join-Path ${_ps(work)} 'new'
-if (Test-Path \$new) { Remove-Item -Recurse -Force \$new }
-# Not Expand-Archive: Windows PowerShell 5.1's fails on some machines
-# ("Cannot find an overload for ExtractToDirectory").
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::ExtractToDirectory(${_ps(archive)}, \$new)
-Copy-Item -Path (Join-Path \$new '*') -Destination ${_ps(target)} -Recurse -Force
-Remove-Item -Recurse -Force \$new
-Remove-Item -Force ${_ps(archive)}
+\$p = Start-Process -FilePath ${_ps(setup)} -Wait -PassThru -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', ('/DIR="' + ${_ps(target)} + '"'))
+if (\$p.ExitCode -ne 0) { throw "Setup exited with \$(\$p.ExitCode)" }
+Remove-Item -Force ${_ps(setup)}
 Start-Process -FilePath ${_ps(executable)} -WorkingDirectory ${_ps(target)}
 ''';
 
-  /// Writes the script next to [archive] and starts it detached. The
-  /// caller then quits the app so the script can replace it.
-  Future<void> launch(File archive, {int? waitPid}) async {
-    final work = archive.parent.path;
+  /// Writes the script next to [installer] and starts it detached. The
+  /// caller then quits the app so the script can install over it.
+  Future<void> launch(File installer, {int? waitPid}) async {
+    final work = installer.parent.path;
     final file = File('$work${Platform.pathSeparator}$scriptName');
-    await file.writeAsString(script(archive.path, waitPid ?? pid, work));
+    await file.writeAsString(script(installer.path, waitPid ?? pid, work));
     if (os == 'windows') {
       await Process.start('powershell', [
         '-NoProfile',

@@ -67,16 +67,21 @@ jobs:
         run: tools/e2e-linux.sh
       - working-directory: app
         run: flutter build linux --release
-      - name: Smoke-test the bundle on Debian 12
+      - name: Package as .deb
         run: |
-          docker run --rm -v "$PWD/app/build/linux/x64/release/bundle:/app:ro" debian:12 bash -ec '
-            apt-get update -qq && apt-get install -y -qq libgtk-3-0 libsecret-1-0 libegl1 libgles2 xvfb xauth >/dev/null
-            set +e; timeout 10 xvfb-run -a /app/labrador; code=$?
+          mkdir -p dist
+          packaging/linux/build-deb.sh 0.0.0-ci app/build/linux/x64/release/bundle dist/labrador-linux-amd64.deb
+      - name: Install the .deb on Debian 12 and start it
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" debian:12 bash -ec '
+            apt-get update -qq && apt-get install -y -qq /dist/labrador-linux-amd64.deb libegl1 libgles2 xvfb xauth >/dev/null
+            test -x /opt/labrador/labrador && test -f /usr/share/applications/labrador.desktop
+            set +e; timeout 10 xvfb-run -a labrador; code=$?
             echo "exit $code (124 means it was still running after 10s)"; test $code -eq 124'
       - uses: actions/upload-artifact@v5
         with:
-          name: labrador-linux-x64
-          path: app/build/linux/x64/release/bundle
+          name: labrador-linux-deb
+          path: dist/labrador-linux-amd64.deb
 
   contract:
     name: Contract tests against real apps (arr stack, Jellyfin, Home Assistant)
@@ -146,13 +151,25 @@ jobs:
         run: gcc --version
       - working-directory: app
         run: flutter build windows --release
-      - name: Updater swaps the files and restarts (PowerShell)
+      - name: Updater runs the installer and restarts (PowerShell)
         working-directory: app
         run: flutter test test/update
+      - name: Build the installer and install it silently
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup not found" }
+          & $iscc /Qp /DAppVersion=0.0.0 /DOutputDir="$PWD\dist" packaging\windows\labrador.iss
+          if ($LASTEXITCODE) { throw "iscc failed" }
+          $p = Start-Process dist\labrador-windows-x64-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode) { throw "setup exited $($p.ExitCode)" }
+          $exe = "$env:LOCALAPPDATA\Programs\Labrador\labrador.exe"
+          if (-not (Test-Path $exe)) { throw "not installed at $exe" }
       - uses: actions/upload-artifact@v5
         with:
-          name: labrador-windows-x64
-          path: app/build/windows/x64/runner/Release
+          name: labrador-windows-setup
+          path: dist/labrador-windows-x64-setup.exe
 
   macos:
     name: macOS app
@@ -173,8 +190,16 @@ jobs:
       - name: Updater swaps the app bundle
         working-directory: app
         run: flutter test test/update
-      - run: cd app/build/macos/Build/Products/Release && ditto -c -k --keepParent labrador.app labrador-macos.zip
+      - name: Pack the disk image and check it opens
+        run: |
+          mkdir -p dist
+          packaging/macos/build-dmg.sh app/build/macos/Build/Products/Release/labrador.app dist/labrador-macos.dmg
+          hdiutil verify dist/labrador-macos.dmg
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" dist/labrador-macos.dmg
+          test -x "$mnt/Labrador.app/Contents/MacOS/labrador" && test -L "$mnt/Applications"
+          hdiutil detach "$mnt"
       - uses: actions/upload-artifact@v5
         with:
           name: labrador-macos
-          path: app/build/macos/Build/Products/Release/labrador-macos.zip
+          path: dist/labrador-macos.dmg
