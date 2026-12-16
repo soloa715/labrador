@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "io.github.soloa715.labrador"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 compile against
+    // API 37. Only the compile SDK; targetSdk stays Flutter's.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
