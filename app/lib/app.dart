@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/theme.dart';
 import 'model/service.dart';
+import 'state/lab_server.dart';
 import 'state/providers.dart';
 import 'ui/onboarding.dart';
 import 'ui/shell.dart';
@@ -22,6 +23,8 @@ class _LabradorAppState extends ConsumerState<LabradorApp> {
     Future.microtask(() async {
       await ref.read(networkProvider.notifier).start();
       ref.read(healthProvider.notifier).startPolling();
+      // Pick up what the Labrador server shares now.
+      await ref.read(labServerProvider.notifier).sync();
     });
   }
 

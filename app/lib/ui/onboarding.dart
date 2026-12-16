@@ -6,6 +6,7 @@ import '../design/widgets.dart';
 import '../state/providers.dart';
 import 'connect_forms.dart';
 import 'discover.dart';
+import 'lab_server_ui.dart';
 
 enum ConnectMethod { tailscale, headscale, wireGuard, direct }
 
@@ -30,7 +31,12 @@ class _OnboardingState extends ConsumerState<Onboarding> {
   @override
   Widget build(BuildContext context) {
     final page = switch (_step) {
-      0 => _Welcome(onStart: _next),
+      0 => _Welcome(
+        onStart: _next,
+        onJoin: () async {
+          if (await showJoinServer(context)) await _finish();
+        },
+      ),
       1 => _ChooseMethod(
         onPick: (m) => setState(() {
           _method = m;
@@ -61,8 +67,9 @@ class _OnboardingState extends ConsumerState<Onboarding> {
 }
 
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onStart});
+  const _Welcome({required this.onStart, required this.onJoin});
   final VoidCallback onStart;
+  final VoidCallback onJoin;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +97,15 @@ class _Welcome extends StatelessWidget {
             key: const ValueKey('getStarted'),
             onPressed: onStart,
             child: const Text('Get started'),
+          ),
+        ),
+        const SizedBox(height: LabSpace.s3),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const ValueKey('onboardingJoin'),
+            onPressed: onJoin,
+            child: const Text('I have an invite to a Labrador server'),
           ),
         ),
       ],

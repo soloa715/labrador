@@ -9,6 +9,7 @@ import '../diagnostics/screen.dart';
 import '../integrations/catalog.dart';
 import '../model/service.dart';
 import '../state/providers.dart';
+import 'lab_server_ui.dart';
 import 'shell.dart';
 
 const appVersion = '0.1.0';
@@ -41,6 +42,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: LabSpace.s4),
+        const LabServerCard(),
         const SizedBox(height: LabSpace.s4),
         LabCard(
           title: 'Keys and passwords',

@@ -52,11 +52,12 @@ class ServiceDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(s.name),
         actions: [
-          IconButton(
-            tooltip: 'Edit',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => openServiceEditor(context, existing: s),
-          ),
+          if (!s.shared)
+            IconButton(
+              tooltip: 'Edit',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => openServiceEditor(context, existing: s),
+            ),
         ],
       ),
       body: RefreshIndicator(
@@ -163,24 +164,32 @@ class ServiceDetailScreen extends ConsumerWidget {
               }, style: t.body.copyWith(color: c.inkMuted)),
             ),
             const SizedBox(height: LabSpace.s6),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: DangerButton(
-                onPressed: () async {
-                  final ok = await confirm(
-                    context,
-                    title: 'Remove ${s.name}?',
-                    body: 'Labrador forgets this service and its saved key. Nothing changes on the server.',
-                    action: 'Remove',
-                  );
-                  if (!ok || !context.mounted) return;
-                  Navigator.of(context).pop();
-                  await ref.read(configProvider.notifier).removeService(s.id);
-                  ref.read(healthProvider.notifier).forget(s.id);
-                },
-                child: const Text('Remove service'),
+            if (s.shared)
+              Text(
+                'Shared by ${ref.watch(configProvider.select((c) => c.server?.name)) ?? 'a Labrador server'}. '
+                'Its key stays on the server; an admin there can change or remove it.',
+                key: const ValueKey('sharedNote'),
+                style: t.caption,
+              )
+            else
+              Align(
+                alignment: Alignment.centerLeft,
+                child: DangerButton(
+                  onPressed: () async {
+                    final ok = await confirm(
+                      context,
+                      title: 'Remove ${s.name}?',
+                      body: 'Labrador forgets this service and its saved key. Nothing changes on the server.',
+                      action: 'Remove',
+                    );
+                    if (!ok || !context.mounted) return;
+                    Navigator.of(context).pop();
+                    await ref.read(configProvider.notifier).removeService(s.id);
+                    ref.read(healthProvider.notifier).forget(s.id);
+                  },
+                  child: const Text('Remove service'),
+                ),
               ),
-            ),
           ],
         ),
       ),

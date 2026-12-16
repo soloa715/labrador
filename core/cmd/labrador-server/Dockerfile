@@ -1,0 +1,16 @@
+# Build from core/: docker build -f cmd/labrador-server/Dockerfile .
+FROM golang:1.27-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -tags ts_omit_logtail -ldflags="-s -w" \
+      -o /labrador-server ./cmd/labrador-server
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /labrador-server /labrador-server
+ENV LABRADOR_DATA=/data LABRADOR_LISTEN=:8470
+VOLUME /data
+EXPOSE 8470
+USER nonroot
+ENTRYPOINT ["/labrador-server"]

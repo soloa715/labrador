@@ -191,6 +191,16 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
+# Labrador server: the real binary on this machine, fresh each time.
+LS=http://127.0.0.1:8470
+[ -f labrador-server.pid ] && kill "$(cat labrador-server.pid)" 2>/dev/null || true
+rm -rf server-data
+(cd ../../core && go build -tags ts_omit_logtail -o ../tools/contract/labrador-server ./cmd/labrador-server)
+LABRADOR_SETUP_CODE=TEST-SETU-PCOD nohup ./labrador-server -data server-data -listen 127.0.0.1:8470 -name "Contract lab" \
+  > labrador-server.log 2>&1 &
+echo $! > labrador-server.pid
+wait_for $LS/api/info
+
 cat > lab.json <<JSON
 {
   "sonarr": {"url": "http://127.0.0.1:8989", "key": "50a0000000000000000000000000000a"},
@@ -201,7 +211,8 @@ cat > lab.json <<JSON
   "qbittorrent": {"url": "$Q", "key": "labrador-test", "username": "admin"},
   "sabnzbd": {"url": "$S", "key": "$SKEY"},
   "docker": {"url": "http://127.0.0.1:2375"},
-  "portainer": {"url": "$P", "key": "$PKEY"}
+  "portainer": {"url": "$P", "key": "$PKEY"},
+  "labrador-server": {"url": "$LS", "setupCode": "TEST-SETU-PCOD"}
 }
 JSON
 echo "contract lab is up: tools/contract/lab.json"

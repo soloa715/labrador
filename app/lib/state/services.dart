@@ -10,6 +10,7 @@ import '../integrations/catalog.dart';
 import '../integrations/registry.dart';
 import '../model/service.dart';
 import '../net/health.dart' show authHeaders;
+import '../server/lab_server.dart' show labTokenHeader;
 import 'providers.dart';
 
 /// Failed loads aren't retried by Riverpod: the screens refresh on their
@@ -45,6 +46,22 @@ final serviceApiProvider = FutureProvider.family<ServiceApi, String>((
   final address = answered ?? s.addresses.firstOrNull;
   if (address == null) throw const NotReady('This service has no address.');
   final m = manifestFor(s.integrationId);
+  if (s.shared) {
+    // Through the Labrador server, which adds the key.
+    final link = ref.watch(configProvider.select((c) => c.server));
+    final token = await ref.watch(secretsProvider).read(LabServerLink.tokenKey);
+    if (link == null || token == null) {
+      throw const NotReady(
+        'This service came from a Labrador server this device left.',
+      );
+    }
+    return ServiceApi(
+      base: link.proxyUrl(s.id),
+      transport: ref.watch(transportProvider),
+      headers: {labTokenHeader: token},
+      username: s.options['username'] as String?,
+    );
+  }
   final key = await ref.watch(secretsProvider).read(s.secretKey);
   final user = s.options['username'] as String?;
   if (m.auth != AuthKind.none && (key ?? '').isEmpty) {

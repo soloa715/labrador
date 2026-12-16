@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:labrador_core/labrador_core.dart';
 
 import '../data/config_store.dart';
+import '../design/widgets.dart' show Health;
 import '../data/secrets.dart';
 import '../model/service.dart';
 import '../net/backend.dart';
@@ -55,6 +56,41 @@ class ConfigController extends Notifier<AppConfig> {
     await _set(
       state.copyWith(
         services: state.services.where((s) => s.id != id).toList(),
+      ),
+    );
+  }
+
+  /// Joins (or leaves, with null) a Labrador server, and replaces the
+  /// services it shares. A shared service with the id of one of this
+  /// device's own (the admin's originals) is skipped.
+  Future<void> setServer(
+    LabServerLink? server, {
+    List<ServiceInstance> shared = const [],
+  }) {
+    final own = [
+      for (final s in state.services)
+        if (!s.shared) s,
+    ];
+    final ownIds = {for (final s in own) s.id};
+    final old = {
+      for (final s in state.services)
+        if (s.shared) s.id: s,
+    };
+    return _set(
+      state.copyWith(
+        server: () => server,
+        services: [
+          ...own,
+          if (server != null)
+            for (final s in shared)
+              if (!ownIds.contains(s.id))
+                // Keep this device's own choices (Home pins, pinned
+                // entities) for a service it already had.
+                s.copyWith(
+                  pinned: old[s.id]?.pinned,
+                  options: {...s.options, ...?old[s.id]?.localOptions},
+                ),
+        ],
       ),
     );
   }
@@ -297,12 +333,29 @@ class HealthController extends Notifier<Map<String, HealthResult>> {
   Future<HealthResult?> check(ServiceInstance s) async {
     if (!_inFlight.add(s.id)) return state[s.id];
     try {
-      final cred = await ref.read(secretsProvider).read(s.secretKey);
-      final r = await checkHealth(
-        s,
-        clients: ref.read(backendProvider).httpClient,
-        credential: cred,
-      );
+      final secrets = ref.read(secretsProvider);
+      final link = ref.read(configProvider).server;
+      final HealthResult r;
+      if (s.shared) {
+        final token = await secrets.read(LabServerLink.tokenKey);
+        r = link == null || token == null
+            ? HealthResult(
+                health: Health.unknown,
+                label: 'Left server',
+                detail: 'This service came from a Labrador server this device left.',
+              )
+            : await checkHealth(
+                s,
+                clients: ref.read(backendProvider).httpClient,
+                via: (url: link.proxyUrl(s.id), token: token),
+              );
+      } else {
+        r = await checkHealth(
+          s,
+          clients: ref.read(backendProvider).httpClient,
+          credential: await secrets.read(s.secretKey),
+        );
+      }
       if (!ref.mounted) return r;
       state = {...state, s.id: r};
       return r;

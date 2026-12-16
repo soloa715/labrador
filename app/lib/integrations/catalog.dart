@@ -172,6 +172,7 @@ const catalog = <IntegrationManifest>[
     auth: AuthKind.login,
     usernameLabel: 'Web UI user name',
     secretLabel: 'Web UI password',
+    loginPath: '/api/v2/auth/login',
     authHint: 'The user name and password you sign in to the web UI with',
     level: 4,
   ),

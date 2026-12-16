@@ -1,3 +1,7 @@
 media/
 ha/
 lab.json
+server-data/
+labrador-server
+labrador-server.pid
+labrador-server.log

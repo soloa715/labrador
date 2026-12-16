@@ -187,6 +187,8 @@ class ServiceApi {
     Object? body,
     Map<String, Object?>? query,
   }) => _call('PUT', path, body: body, query: query);
+  Future<Object?> patch(String path, {Object? body}) =>
+      _call('PATCH', path, body: body);
   Future<Object?> delete(String path, {Map<String, Object?>? query}) =>
       _call('DELETE', path, query: query);
 
