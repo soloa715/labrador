@@ -17,7 +17,9 @@ import 'package:labrador/integrations/catalog.dart';
 import 'package:labrador/integrations/home_assistant/home_assistant.dart';
 import 'package:labrador/integrations/integration.dart';
 import 'package:labrador/integrations/jellyfin/jellyfin.dart';
+import 'package:labrador/integrations/adguard/adguard.dart';
 import 'package:labrador/integrations/docker/docker.dart';
+import 'package:labrador/integrations/pihole/pihole.dart';
 import 'package:labrador/integrations/portainer/portainer.dart';
 import 'package:labrador/integrations/prowlarr/prowlarr.dart';
 import 'package:labrador/integrations/qbittorrent/qbittorrent.dart';
@@ -383,7 +385,58 @@ void main() {
 
   downloadsContract();
   serversContract();
+  blockersContract();
   serverContract();
+}
+
+void blockersContract() {
+  for (final (AdBlocker b, String id, String name) in [
+    (PiholeIntegration(), 'pihole', 'Pi-hole'),
+    (AdGuardIntegration(), 'adguard-home', 'AdGuard Home'),
+  ]) {
+    group(
+      name,
+      skip: skip ?? (lab?[id] == null ? 'not in this lab' : null),
+      () {
+        test('signs in, reads today’s numbers, pauses and resumes', () async {
+          final api = apiFor(id);
+          var s = await b.blocker(api);
+          expect(s.blocking, isTrue);
+          expect(s.queries, greaterThanOrEqualTo(0));
+          await b.setBlocking(api, false, pauseFor: const Duration(minutes: 5));
+          s = await b.blocker(api);
+          expect(s.blocking, isFalse);
+          expect(s.resumesIn, isNotNull);
+          expect(s.resumesIn!.inSeconds, inInclusiveRange(200, 300));
+          await b.setBlocking(api, true);
+          expect((await b.blocker(api)).blocking, isTrue);
+          final m = await (b as Integration).dashboard(api);
+          expect(m.first.value, 'On');
+        });
+
+        test('a wrong password is reported as such', () async {
+          final m = manifestFor(id);
+          final api = services.apiFor(
+            m,
+            base: url(id),
+            transport: HttpTransport(HttpClient.new),
+            key: 'wrong',
+            username: (lab![id] as Map)['username'] as String?,
+          );
+          await expectLater(
+            b.blocker(api),
+            throwsA(
+              isA<ApiException>().having(
+                (e) => e.unauthorized,
+                'unauthorized',
+                isTrue,
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
 }
 
 void downloadsContract() {
@@ -634,6 +687,8 @@ void serverContract() {
       'qbittorrent',
       'sabnzbd',
       'docker',
+      'pihole',
+      'adguard-home',
     ];
     String serverUrl() => (lab!['labrador-server'] as Map)['url'] as String;
 
@@ -735,6 +790,19 @@ void serverContract() {
       expect(s.items, isNotEmpty);
       final w = await DockerIntegration().workloads(via('docker', memberToken));
       expect(w.map((e) => e.name), contains('labrador-contract-scratch-1'));
+    });
+
+    test('Pi-hole signs in, and AdGuard Home uses its password, through the server', () async {
+      final p = await PiholeIntegration().blocker(via('pihole', viewerToken));
+      expect(p.blocking, isTrue);
+      final a = await AdGuardIntegration().blocker(
+        via('adguard-home', viewerToken),
+      );
+      expect(a.blocking, isTrue);
+      await expectLater(
+        PiholeIntegration().setBlocking(via('pihole', viewerToken), false),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
+      );
     });
 
     test('a member can act; a viewer can only look', () async {

@@ -191,6 +191,21 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
+# Pi-hole: the password is set from the environment.
+wait_for http://127.0.0.1:8053/admin/
+
+# AdGuard Home: finish its first-run setup with a user and password.
+AG=http://127.0.0.1:3003
+wait_for $AG/
+if curl -fsS $AG/control/install/get_addresses >/dev/null 2>&1; then
+  curl -fsS -XPOST $AG/control/install/configure -H "$CT" -d '{
+    "web": {"ip": "0.0.0.0", "port": 3000},
+    "dns": {"ip": "0.0.0.0", "port": 53},
+    "username": "admin", "password": "labrador-test"}' >/dev/null
+  wait_for_auth() { for _ in $(seq 1 30); do curl -fsS -u admin:labrador-test $AG/control/status >/dev/null && return; sleep 1; done; }
+  wait_for_auth
+fi
+
 # Labrador server: the real binary on this machine, fresh each time.
 LS=http://127.0.0.1:8470
 [ -f labrador-server.pid ] && kill "$(cat labrador-server.pid)" 2>/dev/null || true
@@ -212,6 +227,8 @@ cat > lab.json <<JSON
   "sabnzbd": {"url": "$S", "key": "$SKEY"},
   "docker": {"url": "http://127.0.0.1:2375"},
   "portainer": {"url": "$P", "key": "$PKEY"},
+  "pihole": {"url": "http://127.0.0.1:8053", "key": "labrador-test"},
+  "adguard-home": {"url": "$AG", "key": "labrador-test", "username": "admin"},
   "labrador-server": {"url": "$LS", "setupCode": "TEST-SETU-PCOD"}
 }
 JSON

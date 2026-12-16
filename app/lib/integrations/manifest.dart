@@ -43,6 +43,17 @@ enum AuthKind {
 
   /// `Authorization: PVEAPIToken=<user@realm!tokenid>=<secret>` (Proxmox VE).
   proxmoxToken,
+
+  /// HTTP Basic: `Authorization: Basic <user:password>` (AdGuard Home,
+  /// Nextcloud app passwords; Uptime Kuma's API key with no user name).
+  basic,
+
+  /// `X-Plex-Token: <token>` (Plex).
+  plexToken,
+
+  /// A password POSTed as JSON to [IntegrationManifest.loginPath] for a
+  /// session id the client then sends (Pi-hole 6: `{"password": …}`).
+  jsonLogin,
 }
 
 /// Which part of a response a fingerprint looks at.
@@ -128,6 +139,7 @@ class IntegrationManifest {
 
   /// [AuthKind.login]: the form a Labrador server fills in with the user
   /// name and password (fields `username` and `password`).
+  /// [AuthKind.jsonLogin]: where the JSON `{"password": …}` goes.
   final String? loginPath;
   final bool hasWebUi;
   final String webPath;

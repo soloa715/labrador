@@ -67,8 +67,10 @@
     ],
     "https": false,
     "healthPath": "/identity",
-    "auth": "none",
-    "nativeScreens": false
+    "auth": "plexToken",
+    "secretLabel": "Plex token",
+    "where": "In Plex Web, open any item, ⋯ > Get Info > View XML: the X-Plex-Token at the end of the address.",
+    "nativeScreens": true
   },
   {
     "id": "nextcloud",
@@ -82,8 +84,11 @@
     ],
     "https": false,
     "healthPath": "/status.php",
-    "auth": "none",
-    "nativeScreens": false
+    "auth": "basic",
+    "secretLabel": "App password",
+    "usernameLabel": "User name",
+    "where": "Personal settings > Security > Devices & sessions > Create new app password. An admin’s shows server-wide numbers.",
+    "nativeScreens": true
   },
   {
     "id": "immich",
@@ -96,8 +101,8 @@
     "healthPath": "/api/server/ping",
     "auth": "apiKeyHeader",
     "secretLabel": "API key",
-    "where": "Account settings > API keys",
-    "nativeScreens": false
+    "where": "Account settings > API keys. Use an admin’s key for photo counts and jobs.",
+    "nativeScreens": true
   },
   {
     "id": "pihole",
@@ -110,8 +115,11 @@
     ],
     "https": false,
     "healthPath": "/admin/",
-    "auth": "none",
-    "nativeScreens": false
+    "auth": "jsonLogin",
+    "secretLabel": "Password",
+    "loginPath": "/api/auth",
+    "where": "The web interface password, or an app password from Settings > Web interface / API. Pi-hole 6 or later.",
+    "nativeScreens": true
   },
   {
     "id": "adguard-home",
@@ -123,9 +131,12 @@
       443
     ],
     "https": false,
-    "healthPath": "/",
-    "auth": "none",
-    "nativeScreens": false
+    "healthPath": "/control/status",
+    "auth": "basic",
+    "secretLabel": "Password",
+    "usernameLabel": "User name",
+    "where": "The user name and password you sign in to AdGuard Home with.",
+    "nativeScreens": true
   },
   {
     "id": "uptime-kuma",
@@ -135,9 +146,11 @@
       3001
     ],
     "https": false,
-    "healthPath": "/",
-    "auth": "none",
-    "nativeScreens": false
+    "healthPath": "/api/entry-page",
+    "auth": "basic",
+    "secretLabel": "API key",
+    "where": "Settings > API Keys > Add API Key (Uptime Kuma 1.21 or later).",
+    "nativeScreens": true
   },
   {
     "id": "sonarr",
@@ -225,7 +238,7 @@
     "auth": "apiKeyHeader",
     "secretLabel": "API key",
     "where": "Settings > General > API Key",
-    "nativeScreens": false
+    "nativeScreens": true
   },
   {
     "id": "docker",

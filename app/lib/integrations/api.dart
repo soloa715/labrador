@@ -160,6 +160,9 @@ class ServiceApi {
 
   Uri uri(String path, [Map<String, Object?>? query]) {
     final u = joinUrl(base, path);
+    // Keep a query written into the path exactly as encoded (Seerr wants
+    // %20, which re-encoding would turn into +).
+    if (this.query.isEmpty && (query == null || query.isEmpty)) return u;
     final q = <String, String>{
       ...this.query,
       ...u.queryParameters,
@@ -234,6 +237,9 @@ class ServiceApi {
         'Content-Type': ?contentType,
         ...headers,
         'Cookie': ?session['cookie'],
+        // A session token a client keeps as a header (Pi-hole's sid).
+        for (final e in session.entries)
+          if (e.key.startsWith('header:')) e.key.substring(7): e.value,
         ...extraHeaders,
       },
       body: text,

@@ -2,6 +2,7 @@ package server
 
 import (
 	_ "embed"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 )
@@ -73,6 +74,15 @@ func derive(integration, key, username string) (*Credentials, error) {
 			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
 		}
 		return &Credentials{Login: &Login{Path: in.LoginPath, Fields: map[string]string{"username": username, "password": key}}}, nil
+	case "jsonLogin":
+		return &Credentials{Login: &Login{Path: in.LoginPath, Fields: map[string]string{"password": key}, JSON: true}}, nil
+	case "basic":
+		if in.UsernameLabel != "" && username == "" {
+			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
+		}
+		return &Credentials{Headers: map[string]string{"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+key))}}, nil
+	case "plexToken":
+		return &Credentials{Headers: map[string]string{"X-Plex-Token": key}}, nil
 	case "proxmoxToken":
 		if username == "" {
 			return nil, fmt.Errorf("%s needs the token ID (user@realm!name) as username", in.Name)

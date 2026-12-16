@@ -363,14 +363,20 @@ func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 	}
 	target, _ := url.Parse(base)
 	if isLogin {
-		form := url.Values{}
-		for k, v := range cred.Login.Fields {
-			form.Set(k, v)
+		var body, ctype string
+		if cred.Login.JSON {
+			b, _ := json.Marshal(cred.Login.Fields)
+			body, ctype = string(b), "application/json"
+		} else {
+			form := url.Values{}
+			for k, v := range cred.Login.Fields {
+				form.Set(k, v)
+			}
+			body, ctype = form.Encode(), "application/x-www-form-urlencoded"
 		}
-		body := form.Encode()
 		r.Body = io.NopCloser(strings.NewReader(body))
 		r.ContentLength = int64(len(body))
-		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Content-Type", ctype)
 	}
 	rt := s.plain
 	if sv.TrustSelfSigned {
@@ -385,11 +391,15 @@ func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 			out.URL.Host = target.Host
 			out.URL.Path = strings.TrimSuffix(target.Path, "/") + path
 			out.URL.RawPath = strings.TrimSuffix(target.EscapedPath(), "/") + rawPath
-			q := out.URL.Query()
-			for k, v := range cred.Query {
-				q.Set(k, v)
+			// Only rebuild the query when adding to it: re-encoding turns
+			// %20 into +, which some apps (Seerr) refuse.
+			if len(cred.Query) > 0 {
+				q := out.URL.Query()
+				for k, v := range cred.Query {
+					q.Set(k, v)
+				}
+				out.URL.RawQuery = q.Encode()
 			}
-			out.URL.RawQuery = q.Encode()
 			out.Host = target.Host
 			out.Header.Del(TokenHeader)
 			for k, v := range cred.Headers {

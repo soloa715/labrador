@@ -70,6 +70,16 @@ services:
     volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
     ports: ["127.0.0.1:9000:9000"]
   # Something harmless for the contract tests to restart and stop.
+  pihole:
+    image: pihole/pihole:latest
+    environment:
+      FTLCONF_webserver_api_password: labrador-test
+      # No real DNS here; keep Pi-hole from looking for upstreams.
+      FTLCONF_dns_upstreams: 127.0.0.1
+    ports: ["127.0.0.1:8053:80"]
+  adguard:
+    image: adguard/adguardhome:latest
+    ports: ["127.0.0.1:3003:3000"]
   scratch:
     image: busybox:latest
     command: ["sh", "-c", "echo labrador scratch up; while true; do sleep 3600; done"]

@@ -389,3 +389,38 @@ func TestPlainKeysAreTurnedIntoEachAppsScheme(t *testing.T) {
 		t.Fatalf("catalog: %v", out)
 	}
 }
+
+func TestJSONSignInBasicAuthAndPlexTokens(t *testing.T) {
+	l := newLab(t)
+	admin := l.admin()
+	st, out, _ := l.do("PUT", "/api/services", admin, map[string]any{
+		"services": []Service{
+			{ID: "p", IntegrationID: "pihole", Name: "Pi-hole", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "g", IntegrationID: "adguard-home", Name: "AdGuard", Addresses: []Address{{URL: l.app.URL}}},
+			{ID: "x", IntegrationID: "plex", Name: "Plex", Addresses: []Address{{URL: l.app.URL}}},
+		},
+		"credentials": map[string]Credentials{
+			"p": {Key: "ph-pw"},
+			"g": {Key: "ag-pw", Username: "admin"},
+			"x": {Key: "plx"},
+		},
+	})
+	if st != 200 {
+		t.Fatalf("%d %v", st, out)
+	}
+	viewer := l.joinAs(l.invite(admin, "viewer"), "phone")
+
+	// The member's app signs in with no password; the server sends it, as JSON.
+	st, _, _ = l.do("POST", "/proxy/p/api/auth", viewer, map[string]string{"password": ""})
+	if st != 200 || l.lastSeen.Header.Get("Content-Type") != "application/json" || l.body != `{"password":"ph-pw"}` {
+		t.Fatalf("pi-hole sign-in: %d %q %q", st, l.lastSeen.Header.Get("Content-Type"), l.body)
+	}
+	l.do("GET", "/proxy/g/control/status", viewer, nil)
+	if u, p, ok := l.lastSeen.BasicAuth(); !ok || u != "admin" || p != "ag-pw" {
+		t.Fatalf("adguard basic auth: %q %q %v", u, p, ok)
+	}
+	l.do("GET", "/proxy/x/library/sections", viewer, nil)
+	if l.lastSeen.Header.Get("X-Plex-Token") != "plx" {
+		t.Fatalf("plex token: %v", l.lastSeen.Header)
+	}
+}

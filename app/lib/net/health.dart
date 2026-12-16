@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -54,8 +55,16 @@ Map<String, String> authHeaders(
     AuthKind.proxmoxToken => {
       'Authorization': 'PVEAPIToken=${username ?? ''}=$credential',
     },
-    // Sent as a query parameter or exchanged for a cookie by the client.
-    AuthKind.apiKeyQuery || AuthKind.login || AuthKind.none => const {},
+    AuthKind.basic => {
+      'Authorization':
+          'Basic ${base64.encode(utf8.encode('${username ?? ''}:$credential'))}',
+    },
+    AuthKind.plexToken => {'X-Plex-Token': credential},
+    // Sent as a query parameter or exchanged for a session by the client.
+    AuthKind.apiKeyQuery ||
+    AuthKind.login ||
+    AuthKind.jsonLogin ||
+    AuthKind.none => const {},
   };
 }
 
