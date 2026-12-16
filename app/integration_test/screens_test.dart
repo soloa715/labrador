@@ -173,7 +173,10 @@ void main() {
       ),
       matching: find.byType(PopupMenuButton<Object>),
     );
+    // The lab now runs more containers, so the row starts below the fold:
+    // scroll it in and let a frame lay it out before tapping.
     await t.ensureVisible(menu.first);
+    await wait(t, 500);
     await t.tap(menu.first);
     await wait(t, 800);
     await t.tap(find.text('Logs').last);
