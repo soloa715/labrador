@@ -11,6 +11,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labrador/integrations/api.dart';
 import 'package:labrador/integrations/arr/arr_integration.dart';
+import 'package:labrador/integrations/audiobookshelf/audiobookshelf.dart';
+import 'package:labrador/integrations/bazarr/bazarr.dart';
+import 'package:labrador/integrations/navidrome/navidrome.dart';
 import 'package:labrador/integrations/arr/lidarr.dart';
 import 'package:labrador/integrations/arr/radarr.dart';
 import 'package:labrador/integrations/arr/sonarr.dart';
@@ -395,11 +398,63 @@ void main() {
   serversContract();
   blockersContract();
   moreAppsContract();
+  musicAndBooksContract();
   serverContract();
 }
 
 String? notInLab(String id) =>
     skip ?? (lab?[id] == null ? '$id is not in this lab' : null);
+
+void musicAndBooksContract() {
+  group('Bazarr', skip: notInLab('bazarr'), () {
+    test('counts, health and what is missing', () async {
+      final c = BazarrClient(apiFor('bazarr'));
+      final b = await c.badges();
+      expect(b.containsKey('episodes'), isTrue);
+      await c.health();
+      expect((await c.episodes()).total, greaterThanOrEqualTo(0));
+      expect((await c.movies()).total, greaterThanOrEqualTo(0));
+      await c.runTask('upgrade_subtitles');
+      final m = await BazarrIntegration().dashboard(apiFor('bazarr'));
+      expect(m.first.label, 'Episodes missing subs');
+    });
+  });
+
+  group('Navidrome', skip: notInLab('navidrome'), () {
+    test('signs in through the Subsonic API, scans, reads now playing', () async {
+      final c = NavidromeClient(apiFor('navidrome'));
+      final s = await c.scanStatus();
+      expect(s.songs, greaterThanOrEqualTo(0));
+      await c.startScan();
+      expect(await c.nowPlaying(), isEmpty);
+      await c.newestAlbums();
+    });
+
+    test('a wrong password is reported as such', () async {
+      final bad = services.apiFor(
+        manifestFor('navidrome'),
+        base: url('navidrome'),
+        transport: HttpTransport(HttpClient.new),
+        key: 'wrong',
+        username: 'admin',
+      );
+      await expectLater(
+        NavidromeClient(bad).scanStatus(),
+        throwsA(isA<ApiException>().having((e) => e.unauthorized, '401', true)),
+      );
+    });
+  });
+
+  group('Audiobookshelf', skip: notInLab('audiobookshelf'), () {
+    test('libraries with totals, listeners, and a scan', () async {
+      final c = AudiobookshelfClient(apiFor('audiobookshelf'));
+      final libs = await c.libraries();
+      expect(libs.map((l) => l.name), contains('Audiobooks'));
+      expect(await c.listening(), isEmpty);
+      await c.scan(libs.first.id);
+    });
+  });
+}
 
 void moreAppsContract() {
   group('Nextcloud', skip: notInLab('nextcloud'), () {
@@ -743,7 +798,9 @@ void serverContract() {
       'pihole',
       'adguard-home',
       'nextcloud',
+      'navidrome',
       if (lab?['seerr'] != null) 'seerr',
+      if (lab?['audiobookshelf'] != null) 'audiobookshelf',
     ];
     String serverUrl() => (lab!['labrador-server'] as Map)['url'] as String;
 
@@ -873,6 +930,17 @@ void serverContract() {
         } on ApiException catch (e) {
           if (e.status < 500) rethrow; // 400 would mean the query was mangled
         }
+      },
+    );
+
+    test(
+      'Navidrome signs in with its password in the query, through the server',
+      () async {
+        final c = NavidromeClient(via('navidrome', memberToken));
+        expect((await c.scanStatus()).songs, greaterThanOrEqualTo(0));
+        if (lab?['audiobookshelf'] == null) return;
+        final a = AudiobookshelfClient(via('audiobookshelf', viewerToken));
+        expect(await a.libraries(), isNotEmpty);
       },
     );
 

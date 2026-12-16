@@ -3,6 +3,7 @@ package server
 import (
 	_ "embed"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 )
@@ -90,6 +91,14 @@ func derive(integration, key, username string) (*Credentials, error) {
 			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
 		}
 		return &Credentials{Headers: map[string]string{"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(username+":"+key))}}, nil
+	case "subsonic":
+		if username == "" {
+			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
+		}
+		return &Credentials{Query: map[string]string{
+			"u": username, "p": "enc:" + hex.EncodeToString([]byte(key)),
+			"v": "1.16.1", "c": "Labrador", "f": "json",
+		}}, nil
 	case "plexToken":
 		return &Credentials{Headers: map[string]string{"X-Plex-Token": key}}, nil
 	case "proxmoxToken":

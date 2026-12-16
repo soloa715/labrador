@@ -29,6 +29,51 @@
     "nativeScreens": true
   },
   {
+    "id": "emby",
+    "name": "Emby",
+    "category": "Media",
+    "ports": [
+      8096,
+      8920
+    ],
+    "https": false,
+    "healthPath": "/System/Info/Public",
+    "auth": "header",
+    "secretLabel": "API key",
+    "authHeader": "X-Emby-Token",
+    "where": "Settings > Advanced > API Keys > New API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "navidrome",
+    "name": "Navidrome",
+    "category": "Media",
+    "ports": [
+      4533
+    ],
+    "https": false,
+    "healthPath": "/ping",
+    "auth": "subsonic",
+    "secretLabel": "Password",
+    "usernameLabel": "User name",
+    "where": "Your Navidrome sign-in. Scanning the library needs an admin.",
+    "nativeScreens": true
+  },
+  {
+    "id": "audiobookshelf",
+    "name": "Audiobookshelf",
+    "category": "Media",
+    "ports": [
+      13378
+    ],
+    "https": false,
+    "healthPath": "/healthcheck",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "Settings > API Keys > Add API Key (an admin's key also shows who is listening)",
+    "nativeScreens": true
+  },
+  {
     "id": "proxmox",
     "name": "Proxmox VE",
     "category": "Servers",
@@ -177,6 +222,35 @@
     "healthPath": "/ping",
     "auth": "apiKeyHeader",
     "secretLabel": "API key",
+    "where": "Settings > General > Security > API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "lidarr",
+    "name": "Lidarr",
+    "category": "Media automation",
+    "ports": [
+      8686
+    ],
+    "https": false,
+    "healthPath": "/ping",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "Settings > General > Security > API Key",
+    "nativeScreens": true
+  },
+  {
+    "id": "bazarr",
+    "name": "Bazarr",
+    "category": "Media automation",
+    "ports": [
+      6767
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "header",
+    "secretLabel": "API key",
+    "authHeader": "X-API-KEY",
     "where": "Settings > General > Security > API Key",
     "nativeScreens": true
   },

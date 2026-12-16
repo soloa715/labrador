@@ -3,6 +3,8 @@
 /// version). Entries with code in `lib/integrations/<id>/` go up to L4.
 library;
 
+import 'dart:convert';
+
 enum Category {
   smartHome('Smart home'),
   media('Media'),
@@ -58,7 +60,22 @@ enum AuthKind {
   /// A password POSTed as JSON to [IntegrationManifest.loginPath] for a
   /// session id the client then sends (Pi-hole 6: `{"password": …}`).
   jsonLogin,
+
+  /// The Subsonic API's user name and password in the query string, the
+  /// password hex-encoded (Navidrome, and other Subsonic servers).
+  subsonic,
 }
+
+/// The query a Subsonic server (Navidrome) signs in with. `enc:` hides the
+/// password from casual reading only; use https away from home.
+Map<String, String> subsonicQuery(String user, String password) => {
+  'u': user,
+  'p':
+      'enc:${[for (final b in utf8.encode(password)) b.toRadixString(16).padLeft(2, '0')].join()}',
+  'v': '1.16.1',
+  'c': 'Labrador',
+  'f': 'json',
+};
 
 /// Which part of a response a fingerprint looks at.
 enum FpField { body, title, headers }

@@ -197,6 +197,7 @@ Map<String, Object?>? serverCredentials(
     AuthKind.apiKeyQuery => {
       'query': {m.authQuery: key},
     },
+    AuthKind.subsonic => {'query': subsonicQuery(username ?? '', key!)},
     AuthKind.login => {
       'login': {
         'path': m.loginPath ?? '/login',
