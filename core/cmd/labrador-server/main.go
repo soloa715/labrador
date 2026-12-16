@@ -34,6 +34,8 @@ func main() {
 	setup := flag.String("setup-code", env("LABRADOR_SETUP_CODE", ""), "first admin's setup code (default: random, printed)")
 	hostname := flag.String("hostname", env("TS_HOSTNAME", "labrador"), "name on the tailnet")
 	control := flag.String("control-url", env("TS_CONTROL_URL", ""), "Headscale URL (default Tailscale)")
+	watch := flag.Duration("watch", envDuration("LABRADOR_WATCH", time.Minute), "how often to check services for notifications (0: never)")
+	docker := flag.String("docker", env("LABRADOR_DOCKER", "/var/run/docker.sock"), "Docker socket to share as \"Docker on this server\" (empty: none)")
 	flag.Parse()
 
 	store, code, err := server.Open(*data, *name, *setup)
@@ -41,6 +43,12 @@ func main() {
 		log.Fatalf("labrador-server: %v", err)
 	}
 	srv := &server.Server{Store: store}
+	if *docker != "" {
+		if fi, err := os.Stat(*docker); err == nil && fi.Mode()&os.ModeSocket != 0 {
+			srv.DockerSocket = *docker
+			log.Printf("labrador-server: sharing Docker from %s (safe calls only)", *docker)
+		}
+	}
 
 	var lns []net.Listener
 	if key := os.Getenv("TS_AUTHKEY"); key != "" {
@@ -99,6 +107,12 @@ func main() {
 		log.Printf("labrador-server: no admin yet. In the Labrador app, open Settings, Labrador server, and enter this setup code: %s", code)
 	}
 
+	ctx, stopWatch := context.WithCancel(context.Background())
+	defer stopWatch()
+	if *watch > 0 {
+		go srv.Watch(ctx, *watch)
+	}
+
 	hs := &http.Server{Handler: srv, ReadHeaderTimeout: 20 * time.Second}
 	errs := make(chan error, len(lns))
 	for _, ln := range lns {
@@ -113,9 +127,20 @@ func main() {
 			log.Printf("labrador-server: %v", err)
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	stopWatch()
+	sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	_ = hs.Shutdown(ctx)
+	_ = hs.Shutdown(sctx)
+}
+
+func envDuration(k string, def time.Duration) time.Duration {
+	if v := os.Getenv(k); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			return d
+		}
+		log.Printf("labrador-server: %s=%q isn't a duration like 1m; using %s", k, v, def)
+	}
+	return def
 }
 
 func env(k, def string) string {

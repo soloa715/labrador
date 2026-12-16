@@ -105,6 +105,11 @@ type state struct {
 	Invites     []*Invite              `json:"invites"`
 	Services    []Service              `json:"services"`
 	Credentials map[string]Credentials `json:"credentials"`
+	// Push maps member ids to their devices' push endpoints.
+	Push      map[string][]PushEndpoint `json:"push,omitempty"`
+	Notifiers []Notifier                `json:"notifiers,omitempty"`
+	// SyncSalt makes sync ids and keys particular to this server.
+	SyncSalt string `json:"syncSalt,omitempty"`
 }
 
 // Store keeps the server's state in one JSON file readable only by its
@@ -309,6 +314,7 @@ func (s *Store) Remove(id string) error {
 			return errLastAdmin
 		}
 		s.st.Members = append(s.st.Members[:i], s.st.Members[i+1:]...)
+		delete(s.st.Push, id)
 		return s.save()
 	}
 	return errNotFound
