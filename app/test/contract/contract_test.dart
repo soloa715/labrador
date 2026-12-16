@@ -729,7 +729,7 @@ void serversContract() {
     var w = await settle(h, api, true);
     expect(w.kind, WorkloadKind.container);
     expect(w.group, contains(group));
-    expect(w.detail, startsWith('busybox'));
+    expect(w.detail, contains('busybox')); // mirror.gcr.io/library/busybox
     expect(w.actions, contains(WorkloadAction.restart));
     expect(await h.logs(api, w), contains('labrador scratch up'));
 
