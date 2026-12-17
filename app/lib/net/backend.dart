@@ -18,7 +18,10 @@ abstract class NetBackend {
   Future<void> wireGuardUp(String config);
   void wireGuardDown();
   Future<List<String>> scan(List<String> targets);
-  ForwardInfo forward(String target);
+
+  /// A loopback URL serving [target] for web views; [headers] go with
+  /// every request (a Labrador server's device token).
+  ForwardInfo forward(String target, {Map<String, String> headers});
   String route(String hostPort);
   List<String> logs();
 
@@ -84,7 +87,10 @@ class CoreBackend implements NetBackend {
   Future<List<String>> scan(List<String> targets) => core.scan(targets);
 
   @override
-  ForwardInfo forward(String target) => core.forward(target);
+  ForwardInfo forward(
+    String target, {
+    Map<String, String> headers = const {},
+  }) => core.forward(target, headers: headers);
 
   @override
   String route(String hostPort) => core.route(hostPort);

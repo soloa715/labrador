@@ -5,6 +5,8 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -12,6 +14,8 @@ import (
 	"net/http"
 	"net/url"
 	"runtime"
+	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -252,20 +256,37 @@ type ForwardInfo struct {
 	URL    string `json:"url"`
 }
 
-// Forward returns a loopback URL that serves target (scheme://host:port)
-// through the router, reusing an existing forwarder for the same target.
-func (e *Engine) Forward(target string) (ForwardInfo, error) {
+// Forward returns a loopback URL that serves target (scheme://host:port,
+// or with a path such as a Labrador server's /proxy/<service>) through the
+// router, adding headers to every request, and reuses an existing
+// forwarder for the same target and headers.
+func (e *Engine) Forward(target string, headers map[string]string) (ForwardInfo, error) {
 	u, err := url.Parse(target)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return ForwardInfo{}, fmt.Errorf("forward: need an http(s) URL, got %q", target)
 	}
-	key := u.Scheme + "://" + u.Host
+	base := strings.TrimSuffix(u.EscapedPath(), "/")
+	t := &url.URL{Scheme: u.Scheme, Host: u.Host}
+	if base != "" {
+		t.Path, _ = url.PathUnescape(base)
+		t.RawPath = base
+	}
+	key := t.String()
+	if len(headers) > 0 {
+		ks := make([]string, 0, len(headers))
+		for k, v := range headers {
+			ks = append(ks, k+"\x00"+v)
+		}
+		sort.Strings(ks)
+		sum := sha256.Sum256([]byte(strings.Join(ks, "\x00")))
+		key += "#" + hex.EncodeToString(sum[:8])
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if f, ok := e.fwds[key]; ok {
 		return ForwardInfo{Target: f.Target(), URL: f.URL()}, nil
 	}
-	f, err := proxy.Forward(&url.URL{Scheme: u.Scheme, Host: u.Host}, e.router.DialContext, proxy.NewToken())
+	f, err := proxy.Forward(t, e.router.DialContext, proxy.NewToken(), headers)
 	if err != nil {
 		return ForwardInfo{}, err
 	}

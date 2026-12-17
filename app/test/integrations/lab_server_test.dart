@@ -61,7 +61,8 @@ void main() {
     t,
   ) async {
     final tr = FakeTransport(serverRoutes());
-    await pump(t, services: [], transport: tr);
+    final backend = FakeBackend();
+    await pump(t, services: [], transport: tr, backend: backend);
     await t.tap(find.byKey(const ValueKey('nav-settings')));
     await settle(t);
     await t.tap(find.byKey(const ValueKey('joinServer')));
@@ -101,6 +102,16 @@ void main() {
     expect(find.byKey(const ValueKey('sharedNote')), findsOneWidget);
     expect(find.byTooltip('Edit'), findsNothing);
     expect(find.text('Remove service'), findsNothing);
+
+    // Its web UI opens through the server's relay with the device token,
+    // which the web view can't send itself.
+    await t.ensureVisible(find.byKey(const ValueKey('openWebUi')));
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('openWebUi')));
+    await settle(t);
+    final fwd = backend.forwarded.last;
+    expect(fwd.target, 'http://labrador:8470/proxy/s1');
+    expect(fwd.headers, {labTokenHeader: 'lbr_t0k'});
     await done(t);
   });
 
