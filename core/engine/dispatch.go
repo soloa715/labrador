@@ -23,7 +23,7 @@ import (
 //	tailnet.down {logout}                    -> {}
 //	wireguard.up {config}                    -> {}
 //	wireguard.down                           -> {}
-//	forward      {target}                    -> ForwardInfo
+//	forward      {target, headers}           -> ForwardInfo
 //	probe        {url}                       -> ProbeResult
 //	scan         {targets,timeoutMs}         -> {"open":[host:port…]}
 //	route        {address}                   -> {"route"}
@@ -94,12 +94,13 @@ func dispatch(e *Engine, method string, args []byte) (any, error) {
 		return empty{}, e.WireGuardDown()
 	case "forward":
 		var a struct {
-			Target string `json:"target"`
+			Target  string            `json:"target"`
+			Headers map[string]string `json:"headers"`
 		}
 		if err := json.Unmarshal(args, &a); err != nil {
 			return nil, err
 		}
-		return e.Forward(a.Target)
+		return e.Forward(a.Target, a.Headers)
 	case "probe":
 		var a struct {
 			URL string `json:"url"`

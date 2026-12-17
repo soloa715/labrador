@@ -127,7 +127,7 @@ func TestTailnetEndToEnd(t *testing.T) {
 	if pr.Route != tailnet.Name || pr.Status != 200 {
 		t.Fatalf("probe = %+v", pr)
 	}
-	fi, err := e.Forward("http://sonarr:8989")
+	fi, err := e.Forward("http://sonarr:8989", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -31,15 +31,19 @@ const (
 	fwdCookie = "__labrador_fwd"
 )
 
-// Forward starts a forwarder for target (scheme://host[:port]) whose traffic
-// is dialled with dial.
-func Forward(target *url.URL, dial DialFunc, token string) (*Forwarder, error) {
+// Forward starts a forwarder for target whose traffic is dialled with dial.
+// target is scheme://host[:port], optionally with a path the forwarder's
+// root maps to (a Labrador server's /proxy/<service>). headers are added
+// to every request: a web view can't send them itself.
+func Forward(target *url.URL, dial DialFunc, token string, headers map[string]string) (*Forwarder, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
 	}
 	f := &Forwarder{target: target, token: token, ln: ln}
 	local := "http://" + ln.Addr().String()
+	origin := target.Scheme + "://" + target.Host
+	base := strings.TrimSuffix(target.Path, "/")
 	rp := &httputil.ReverseProxy{
 		Transport: &http.Transport{
 			DialContext:         dial,
@@ -51,20 +55,27 @@ func Forward(target *url.URL, dial DialFunc, token string) (*Forwarder, error) {
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			pr.SetURL(target)
 			pr.Out.Host = target.Host
+			for k, v := range headers {
+				pr.Out.Header.Set(k, v)
+			}
 			// Don't leak the forwarder's cookie to the service.
 			stripCookie(pr.Out, fwdCookie)
 			if o := pr.Out.Header.Get("Origin"); o == local {
-				pr.Out.Header.Set("Origin", target.Scheme+"://"+target.Host)
+				pr.Out.Header.Set("Origin", origin)
 			}
 			if ref := pr.Out.Header.Get("Referer"); strings.HasPrefix(ref, local) {
-				pr.Out.Header.Set("Referer", target.Scheme+"://"+target.Host+strings.TrimPrefix(ref, local))
+				pr.Out.Header.Set("Referer", origin+base+strings.TrimPrefix(ref, local))
 			}
 		},
 		ModifyResponse: func(r *http.Response) error {
 			// Keep absolute redirects inside the forwarder.
 			if loc := r.Header.Get("Location"); loc != "" {
-				origin := target.Scheme + "://" + target.Host
-				if strings.HasPrefix(loc, origin) {
+				switch {
+				case base != "" && (loc == origin+base || strings.HasPrefix(loc, origin+base+"/")):
+					r.Header.Set("Location", local+"/"+strings.TrimPrefix(strings.TrimPrefix(loc, origin+base), "/"))
+				case base != "" && (loc == base || strings.HasPrefix(loc, base+"/")):
+					r.Header.Set("Location", "/"+strings.TrimPrefix(strings.TrimPrefix(loc, base), "/"))
+				case strings.HasPrefix(loc, origin):
 					r.Header.Set("Location", local+strings.TrimPrefix(loc, origin))
 				}
 			}

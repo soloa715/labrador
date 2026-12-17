@@ -102,9 +102,16 @@ class FakeBackend implements NetBackend {
       if (openPorts.contains(t)) t,
   ];
 
+  final forwarded = <({String target, Map<String, String> headers})>[];
+
   @override
-  ForwardInfo forward(String target) =>
-      ForwardInfo(target: target, url: 'http://127.0.0.1:9/?labrador_token=x');
+  ForwardInfo forward(String target, {Map<String, String> headers = const {}}) {
+    forwarded.add((target: target, headers: headers));
+    return ForwardInfo(
+      target: target,
+      url: 'http://127.0.0.1:9/?labrador_token=x',
+    );
+  }
 
   @override
   String route(String hostPort) => 'direct';

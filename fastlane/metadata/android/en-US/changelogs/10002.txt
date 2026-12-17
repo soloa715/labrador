@@ -1,0 +1,1 @@
+Labrador 1.0.2: Open works for apps shared by a Labrador server. The web page now goes through the server with this device's sign-in, instead of showing "This device isn't signed in".

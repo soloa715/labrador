@@ -89,8 +89,16 @@ class LabradorCore {
   void wireGuardDown() => call('wireguard.down');
 
   /// A loopback URL that serves [target] through the core, for web views.
-  ForwardInfo forward(String target) => ForwardInfo.fromJson(
-    call('forward', {'target': target}) as Map<String, Object?>,
+  /// [target] may carry a path the loopback root maps to, and [headers]
+  /// are added to every request.
+  ForwardInfo forward(
+    String target, {
+    Map<String, String> headers = const {},
+  }) => ForwardInfo.fromJson(
+    call('forward', {
+      'target': target,
+      if (headers.isNotEmpty) 'headers': headers,
+    }) as Map<String, Object?>,
   );
 
   Future<ProbeResult> probe(String url) async => ProbeResult.fromJson(
