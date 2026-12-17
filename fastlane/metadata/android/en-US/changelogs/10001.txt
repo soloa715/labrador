@@ -1,0 +1,1 @@
+Labrador 1.0.1: Open now shows a service's own web page when its address has a path (a reverse proxy subpath such as /sonarr), instead of the page at the root of that host.

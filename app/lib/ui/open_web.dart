@@ -5,6 +5,7 @@ import '../integrations/catalog.dart';
 import '../model/gate.dart';
 import '../model/service.dart';
 import '../state/providers.dart';
+import '../net/http.dart';
 import 'web_tab.dart';
 
 /// L0 for every service: opens its web UI over the lab connection. The core
@@ -22,8 +23,7 @@ Future<void> openWebUi(
   final m = manifestFor(s.integrationId);
   try {
     final fwd = ref.read(backendProvider).forward(address.url);
-    final u = Uri.parse(fwd.url);
-    final url = u.replace(path: m.webPath).toString();
+    final url = webTabUrl(fwd.url, address.url, m.webPath);
     final gate = AccessGate.appliesTo(address.url)
         ? await AccessGate.read(ref.read(secretsProvider), s.id)
         : null;
@@ -39,4 +39,13 @@ Future<void> openWebUi(
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Could not open ${s.name}: $e')));
   }
+}
+
+/// The loopback URL to open for a service at [address]. The forwarder only
+/// knows scheme://host:port, so a path in the address (a reverse proxy
+/// subpath such as `https://lab.example.com/sonarr`) has to be kept here,
+/// or the web tab shows whatever lives at the root of that host instead.
+String webTabUrl(String forwardUrl, String address, String webPath) {
+  final path = joinUrl(address, webPath).path;
+  return Uri.parse(forwardUrl).replace(path: path).toString();
 }
