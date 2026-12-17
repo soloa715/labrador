@@ -66,29 +66,24 @@ Read keys from the app's own config where you can; otherwise ask me, telling me 
 
 ## 6. Share the apps
 
-First `GET /api/services` (anything already shared must be sent again, or it is removed). Then send the full list:
+Share each app with its own call. It adds the app, or updates it if the id is already shared, and leaves every other app and its key alone:
 
 ```sh
-curl -s -X PUT http://127.0.0.1:8470/api/services \
+curl -s -X PUT http://127.0.0.1:8470/api/services/sonarr \
   -H "X-Labrador-Token: $TOKEN" -H 'Content-Type: application/json' -d @- <<'EOF'
 {
-  "services": [
-    {"id": "sonarr", "integration": "sonarr", "name": "Sonarr",
-     "addresses": [{"url": "http://127.0.0.1:8989", "kind": "lan"}]},
-    {"id": "qbittorrent", "integration": "qbittorrent", "name": "qBittorrent",
-     "addresses": [{"url": "http://127.0.0.1:8080", "kind": "lan"}]}
-  ],
-  "credentials": {
-    "sonarr": {"key": "<api key>"},
-    "qbittorrent": {"key": "<password>", "username": "<username>"}
-  }
+  "service": {"integration": "sonarr", "name": "Sonarr",
+              "addresses": [{"url": "http://127.0.0.1:8989", "kind": "lan"}]},
+  "credentials": {"key": "<api key>"}
 }
 EOF
 ```
 
+For qBittorrent and other sign-in apps, `"credentials": {"key": "<password>", "username": "<username>"}`. Leaving `credentials` out keeps the key already stored; `DELETE /api/services/<id>` removes an app and its key. (`PUT /api/services` with the whole `services` list and a `credentials` map still works, but it replaces everything: an app left out of it is removed.)
+
 - `id`: short, unique, lowercase. `integration`: the id from step 4. `name`: what people see.
 - `addresses`: how the server reaches the app, first choice first. `kind` is `lan`, `tunnel` (tailnet or WireGuard) or `public`. Add `"trustSelfSigned": true` for an https app with a self-signed certificate.
-- `credentials`: the plain key (and `username` where `auth` is `login` or `proxmoxToken`). The server turns it into the right header, query or login for each app. Leave an app out of `credentials` if it needs none.
+- `credentials`: the plain key (and `username` where `auth` is `login` or `proxmoxToken`). The server turns it into the right header, query or login for each app. Leave it out if the app needs none.
 
 Then prove each one works through the relay: `curl -s -o /dev/null -w '%{http_code}\n' -H "X-Labrador-Token: $TOKEN" http://127.0.0.1:8470/proxy/<id>/<healthPath>` (healthPath is in step 4's list) should print 200. Fix anything that doesn't before going on.
 
@@ -114,3 +109,5 @@ Once I say I've joined, remove your own access so no agent token is left behind:
 ```sh
 curl -s -X DELETE http://127.0.0.1:8470/api/me -H "X-Labrador-Token: $TOKEN"
 ```
+
+Tell me that if I ever lose access (every admin device removed, or my phone lost), I can make a new admin invite on this machine without losing anything: `docker exec labrador-server /labrador-server invite -role admin` (or `labrador-server invite -data <dir> -role admin` for the binary).

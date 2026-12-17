@@ -6,6 +6,9 @@
 //
 // With TS_AUTHKEY set it also joins the tailnet as "labrador" (or
 // -hostname) and serves there, and reaches services over the tailnet.
+//
+// Locked out? `labrador-server invite` and `labrador-server token` make an
+// admin invite or token straight from the data directory (see admin.go).
 package main
 
 import (
@@ -28,6 +31,9 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && (os.Args[1] == "invite" || os.Args[1] == "token") {
+		os.Exit(runAdmin(os.Args[1], os.Args[2:]))
+	}
 	listen := flag.String("listen", env("LABRADOR_LISTEN", ":8470"), "address to serve on (empty: tailnet only)")
 	data := flag.String("data", env("LABRADOR_DATA", "./labrador-data"), "directory for the server's state")
 	name := flag.String("name", env("LABRADOR_NAME", ""), "name shown in the app (default Home)")
@@ -38,6 +44,9 @@ func main() {
 	docker := flag.String("docker", env("LABRADOR_DOCKER", "/var/run/docker.sock"), "Docker socket to share as \"Docker on this server\" (empty: none)")
 	flag.Parse()
 
+	if err := checkWritable(*data); err != nil {
+		log.Fatalf("labrador-server: %v", err)
+	}
 	store, code, err := server.Open(*data, *name, *setup)
 	if err != nil {
 		log.Fatalf("labrador-server: %v", err)

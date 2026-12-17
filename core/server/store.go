@@ -119,6 +119,8 @@ type Store struct {
 	mu   sync.Mutex
 	st   state
 	now  func() time.Time
+
+	pendingMod time.Time // pending directory's mtime when last merged
 }
 
 var errNotFound = errors.New("not found")
@@ -150,6 +152,7 @@ func Open(dir, name, setupCode string) (*Store, string, error) {
 	if s.st.Name == "" {
 		s.st.Name = "Home"
 	}
+	s.mergePendingLocked()
 	code := ""
 	if !s.hasAdmin() {
 		code = setupCode
@@ -193,6 +196,7 @@ func (s *Store) Name() string {
 func (s *Store) NeedsSetup() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.mergePendingLocked()
 	return !s.hasAdmin()
 }
 
@@ -214,6 +218,7 @@ var errBadCode = errors.New("that code isn't valid, or has been used or has expi
 func (s *Store) Join(code, device string) (*Member, string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.mergePendingLocked()
 	h := hash(normCode(code))
 	for _, inv := range s.st.Invites {
 		if !equalHash(inv.CodeHash, h) {
@@ -255,6 +260,7 @@ func (s *Store) Authenticate(token string) (*Member, bool) {
 	h := hash(token)
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.mergePendingLocked()
 	for _, m := range s.st.Members {
 		if equalHash(m.TokenHash, h) {
 			// Last seen, to the minute, without a write per request.
@@ -273,6 +279,7 @@ func (s *Store) Authenticate(token string) (*Member, bool) {
 func (s *Store) Members() []Member {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.mergePendingLocked()
 	out := make([]Member, 0, len(s.st.Members))
 	for _, m := range s.st.Members {
 		cp := *m
@@ -378,6 +385,7 @@ func (s *Store) CreateInvite(role Role, uses int, ttl time.Duration, note string
 func (s *Store) Invites() []Invite {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.mergePendingLocked()
 	now := s.now()
 	out := []Invite{}
 	for _, i := range s.st.Invites {
@@ -463,6 +471,66 @@ func (s *Store) Publish(services []Service, creds map[string]*Credentials) error
 	s.st.Services = append([]Service(nil), services...)
 	s.st.Credentials = next
 	return s.save()
+}
+
+// UpsertService adds a service or replaces the one with its id. A nil
+// cred keeps the stored credentials. It reports whether the service is new.
+func (s *Store) UpsertService(sv Service, cred *Credentials) (bool, error) {
+	if sv.ID == "" || sv.IntegrationID == "" {
+		return false, errors.New("a service needs an id and an integration")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	prevServices := append([]Service(nil), s.st.Services...)
+	prevCred, hadCred := s.st.Credentials[sv.ID]
+	created := true
+	for i := range s.st.Services {
+		if s.st.Services[i].ID == sv.ID {
+			s.st.Services[i] = sv
+			created = false
+			break
+		}
+	}
+	if created {
+		s.st.Services = append(s.st.Services, sv)
+	}
+	if cred != nil {
+		s.st.Credentials[sv.ID] = *cred
+	}
+	if err := s.save(); err != nil {
+		s.st.Services = prevServices
+		if hadCred {
+			s.st.Credentials[sv.ID] = prevCred
+		} else {
+			delete(s.st.Credentials, sv.ID)
+		}
+		return false, err
+	}
+	return created, nil
+}
+
+// DeleteService removes a service and its credentials.
+func (s *Store) DeleteService(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, sv := range s.st.Services {
+		if sv.ID != id {
+			continue
+		}
+		prevServices := append([]Service(nil), s.st.Services...)
+		prevCred, hadCred := s.st.Credentials[id]
+		s.st.Services = append(s.st.Services[:i:i], s.st.Services[i+1:]...)
+		delete(s.st.Credentials, id)
+		if err := s.save(); err != nil {
+			s.st.Services = prevServices
+			if hadCred {
+				s.st.Credentials[id] = prevCred
+			}
+			return err
+		}
+		return nil
+	}
+	return errNotFound
 }
 
 func hash(s string) string {
