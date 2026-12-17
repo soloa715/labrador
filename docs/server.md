@@ -31,6 +31,8 @@ docker run -d --name labrador-server --restart unless-stopped \
 docker logs labrador-server   # shows the one-time setup code
 ```
 
+The image runs as a non-root user (uid 65532), and a new named volume such as `labrador-server` is ready for it. For a bind mount (`-v /srv/labrador:/data`), make the directory writable for that user first: `sudo chown 65532:65532 /srv/labrador`, or run the container as the directory's owner with `--user <uid>:<gid>`. If it can't write, the server says which directory and uid, and how to fix it, then stops.
+
 Or build it from this repository: `docker build -t labrador-server -f core/cmd/labrador-server/Dockerfile core`.
 
 Or the binary for your system (`labrador-server-linux-amd64`, `-linux-arm64` for a Raspberry Pi, `-darwin-arm64`, `-windows-amd64.exe`…) from the [latest release](https://github.com/soloa715/labrador/releases/latest), then `labrador-server -data ./data`.
@@ -70,6 +72,33 @@ When the server is on a tailnet (`TS_AUTHKEY`), the invite can **include Tailsca
 - Joining from mobile data works too: the app finishes the sign-in first, then joins over the tailnet.
 
 **Members** manage who's in: change a role or remove a device, which locks it out immediately. Removed devices need a new invite.
+
+### Locked out?
+
+If every admin device was removed or lost, make a new admin invite (or token) on the machine itself. Nothing else changes: members, invites and shared services stay.
+
+```sh
+docker exec labrador-server /labrador-server invite -role admin       # prints a one-use code, valid 24 hours
+docker exec labrador-server /labrador-server token -name "My laptop"  # prints an admin token once
+```
+
+Without Docker: `labrador-server invite -data <dir>`. Options: `-role admin|member|viewer`, `-uses N`, `-hours N` (at most 720), `-note TEXT`. They read the data directory directly, need no network or token, and work whether the server is running or not: a running server picks the change up at the next sign-in, a stopped one when it starts. As with invites from the app, only a hash of the code or token is stored.
+
+## AI agents (MCP)
+
+The server is also an [MCP](https://modelcontextprotocol.io) server, so Claude or any other MCP client can run the homelab: check what's downloading, add a show, restart a container, toggle a light, invite someone. It is at `/mcp` on the server's address (Streamable HTTP).
+
+1. Give the agent its own member: make an invite in the app (pick **View only** for an agent that should only look), then exchange the code for a token: `curl -s -X POST http://<server>:8470/api/join -H 'Content-Type: application/json' -d '{"code":"<code>","device":"Claude"}'`. Or on the server: `labrador-server token -name Claude` (admin).
+2. Add the server to the agent with the token as a bearer header. Claude Code: `claude mcp add --transport http labrador http://<server>:8470/mcp --header "Authorization: Bearer <token>"`. Other clients: URL `http://<server>:8470/mcp`, header `Authorization: Bearer <token>` (or `X-Labrador-Token: <token>`).
+
+| Tool | What it does |
+| --- | --- |
+| `list_services` | The shared apps with their ids and integrations. |
+| `call_service` | Any request to an app's own API (`service`, `method`, `path`, `query`, `body`). The server adds the app's key, so the agent never sees it. |
+| `labrador_api` | The server's own API under `/api/` (members, invites, notifications, shared services). |
+| `wake_device` | Wake-on-LAN from the home network. |
+
+Every tool goes through the same checks as the app, so the agent can do exactly what its role allows: a view-only agent can read but not change anything, and only an admin agent can manage the server. Remove the agent's device under **Settings, Labrador server, Members** to cut it off at once. Use HTTPS (or the tailnet) when the agent isn't on the same machine, because the token travels in a header.
 
 ## Notifications
 
@@ -136,9 +165,11 @@ View-only members can send only reads (GET and HEAD) through the server, plus si
 - Public URL protection (a Cloudflare Access service token or a client certificate) is shared too, and only used for https addresses. The server checks the certificate opens when it's shared.
 - Web UIs (opening an app's own page) still go straight to the service's address, so members need a route to it for that. Native screens work through the server.
 
-API (all JSON; `X-Labrador-Token` on everything but the first three): `GET /api/info`, `POST /api/setup`, `POST /api/join`, `GET /api/me`, `DELETE /api/me`, `GET|PUT /api/services`, `GET|POST /api/invites`, `DELETE /api/invites/{id}`, `GET /api/members`, `PATCH|DELETE /api/members/{id}`, `POST /api/wake` (`{"mac", "broadcast", "port"}`: sends a Wake-on-LAN packet from the server's network; needs `--network host` in Docker), `GET /api/events?after=<id>&wait=<seconds>` (recent events; with `wait`, held until one arrives, 55 s at most), `PUT /api/push` (`{"url", "kinds", "p256dh", "auth"}`: this device's UnifiedPush endpoint and Web Push keys) and `DELETE /api/push?url=`, `GET|PUT /api/notifiers` (admins), `POST /api/notify/test`, `GET /api/sync` (the salt), `GET|PUT|DELETE /api/sync/{id}` (`{"data", "base"}`; 409 when another device synced since `base`), any method on `/proxy/{service}/{path}`, where `labrador-docker` is the server's own Docker.
+API (all JSON; `X-Labrador-Token` on everything but the first three): `GET /api/info`, `POST /api/setup`, `POST /api/join`, `GET /api/me`, `DELETE /api/me`, `GET|PUT /api/services` (`PUT` replaces the whole list), `PUT|DELETE /api/services/{id}` (`PUT` takes `{"service", "credentials"}` and adds or updates one app; credentials left out are kept), `GET|POST /api/invites`, `DELETE /api/invites/{id}`, `GET /api/members`, `PATCH|DELETE /api/members/{id}`, `POST /api/wake` (`{"mac", "broadcast", "port"}`: sends a Wake-on-LAN packet from the server's network; needs `--network host` in Docker), `GET /api/events?after=<id>&wait=<seconds>` (recent events; with `wait`, held until one arrives, 55 s at most), `PUT /api/push` (`{"url", "kinds", "p256dh", "auth"}`: this device's UnifiedPush endpoint and Web Push keys) and `DELETE /api/push?url=`, `GET|PUT /api/notifiers` (admins), `POST /api/notify/test`, `GET /api/sync` (the salt), `GET|PUT|DELETE /api/sync/{id}` (`{"data", "base"}`; 409 when another device synced since `base`), any method on `/proxy/{service}/{path}`, where `labrador-docker` is the server's own Docker, and `/mcp` for AI agents (`Authorization: Bearer <token>` also works there).
 
 ## Tested
+
+- `core/server`: the MCP tools through the official Go SDK client (roles kept, keys never returned, sign-in routes refused), offline invites and tokens (running and stopped server, role, expiry, no plain-text codes), per-service add, update and delete. `tools/server-image-test.sh` in CI: the image starts on a brand-new volume, `docker exec … invite` and `token` work, `/mcp` answers, and a root-owned bind mount prints the fix.
 
 - `core/server`: Go tests for setup, invites, roles, removal, the relay (headers, query keys, form sign-in, encoded paths, address fallback) and rate limits; the watcher against fake Sonarr, qBittorrent and SABnzbd (first check as a baseline, then new imports and downloads; down after two misses, then back), the long-polled feed, push (decrypted as a phone would), ntfy, Gotify and webhook formats; the Docker allowlist on a real unix socket; sync storage and its conflict check.
 - `app/test/notify`: the app following the feed (only new events, only wanted kinds), registering a push endpoint with its keys, the Settings card and the notifier editor; sync between two devices (keys travel, local edits win, wrong passphrases don't open), turned off and deleted.

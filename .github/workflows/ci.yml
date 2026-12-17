@@ -28,6 +28,13 @@ jobs:
       - run: go test -race -count=1 ./...
       # Windows, macOS and Android builds of the core happen in the app jobs.
 
+  server-image:
+    name: Server image (fresh volume, recovery commands, MCP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: tools/server-image-test.sh
+
   dart-core:
     name: Dart bindings (real native library)
     runs-on: ubuntu-latest

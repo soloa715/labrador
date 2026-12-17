@@ -90,6 +90,8 @@ func (s *Server) init() {
 		m.HandleFunc("GET /api/me", s.auth(RoleViewer, s.me))
 		m.HandleFunc("GET /api/services", s.auth(RoleViewer, s.services))
 		m.HandleFunc("PUT /api/services", s.auth(RoleAdmin, s.publish))
+		m.HandleFunc("PUT /api/services/{id}", s.auth(RoleAdmin, s.putService))
+		m.HandleFunc("DELETE /api/services/{id}", s.auth(RoleAdmin, s.deleteService))
 		m.HandleFunc("GET /api/members", s.auth(RoleAdmin, s.members))
 		m.HandleFunc("PATCH /api/members/{id}", s.auth(RoleAdmin, s.setRole))
 		m.HandleFunc("DELETE /api/members/{id}", s.auth(RoleAdmin, s.removeMember))
@@ -110,6 +112,7 @@ func (s *Server) init() {
 		m.HandleFunc("DELETE /api/sync/{id}", s.auth(RoleViewer, s.deleteSync))
 		m.HandleFunc("/proxy/{id}/{path...}", s.auth(RoleViewer, s.relay))
 		m.HandleFunc("/proxy/{id}", s.auth(RoleViewer, s.relay))
+		m.Handle(mcpPath, s.mcpHandler())
 		s.mux = m
 	})
 }
@@ -265,51 +268,12 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req) {
 		return
 	}
-	for _, sv := range req.Services {
-		if sv.ID == DockerServiceID {
-			fail(w, http.StatusBadRequest, sv.Name+": that id is the server's own Docker")
-			return
-		}
-		for _, a := range sv.Addresses {
-			if u, err := url.Parse(a.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-				fail(w, http.StatusBadRequest, sv.Name+": "+a.URL+" isn't an http(s) address")
-				return
-			}
-		}
+	if req.Credentials == nil {
+		req.Credentials = map[string]*Credentials{}
 	}
-	byID := map[string]Service{}
-	for _, sv := range req.Services {
-		byID[sv.ID] = sv
-	}
-	for id, c := range req.Credentials {
-		if c == nil {
-			continue
-		}
-		if _, err := c.Gate.certificate(); err != nil {
-			fail(w, http.StatusBadRequest, byID[id].Name+": "+err.Error())
-			return
-		}
-		if c.Key == "" {
-			continue
-		}
-		sv, ok := byID[id]
-		if !ok {
-			continue
-		}
-		d, err := derive(sv.IntegrationID, c.Key, c.Username)
-		if err != nil {
-			fail(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		if d == nil {
-			if c.Gate == nil {
-				delete(req.Credentials, id)
-				continue
-			}
-			d = &Credentials{}
-		}
-		d.Gate = c.Gate
-		req.Credentials[id] = d
+	if err := prepareServices(req.Services, req.Credentials); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
 	}
 	if err := s.Store.Publish(req.Services, req.Credentials); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
@@ -322,6 +286,119 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	s.Logf("labrador-server: %q shared %d services", memberOf(r).Name, len(req.Services))
 	s.services(w, r)
+}
+
+// prepareServices checks services and turns plain keys in creds into how
+// each app expects them. A credentials entry that ends up with nothing to
+// store is removed, so the service keeps the credentials it had.
+func prepareServices(services []Service, creds map[string]*Credentials) error {
+	for _, sv := range services {
+		if sv.ID == DockerServiceID {
+			return errors.New(sv.Name + ": that id is the server's own Docker")
+		}
+		for _, a := range sv.Addresses {
+			if u, err := url.Parse(a.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+				return errors.New(sv.Name + ": " + a.URL + " isn't an http(s) address")
+			}
+		}
+	}
+	byID := map[string]Service{}
+	for _, sv := range services {
+		byID[sv.ID] = sv
+	}
+	for id, c := range creds {
+		if c == nil {
+			continue
+		}
+		if _, err := c.Gate.certificate(); err != nil {
+			return errors.New(byID[id].Name + ": " + err.Error())
+		}
+		if c.Key == "" {
+			continue
+		}
+		sv, ok := byID[id]
+		if !ok {
+			continue
+		}
+		d, err := derive(sv.IntegrationID, c.Key, c.Username)
+		if err != nil {
+			return err
+		}
+		if d == nil {
+			if c.Gate == nil {
+				delete(creds, id)
+				continue
+			}
+			d = &Credentials{}
+		}
+		d.Gate = c.Gate
+		creds[id] = d
+	}
+	return nil
+}
+
+// putService adds or updates one service. Credentials left out keep the
+// stored ones; credentials sent replace them.
+func (s *Server) putService(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	var req struct {
+		Service     Service      `json:"service"`
+		Credentials *Credentials `json:"credentials"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if req.Service.ID == "" {
+		req.Service.ID = id
+	}
+	if req.Service.ID != id {
+		fail(w, http.StatusBadRequest, "The service id in the body doesn't match the one in the path.")
+		return
+	}
+	creds := map[string]*Credentials{}
+	if req.Credentials != nil {
+		creds[id] = req.Credentials
+	}
+	if err := prepareServices([]Service{req.Service}, creds); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	created, err := s.Store.UpsertService(req.Service, creds[id])
+	if err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	s.resetService(id)
+	verb := "updated"
+	if created {
+		verb = "added"
+	}
+	s.Logf("labrador-server: %q %s %s", memberOf(r).Name, verb, req.Service.Name)
+	s.services(w, r)
+}
+
+func (s *Server) deleteService(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if id == DockerServiceID {
+		fail(w, http.StatusBadRequest, "The server's own Docker isn't a shared service; set LABRADOR_DOCKER to empty to stop sharing it.")
+		return
+	}
+	if err := s.Store.DeleteService(id); err != nil {
+		storeFail(w, err)
+		return
+	}
+	s.resetService(id)
+	s.Logf("labrador-server: %q removed service %s", memberOf(r).Name, id)
+	s.services(w, r)
+}
+
+// resetService forgets cached state for one service.
+func (s *Server) resetService(id string) {
+	s.mu.Lock()
+	delete(s.good, id)
+	delete(s.gated, id)
+	delete(s.watch, id)
+	s.mu.Unlock()
 }
 
 func (s *Server) members(w http.ResponseWriter, _ *http.Request) {
