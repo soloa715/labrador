@@ -1,0 +1,20 @@
+{
+  "app": "NetBird 0.86.1",
+  "source": "container",
+  "answers": {
+    "/api/peers": [],
+    "/api/users?service_user=false": [
+      {
+        "idp_id": "local",
+        "is_blocked": false,
+        "is_current": true
+      }
+    ],
+    "/api/networks": []
+  },
+  "values": [
+    "Peers=0",
+    "Users=1",
+    "Networks=0"
+  ]
+}

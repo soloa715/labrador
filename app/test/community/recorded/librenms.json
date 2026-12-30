@@ -1,0 +1,23 @@
+{
+  "app": "LibreNMS 26.12.2",
+  "source": "container",
+  "answers": {
+    "/api/v0/devices": {
+      "status": "ok",
+      "count": 2
+    },
+    "/api/v0/devices?type=down": {
+      "status": "ok",
+      "count": 1
+    },
+    "/api/v0/alerts?state=1": {
+      "status": "ok",
+      "count": 0
+    }
+  },
+  "values": [
+    "Devices=2",
+    "Devices down=1",
+    "Active alerts=0"
+  ]
+}

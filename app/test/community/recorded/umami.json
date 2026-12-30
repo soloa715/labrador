@@ -1,0 +1,21 @@
+{
+  "app": "Umami 3.5.1",
+  "source": "container",
+  "answers": {
+    "/api/me/websites": {
+      "count": 0,
+      "page": 1,
+      "pageSize": 20,
+      "orderBy": "name"
+    },
+    "/api/me/teams": {
+      "count": 0,
+      "page": 1,
+      "pageSize": 20
+    }
+  },
+  "values": [
+    "Websites=0",
+    "Teams=0"
+  ]
+}

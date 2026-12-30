@@ -30,10 +30,22 @@
     "description": "A web page for restic backups."
   },
   {
+    "id": "blocky",
+    "name": "Blocky",
+    "category": "network",
+    "description": "A DNS server that blocks ads."
+  },
+  {
     "id": "bookorbit",
     "name": "BookOrbit",
     "category": "media",
     "description": "Reads and organises e-books, comics and audiobooks."
+  },
+  {
+    "id": "checkmk",
+    "name": "Checkmk",
+    "category": "monitoring",
+    "description": "Watches servers, networks and apps."
   },
   {
     "id": "cloudreve",
@@ -150,6 +162,12 @@
     "description": "Shares files through links that expire."
   },
   {
+    "id": "guacamole",
+    "name": "Apache Guacamole",
+    "category": "network",
+    "description": "Remote desktops in your browser."
+  },
+  {
     "id": "hedgedoc",
     "name": "HedgeDoc",
     "category": "other",
@@ -160,6 +178,12 @@
     "name": "Homarr",
     "category": "other",
     "description": "Dashboard."
+  },
+  {
+    "id": "influxdb",
+    "name": "InfluxDB 2",
+    "category": "monitoring",
+    "description": "Stores measurements over time."
   },
   {
     "id": "invidious",
@@ -198,6 +222,12 @@
     "description": "Syncs Joplin notes between devices."
   },
   {
+    "id": "keycloak",
+    "name": "Keycloak",
+    "category": "network",
+    "description": "Single sign-on for your apps."
+  },
+  {
     "id": "kimai",
     "name": "Kimai",
     "category": "other",
@@ -222,6 +252,18 @@
     "description": "Fast, encrypted snapshots of your folders."
   },
   {
+    "id": "librenms",
+    "name": "LibreNMS",
+    "category": "monitoring",
+    "description": "Watches switches, routers and servers."
+  },
+  {
+    "id": "lldap",
+    "name": "LLDAP",
+    "category": "network",
+    "description": "A small LDAP server for your users."
+  },
+  {
     "id": "lubelogger",
     "name": "LubeLogger",
     "category": "other",
@@ -240,10 +282,22 @@
     "description": "Rules that clean up unwatched media."
   },
   {
+    "id": "matomo",
+    "name": "Matomo",
+    "category": "monitoring",
+    "description": "Detailed website statistics you own."
+  },
+  {
     "id": "memos",
     "name": "Memos",
     "category": "other",
     "description": "Short notes on a private timeline."
+  },
+  {
+    "id": "meshcentral",
+    "name": "MeshCentral",
+    "category": "network",
+    "description": "Remote control for your computers."
   },
   {
     "id": "metube",
@@ -262,6 +316,18 @@
     "name": "Music Assistant",
     "category": "smartHome",
     "description": "Plays your music on any speaker at home."
+  },
+  {
+    "id": "netalertx",
+    "name": "NetAlertX",
+    "category": "network",
+    "description": "Finds the devices on your network and warns about new ones."
+  },
+  {
+    "id": "netbird",
+    "name": "NetBird",
+    "category": "network",
+    "description": "Joins your devices in a private WireGuard network."
   },
   {
     "id": "ombi",
@@ -288,6 +354,12 @@
     "description": "Files and sharing, both ownCloud 10 and Infinite Scale."
   },
   {
+    "id": "passbolt",
+    "name": "Passbolt",
+    "category": "other",
+    "description": "A password manager for teams."
+  },
+  {
     "id": "photoprism",
     "name": "PhotoPrism",
     "category": "photos",
@@ -304,6 +376,18 @@
     "name": "Piwigo",
     "category": "photos",
     "description": "A photo gallery with albums, tags and comments."
+  },
+  {
+    "id": "plausible",
+    "name": "Plausible",
+    "category": "monitoring",
+    "description": "Light, private website statistics."
+  },
+  {
+    "id": "pocket-id",
+    "name": "Pocket ID",
+    "category": "network",
+    "description": "Signs you in to your apps with passkeys."
   },
   {
     "id": "pyload",
@@ -408,10 +492,22 @@
     "description": "Live TV channels from Plex, Jellyfin and Emby."
   },
   {
+    "id": "umami",
+    "name": "Umami",
+    "category": "monitoring",
+    "description": "Simple, private website statistics."
+  },
+  {
     "id": "unmanic",
     "name": "Unmanic",
     "category": "mediaAutomation",
     "description": "Keeps a media library in the formats you choose."
+  },
+  {
+    "id": "victoriametrics",
+    "name": "VictoriaMetrics",
+    "category": "monitoring",
+    "description": "Stores metrics for your dashboards."
   },
   {
     "id": "wallabag",
@@ -442,6 +538,18 @@
     "name": "Wizarr",
     "category": "media",
     "description": "Invitations for Plex, Jellyfin, Emby and more."
+  },
+  {
+    "id": "zabbix",
+    "name": "Zabbix",
+    "category": "monitoring",
+    "description": "Watches servers and networks."
+  },
+  {
+    "id": "zoraxy",
+    "name": "Zoraxy",
+    "category": "network",
+    "description": "A reverse proxy with a web page to manage it."
   },
   {
     "id": "zwave-js-ui",

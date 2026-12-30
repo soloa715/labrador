@@ -1,0 +1,35 @@
+{
+  "app": "Pocket ID 3.5.0",
+  "source": "container",
+  "answers": {
+    "/api/admin/users?pagination%5Blimit%5D=1": {
+      "pagination": {
+        "totalPages": 1,
+        "totalItems": 0,
+        "currentPage": 1,
+        "itemsPerPage": 1
+      }
+    },
+    "/api/admin/clients?pagination%5Blimit%5D=1": {
+      "pagination": {
+        "totalPages": 1,
+        "totalItems": 0,
+        "currentPage": 1,
+        "itemsPerPage": 1
+      }
+    },
+    "/api/admin/user-groups?pagination%5Blimit%5D=1": {
+      "pagination": {
+        "totalPages": 1,
+        "totalItems": 0,
+        "currentPage": 1,
+        "itemsPerPage": 1
+      }
+    }
+  },
+  "values": [
+    "Users=0",
+    "Apps=0",
+    "Groups=0"
+  ]
+}

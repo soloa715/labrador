@@ -1,0 +1,23 @@
+{
+  "id": "netbird",
+  "name": "NetBird",
+  "category": "network",
+  "description": "Joins your devices in a private WireGuard network.",
+  "ports": [443, 80],
+  "https": true,
+  "fingerprints": [{"path": "/api/instance", "contains": "\"setup_required\":"}, {"title": "NetBird"}],
+  "health": "/api/instance",
+  "version": {"path": "/api/instance/version", "field": "management_current_version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "label": "Access token",
+    "hint": "In NetBird: Team > Service Users, add a user with a read-only role and create an access token for it. It expires on the date you choose."
+  },
+  "stats": [
+    {"label": "Peers", "path": "/api/peers", "field": "length"},
+    {"label": "Users", "path": "/api/users?service_user=false", "field": "length"},
+    {"label": "Networks", "path": "/api/networks", "field": "length"}
+  ]
+}

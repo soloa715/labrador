@@ -1,0 +1,9 @@
+{
+  "id": "netalertx",
+  "name": "NetAlertX",
+  "category": "network",
+  "description": "Finds the devices on your network and warns about new ones.",
+  "ports": [20211],
+  "fingerprints": [{"title": "NetAlertX"}],
+  "health": "/"
+}

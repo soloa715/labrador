@@ -1,0 +1,10 @@
+{
+  "id": "zoraxy",
+  "name": "Zoraxy",
+  "category": "network",
+  "description": "A reverse proxy with a web page to manage it.",
+  "ports": [8000],
+  "fingerprints": [{"title": "| Zoraxy"}],
+  "health": "/api/info/x",
+  "version": {"path": "/api/info/x", "field": "Version"}
+}

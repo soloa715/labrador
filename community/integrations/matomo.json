@@ -1,0 +1,20 @@
+{
+  "id": "matomo",
+  "name": "Matomo",
+  "category": "monitoring",
+  "description": "Detailed website statistics you own.",
+  "ports": [80, 8080],
+  "fingerprints": [{"title": "- Matomo"}],
+  "health": "/matomo.php",
+  "auth": {
+    "type": "query",
+    "query": "token_auth",
+    "label": "Auth token",
+    "hint": "In Matomo: Settings > Personal > Security > Auth tokens. Turn off Only allow secure requests for it, and use a user with view access."
+  },
+  "stats": [
+    {"label": "Visitors, last 30 min", "path": "/index.php?module=API&format=JSON&idSite=1&method=Live.getCounters&lastMinutes=30", "field": "0.visitors"},
+    {"label": "Visits today", "path": "/index.php?module=API&format=JSON&idSite=1&method=VisitsSummary.get&period=day&date=today", "field": "nb_visits"},
+    {"label": "Page actions today", "path": "/index.php?module=API&format=JSON&idSite=1&method=VisitsSummary.get&period=day&date=today", "field": "nb_actions"}
+  ]
+}

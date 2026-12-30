@@ -1,0 +1,12 @@
+{
+  "app": "Blocky 0.39.0",
+  "source": "container",
+  "answers": {
+    "/api/blocking/status": {
+      "enabled": false
+    }
+  },
+  "values": [
+    "Blocking on=false"
+  ]
+}

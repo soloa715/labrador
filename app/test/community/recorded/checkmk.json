@@ -1,0 +1,32 @@
+{
+  "app": "Checkmk 2.4.0p27",
+  "source": "container",
+  "answers": {
+    "/cmk/check_mk/api/1.0/domain-types/host/collections/all?columns=name": {
+      "id": "host",
+      "domainType": "host",
+      "value": []
+    },
+    "/cmk/check_mk/api/1.0/domain-types/host/collections/all?columns=state&query=%7B%22op%22%3A%22%3D%22%2C%22left%22%3A%22state%22%2C%22right%22%3A%221%22%7D": {
+      "id": "host",
+      "domainType": "host",
+      "value": []
+    },
+    "/cmk/check_mk/api/1.0/domain-types/service/collections/all?columns=state&query=%7B%22op%22%3A%22%3D%22%2C%22left%22%3A%22state%22%2C%22right%22%3A%221%22%7D": {
+      "id": "service",
+      "domainType": "service",
+      "value": []
+    },
+    "/cmk/check_mk/api/1.0/domain-types/service/collections/all?columns=state&query=%7B%22op%22%3A%22%3D%22%2C%22left%22%3A%22state%22%2C%22right%22%3A%222%22%7D": {
+      "id": "service",
+      "domainType": "service",
+      "value": []
+    }
+  },
+  "values": [
+    "Hosts=0",
+    "Hosts down=0",
+    "Services in warning=0",
+    "Services critical=0"
+  ]
+}
