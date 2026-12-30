@@ -1,0 +1,19 @@
+{
+  "id": "dispatcharr",
+  "name": "Dispatcharr",
+  "category": "media",
+  "description": "IPTV streams, channels and guide data in one place.",
+  "ports": [9191],
+  "fingerprints": [{"title": "Dispatcharr"}],
+  "health": "/api/core/version/",
+  "version": {"path": "/api/core/version/", "field": "version"},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "Users > edit an admin user > API & XC > Generate API Key. The numbers need an admin's key; there are no read-only keys."
+  },
+  "stats": [
+    {"label": "Streaming now", "path": "/proxy/ts/status", "field": "count"},
+    {"label": "Channels", "path": "/api/channels/channels/?page=1&page_size=1", "field": "count"},
+    {"label": "Streams", "path": "/api/channels/streams/?page=1&page_size=1", "field": "count"}
+  ]
+}

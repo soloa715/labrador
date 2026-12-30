@@ -1,0 +1,15 @@
+{
+  "id": "metube",
+  "name": "MeTube",
+  "category": "downloads",
+  "description": "Web page for yt-dlp downloads.",
+  "ports": [8081],
+  "fingerprints": [{"path": "/version", "contains": "\"yt-dlp\"", "in": "body"}],
+  "health": "/version",
+  "version": {"path": "/version", "field": "version"},
+  "stats": [
+    {"label": "Downloading", "path": "/history", "field": "queue.length"},
+    {"label": "Waiting to start", "path": "/history", "field": "pending.length"},
+    {"label": "Finished or failed", "path": "/history", "field": "done.length"}
+  ]
+}

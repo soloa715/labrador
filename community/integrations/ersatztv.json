@@ -1,0 +1,19 @@
+{
+  "id": "ersatztv",
+  "name": "ErsatzTV",
+  "category": "media",
+  "description": "Live TV channels from your own library.",
+  "ports": [8409],
+  "fingerprints": [{"title": "ErsatzTV"}],
+  "health": "/lineup_status.json",
+  "version": {"path": "/api/version", "field": "appVersion", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "X-Etv-Api-Key",
+    "hint": "The ApiKey value in api-secrets.json, in ErsatzTV's config folder (created when it starts, from version 26.8.1). ErsatzTV has no read-only keys."
+  },
+  "stats": [
+    {"label": "Streaming now", "path": "/api/sessions", "field": "length"},
+    {"label": "Channels", "path": "/api/channels", "field": "length"}
+  ]
+}

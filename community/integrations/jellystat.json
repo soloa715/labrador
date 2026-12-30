@@ -1,0 +1,20 @@
+{
+  "id": "jellystat",
+  "name": "Jellystat",
+  "category": "media",
+  "description": "Watch statistics for Jellyfin.",
+  "ports": [3000],
+  "fingerprints": [{"title": "JellyStat"}],
+  "health": "/auth/isConfigured",
+  "version": {"path": "/auth/isConfigured", "field": "version"},
+  "auth": {
+    "type": "header",
+    "header": "x-api-token",
+    "hint": "Settings > API Keys: type a name and press Add Key. Jellystat has no read-only keys."
+  },
+  "stats": [
+    {"label": "Plays, 30 days", "path": "/stats/getViewsByLibraryType?days=30", "field": "sum"},
+    {"label": "Plays, all time", "path": "/stats/getPlaybackActivity?size=1", "field": "pages"},
+    {"label": "Libraries", "path": "/api/getLibraries", "field": "length"}
+  ]
+}

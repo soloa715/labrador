@@ -1,0 +1,9 @@
+{
+  "id": "fileflows",
+  "name": "FileFlows",
+  "category": "mediaAutomation",
+  "description": "Processes files through flows you draw.",
+  "ports": [19200, 5000],
+  "fingerprints": [{"title": "FileFlows"}],
+  "health": "/"
+}

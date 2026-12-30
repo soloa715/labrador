@@ -1,0 +1,14 @@
+{
+  "id": "invidious",
+  "name": "Invidious",
+  "category": "media",
+  "description": "A lighter front end for YouTube.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Invidious"}],
+  "health": "/api/v1/stats",
+  "version": {"path": "/api/v1/stats", "field": "software.version"},
+  "stats": [
+    {"label": "Users", "path": "/api/v1/stats", "field": "usage.users.total"},
+    {"label": "Active this month", "path": "/api/v1/stats", "field": "usage.users.activeMonth"}
+  ]
+}

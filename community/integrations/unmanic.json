@@ -1,0 +1,19 @@
+{
+  "id": "unmanic",
+  "name": "Unmanic",
+  "category": "mediaAutomation",
+  "description": "Keeps a media library in the formats you choose.",
+  "ports": [8888],
+  "fingerprints": [{"title": "Unmanic"}],
+  "health": "/unmanic/api/v2/version/read",
+  "version": {"path": "/unmanic/api/v2/version/read", "field": "version"},
+  "stats": [
+    {"label": "Workers", "path": "/unmanic/api/v2/workers/status", "field": "workers_status.length"},
+    {"label": "Library scan", "path": "/unmanic/api/v2/pending/rescan/status", "field": "state", "format": "text"}
+  ],
+  "actions": [
+    {"label": "Pause all workers", "path": "/unmanic/api/v2/workers/worker/pause/all", "confirm": "Pause every worker? Files being converted stop where they are until you resume."},
+    {"label": "Resume all workers", "path": "/unmanic/api/v2/workers/worker/resume/all"},
+    {"label": "Scan the library", "path": "/unmanic/api/v2/pending/rescan", "confirm": "Scan the whole library now? New files that match your rules are queued for converting."}
+  ]
+}

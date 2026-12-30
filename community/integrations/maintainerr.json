@@ -1,0 +1,14 @@
+{
+  "id": "maintainerr",
+  "name": "Maintainerr",
+  "category": "mediaAutomation",
+  "description": "Rules that clean up unwatched media.",
+  "ports": [6246],
+  "fingerprints": [{"title": "Maintainerr"}],
+  "health": "/api/health/ready",
+  "version": {"path": "/api/app/status", "field": "version"},
+  "stats": [
+    {"label": "Rule groups", "path": "/api/rules/count", "field": ""},
+    {"label": "Collections", "path": "/api/collections", "field": "length"}
+  ]
+}

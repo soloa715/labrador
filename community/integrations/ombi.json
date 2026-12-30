@@ -1,0 +1,14 @@
+{
+  "id": "ombi",
+  "name": "Ombi",
+  "category": "mediaAutomation",
+  "description": "Film, series and music requests.",
+  "ports": [3579],
+  "fingerprints": [{"path": "/", "contains": "content=\"Ombi\"", "in": "body"}],
+  "health": "/api/v1/Status",
+  "stats": [
+    {"label": "Waiting for approval", "path": "/api/v1/Request/count", "field": "pending"},
+    {"label": "Approved", "path": "/api/v1/Request/count", "field": "approved"},
+    {"label": "Available", "path": "/api/v1/Request/count", "field": "available"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "threadfin",
+  "name": "Threadfin",
+  "category": "media",
+  "description": "M3U proxy for Plex, Jellyfin and Emby live TV.",
+  "ports": [34400],
+  "fingerprints": [{"path": "/", "contains": "<friendlyName>Threadfin</friendlyName>", "in": "body"}],
+  "health": "/discover.json",
+  "web": "/web/"
+}

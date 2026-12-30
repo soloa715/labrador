@@ -1,9 +1,27 @@
 [
   {
+    "id": "dispatcharr",
+    "name": "Dispatcharr",
+    "category": "media",
+    "description": "IPTV streams, channels and guide data in one place."
+  },
+  {
+    "id": "ersatztv",
+    "name": "ErsatzTV",
+    "category": "media",
+    "description": "Live TV channels from your own library."
+  },
+  {
     "id": "excalidraw",
     "name": "Excalidraw",
     "category": "other",
     "description": "Whiteboard."
+  },
+  {
+    "id": "fileflows",
+    "name": "FileFlows",
+    "category": "mediaAutomation",
+    "description": "Processes files through flows you draw."
   },
   {
     "id": "homarr",
@@ -12,10 +30,46 @@
     "description": "Dashboard."
   },
   {
+    "id": "invidious",
+    "name": "Invidious",
+    "category": "media",
+    "description": "A lighter front end for YouTube."
+  },
+  {
     "id": "it-tools",
     "name": "IT-Tools",
     "category": "other",
     "description": "Handy developer tools."
+  },
+  {
+    "id": "jellystat",
+    "name": "Jellystat",
+    "category": "media",
+    "description": "Watch statistics for Jellyfin."
+  },
+  {
+    "id": "maintainerr",
+    "name": "Maintainerr",
+    "category": "mediaAutomation",
+    "description": "Rules that clean up unwatched media."
+  },
+  {
+    "id": "metube",
+    "name": "MeTube",
+    "category": "downloads",
+    "description": "Web page for yt-dlp downloads."
+  },
+  {
+    "id": "ombi",
+    "name": "Ombi",
+    "category": "mediaAutomation",
+    "description": "Film, series and music requests."
+  },
+  {
+    "id": "pinchflat",
+    "name": "Pinchflat",
+    "category": "downloads",
+    "description": "Downloads YouTube channels and playlists."
   },
   {
     "id": "searxng",
@@ -30,9 +84,39 @@
     "description": "PDF tools in the browser."
   },
   {
+    "id": "threadfin",
+    "name": "Threadfin",
+    "category": "media",
+    "description": "M3U proxy for Plex, Jellyfin and Emby live TV."
+  },
+  {
+    "id": "tubearchivist",
+    "name": "Tube Archivist",
+    "category": "media",
+    "description": "Your own searchable YouTube archive."
+  },
+  {
+    "id": "tunarr",
+    "name": "Tunarr",
+    "category": "media",
+    "description": "Live TV channels from Plex, Jellyfin and Emby."
+  },
+  {
+    "id": "unmanic",
+    "name": "Unmanic",
+    "category": "mediaAutomation",
+    "description": "Keeps a media library in the formats you choose."
+  },
+  {
     "id": "wikijs",
     "name": "Wiki.js",
     "category": "other",
     "description": "Wiki."
+  },
+  {
+    "id": "wizarr",
+    "name": "Wizarr",
+    "category": "media",
+    "description": "Invitations for Plex, Jellyfin, Emby and more."
   }
 ]
