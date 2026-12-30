@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,23 @@ void main() {
     );
     expect(withKey.version, '4.0.15');
     expect(withKey.address!.url, 'http://127.0.0.1:${s.port}');
+  });
+
+  test('basic auth sends the user name with the password', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    String? sent;
+    server.listen((r) {
+      sent = r.headers.value('authorization');
+      r.response.close();
+    });
+    final svc = ServiceInstance.create(
+      integrationId: 'nextcloud',
+      name: 'N',
+      addresses: [ServiceAddress('http://127.0.0.1:${server.port}')],
+    ).copyWith(options: {'username': 'me'});
+    await checkHealth(svc, clients: HttpClient.new, credential: 'pw');
+    expect(sent, 'Basic ${base64.encode(utf8.encode('me:pw'))}');
   });
 
   test('a rejected key is degraded, not down', () async {

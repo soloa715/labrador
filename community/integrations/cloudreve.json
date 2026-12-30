@@ -1,0 +1,10 @@
+{
+  "id": "cloudreve",
+  "name": "Cloudreve",
+  "category": "files",
+  "description": "File sharing on top of local or cloud storage.",
+  "ports": [5212],
+  "fingerprints": [{"title": "Cloudreve"}],
+  "health": "/api/v4/site/ping",
+  "version": {"path": "/api/v4/site/ping", "field": "data"}
+}

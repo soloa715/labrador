@@ -1,0 +1,19 @@
+{
+  "app": "Gokapi 2.2.4",
+  "source": "container",
+  "answers": {
+    "/api/logs/systemStatus": {
+      "uptime": 13,
+      "trafficRecordingSince": 1798656859,
+      "cpuLoad": 20,
+      "diskUsagePercentage": 13,
+      "activeFiles": 0,
+      "dataServed": 0
+    }
+  },
+  "values": [
+    "Files=0",
+    "Served=0 B",
+    "Disk used=13%"
+  ]
+}

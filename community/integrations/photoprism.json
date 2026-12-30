@@ -1,0 +1,20 @@
+{
+  "id": "photoprism",
+  "name": "PhotoPrism",
+  "category": "photos",
+  "description": "Sorts and searches your photos by what is in them.",
+  "ports": [2342],
+  "fingerprints": [{"title": "PhotoPrism"}],
+  "health": "/api/v1/status",
+  "version": {"path": "/api/v1/config", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "hint": "In PhotoPrism: Settings > Account > Apps and Devices > Generate, with Full Access: the Metrics scope counts nothing."
+  },
+  "stats": [
+    {"label": "Photos", "path": "/api/v1/config", "field": "count.photos"},
+    {"label": "Videos", "path": "/api/v1/config", "field": "count.videos"},
+    {"label": "Albums", "path": "/api/v1/config", "field": "count.albums"},
+    {"label": "People", "path": "/api/v1/config", "field": "count.people"}
+  ]
+}

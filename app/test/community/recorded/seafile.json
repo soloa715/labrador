@@ -1,0 +1,17 @@
+{
+  "app": "Seafile 13.0.32",
+  "source": "container",
+  "answers": {
+    "/api2/repos/": [],
+    "/api2/account/info/": {
+      "space_usage": "0%",
+      "avatar_url": "http://seafile.example.com/media/avatars/default.png",
+      "name": "lab",
+      "usage": 0
+    }
+  },
+  "values": [
+    "Libraries=0",
+    "Used=0 B"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "app": "Piwigo 16.5.0",
+  "source": "container",
+  "answers": {
+    "/ws.php?format=json&method=pwg.getInfos": {
+      "stat": "ok",
+      "result": {
+        "infos": [
+          {},
+          {
+            "name": "nb_elements",
+            "value": "0"
+          },
+          {
+            "name": "nb_categories",
+            "value": "0"
+          },
+          {},
+          {},
+          {},
+          {
+            "name": "nb_tags",
+            "value": "0"
+          },
+          {},
+          {
+            "name": "nb_users",
+            "value": "2"
+          }
+        ]
+      }
+    }
+  },
+  "values": [
+    "Photos=0",
+    "Albums=0",
+    "Tags=0",
+    "Users=2"
+  ]
+}

@@ -18,16 +18,34 @@
     "description": "Grabs new releases as trackers announce them."
   },
   {
+    "id": "backrest",
+    "name": "Backrest",
+    "category": "files",
+    "description": "A web page for restic backups."
+  },
+  {
     "id": "bookorbit",
     "name": "BookOrbit",
     "category": "media",
     "description": "Reads and organises e-books, comics and audiobooks."
   },
   {
+    "id": "cloudreve",
+    "name": "Cloudreve",
+    "category": "files",
+    "description": "File sharing on top of local or cloud storage."
+  },
+  {
     "id": "dispatcharr",
     "name": "Dispatcharr",
     "category": "media",
     "description": "IPTV streams, channels and guide data in one place."
+  },
+  {
+    "id": "duplicati",
+    "name": "Duplicati",
+    "category": "files",
+    "description": "Encrypted backups to local or cloud storage."
   },
   {
     "id": "ersatztv",
@@ -58,6 +76,12 @@
     "name": "Funkwhale",
     "category": "media",
     "description": "Music and podcasts, shared with other servers."
+  },
+  {
+    "id": "gokapi",
+    "name": "Gokapi",
+    "category": "files",
+    "description": "Shares files through links that expire."
   },
   {
     "id": "homarr",
@@ -96,6 +120,18 @@
     "description": "Streams your own music in the browser."
   },
   {
+    "id": "kopia",
+    "name": "Kopia",
+    "category": "files",
+    "description": "Fast, encrypted snapshots of your folders."
+  },
+  {
+    "id": "lychee",
+    "name": "Lychee",
+    "category": "photos",
+    "description": "A photo gallery with albums and sharing."
+  },
+  {
     "id": "maintainerr",
     "name": "Maintainerr",
     "category": "mediaAutomation",
@@ -114,10 +150,28 @@
     "description": "Film, series and music requests."
   },
   {
+    "id": "owncloud",
+    "name": "ownCloud",
+    "category": "files",
+    "description": "Files and sharing, both ownCloud 10 and Infinite Scale."
+  },
+  {
+    "id": "photoprism",
+    "name": "PhotoPrism",
+    "category": "photos",
+    "description": "Sorts and searches your photos by what is in them."
+  },
+  {
     "id": "pinchflat",
     "name": "Pinchflat",
     "category": "downloads",
     "description": "Downloads YouTube channels and playlists."
+  },
+  {
+    "id": "piwigo",
+    "name": "Piwigo",
+    "category": "photos",
+    "description": "A photo gallery with albums, tags and comments."
   },
   {
     "id": "pyload",
@@ -136,6 +190,12 @@
     "name": "ruTorrent",
     "category": "downloads",
     "description": "A web page for the rTorrent client."
+  },
+  {
+    "id": "seafile",
+    "name": "Seafile",
+    "category": "files",
+    "description": "Syncs and shares files between devices."
   },
   {
     "id": "searxng",

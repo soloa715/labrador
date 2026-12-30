@@ -1,0 +1,20 @@
+{
+  "id": "seafile",
+  "name": "Seafile",
+  "category": "files",
+  "description": "Syncs and shares files between devices.",
+  "ports": [80, 443, 8000],
+  "fingerprints": [{"path": "/api2/server-info/", "contains": "encrypted_library_version"}],
+  "health": "/api2/ping/",
+  "version": {"path": "/api2/server-info/", "field": "version"},
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "hint": "In Seafile: your picture > Settings > Web API Auth Token."
+  },
+  "stats": [
+    {"label": "Libraries", "path": "/api2/repos/", "field": "length"},
+    {"label": "Used", "path": "/api2/account/info/", "field": "usage", "format": "bytes"}
+  ]
+}

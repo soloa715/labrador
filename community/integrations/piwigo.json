@@ -1,0 +1,21 @@
+{
+  "id": "piwigo",
+  "name": "Piwigo",
+  "category": "photos",
+  "description": "A photo gallery with albums, tags and comments.",
+  "ports": [80],
+  "fingerprints": [{"title": "Piwigo"}, {"path": "/", "contains": "content=\"Piwigo"}],
+  "health": "/ws.php?format=json&method=pwg.getVersion",
+  "version": {"path": "/ws.php?format=json&method=pwg.getVersion", "field": "result"},
+  "auth": {
+    "type": "header",
+    "header": "X-PIWIGO-API",
+    "hint": "In Piwigo 16 or newer, as an administrator: your profile > API Keys > Create. Enter the ID and the secret with a colon between them: pkid-...:secret."
+  },
+  "stats": [
+    {"label": "Photos", "path": "/ws.php?format=json&method=pwg.getInfos", "field": "result.infos.1.value"},
+    {"label": "Albums", "path": "/ws.php?format=json&method=pwg.getInfos", "field": "result.infos.2.value"},
+    {"label": "Tags", "path": "/ws.php?format=json&method=pwg.getInfos", "field": "result.infos.6.value"},
+    {"label": "Users", "path": "/ws.php?format=json&method=pwg.getInfos", "field": "result.infos.8.value"}
+  ]
+}

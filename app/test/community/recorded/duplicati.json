@@ -1,0 +1,19 @@
+{
+  "app": "Duplicati 2.4.1.2",
+  "source": "container",
+  "answers": {
+    "/api/v1/backups": [],
+    "/api/v1/serverstate": {
+      "ActiveTask": null,
+      "ProgramState": "Running",
+      "SchedulerQueueIds": [],
+      "HasWarning": true,
+      "HasError": false
+    }
+  },
+  "values": [
+    "Backup jobs=0",
+    "State=Running",
+    "Waiting to run=0"
+  ]
+}

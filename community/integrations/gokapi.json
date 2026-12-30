@@ -1,0 +1,20 @@
+{
+  "id": "gokapi",
+  "name": "Gokapi",
+  "category": "files",
+  "description": "Shares files through links that expire.",
+  "ports": [53842],
+  "fingerprints": [{"path": "/api/info/version", "contains": "\"ErrorMessage\":\"Unauthorized\""}],
+  "health": "/login",
+  "version": {"path": "/api/info/version", "field": "Version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "apikey",
+    "hint": "In Gokapi, as an administrator: API > New key, then turn on only the System Log permission. That permission can also clear the logs."
+  },
+  "stats": [
+    {"label": "Files", "path": "/api/logs/systemStatus", "field": "activeFiles"},
+    {"label": "Served", "path": "/api/logs/systemStatus", "field": "dataServed", "format": "bytes"},
+    {"label": "Disk used", "path": "/api/logs/systemStatus", "field": "diskUsagePercentage", "format": "percent100"}
+  ]
+}
