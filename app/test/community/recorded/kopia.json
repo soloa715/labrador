@@ -1,0 +1,26 @@
+{
+  "app": "Kopia, one folder",
+  "source": "container",
+  "answers": {
+    "/api/v1/control/sources": {
+      "localUsername": "root",
+      "localHost": "a5ec312496a2",
+      "multiUser": true,
+      "sources": [
+        {
+          "status": "IDLE"
+        }
+      ]
+    },
+    "/api/v1/control/status": {
+      "connected": true,
+      "configFile": "/app/config/repository.config",
+      "formatVersion": 3,
+      "storage": "filesystem"
+    }
+  },
+  "values": [
+    "Folders backed up=1",
+    "Storage=filesystem"
+  ]
+}

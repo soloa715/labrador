@@ -1,0 +1,9 @@
+{
+  "id": "backrest",
+  "name": "Backrest",
+  "category": "files",
+  "description": "A web page for restic backups.",
+  "ports": [9898],
+  "fingerprints": [{"title": "Backrest"}],
+  "health": "/healthz"
+}

@@ -97,7 +97,11 @@ Future<HealthResult> checkHealth(
       ? {'X-Labrador-Token': via.token}
       : {
           if (AccessGate.appliesTo(url)) ...?gate?.headers,
-          ...authHeaders(m, credential),
+          ...authHeaders(
+            m,
+            credential,
+            username: s.options['username'] as String?,
+          ),
         };
   if (s.addresses.isEmpty) {
     return HealthResult(health: Health.unknown, detail: 'No address');

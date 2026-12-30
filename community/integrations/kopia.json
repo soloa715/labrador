@@ -1,0 +1,22 @@
+{
+  "id": "kopia",
+  "name": "Kopia",
+  "category": "files",
+  "description": "Fast, encrypted snapshots of your folders.",
+  "ports": [51515],
+  "fingerprints": [{"path": "/", "contains": "realm=\"Kopia\"", "in": "headers"}],
+  "health": "/api/v1/control/status",
+  "auth": {
+    "type": "basic",
+    "usernameLabel": "Control user",
+    "label": "Control password",
+    "hint": "Start the server with --server-control-username and --server-control-password, and enter those two here. The normal user cannot read this."
+  },
+  "stats": [
+    {"label": "Folders backed up", "path": "/api/v1/control/sources", "field": "sources.length"},
+    {"label": "Storage", "path": "/api/v1/control/status", "field": "storage", "format": "text"}
+  ],
+  "actions": [
+    {"label": "Back up everything now", "path": "/api/v1/control/trigger-snapshot", "confirm": "Starts a snapshot of every folder."}
+  ]
+}

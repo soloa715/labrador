@@ -1,0 +1,23 @@
+{
+  "id": "duplicati",
+  "name": "Duplicati",
+  "category": "files",
+  "description": "Encrypted backups to local or cloud storage.",
+  "ports": [8200],
+  "fingerprints": [{"title": "Duplicati"}, {"path": "/", "contains": "Duplicati web UI"}],
+  "health": "/health",
+  "version": {"path": "/api/v1/systeminfo", "field": "ServerVersion", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "hint": "Start Duplicati once with webservice-enable-forever-token=true, then run: duplicati-server-util issue-forever-token. The token has full access."
+  },
+  "stats": [
+    {"label": "Backup jobs", "path": "/api/v1/backups", "field": "length"},
+    {"label": "State", "path": "/api/v1/serverstate", "field": "ProgramState", "format": "text"},
+    {"label": "Waiting to run", "path": "/api/v1/serverstate", "field": "SchedulerQueueIds.length"}
+  ],
+  "actions": [
+    {"label": "Pause backups", "path": "/api/v1/serverstate/pause", "confirm": "Running and scheduled backups wait until you resume."},
+    {"label": "Resume backups", "path": "/api/v1/serverstate/resume"}
+  ]
+}
