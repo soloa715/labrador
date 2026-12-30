@@ -1,0 +1,10 @@
+{
+  "id": "guacamole",
+  "name": "Apache Guacamole",
+  "category": "network",
+  "description": "Remote desktops in your browser.",
+  "ports": [8080],
+  "fingerprints": [{"path": "/guacamole/", "contains": "guac-login"}],
+  "health": "/guacamole/api/languages",
+  "web": "/guacamole/"
+}

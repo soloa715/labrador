@@ -1,0 +1,9 @@
+{
+  "id": "keycloak",
+  "name": "Keycloak",
+  "category": "network",
+  "description": "Single sign-on for your apps.",
+  "ports": [8080, 8443],
+  "fingerprints": [{"path": "/realms/master", "contains": "\"realm\":\"master\""}, {"title": "Keycloak"}],
+  "health": "/realms/master"
+}

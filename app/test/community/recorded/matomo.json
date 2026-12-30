@@ -1,0 +1,26 @@
+{
+  "app": "Matomo 6.0.1",
+  "source": "container",
+  "answers": {
+    "/index.php?module=API&format=JSON&idSite=1&method=Live.getCounters&lastMinutes=30": [
+      {
+        "visits": 0,
+        "actions": 0,
+        "visitors": 0,
+        "visitsConverted": 0
+      }
+    ],
+    "/index.php?module=API&format=JSON&idSite=1&method=VisitsSummary.get&period=day&date=today": {
+      "nb_uniq_visitors": 0,
+      "nb_users": 0,
+      "nb_visits": 0,
+      "nb_actions": 0,
+      "nb_visits_converted": 0
+    }
+  },
+  "values": [
+    "Visitors, last 30 min=0",
+    "Visits today=0",
+    "Page actions today=0"
+  ]
+}

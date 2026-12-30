@@ -1,0 +1,9 @@
+{
+  "id": "zabbix",
+  "name": "Zabbix",
+  "category": "monitoring",
+  "description": "Watches servers and networks.",
+  "ports": [8080, 80],
+  "fingerprints": [{"title": ": Zabbix"}],
+  "health": "/api_jsonrpc.php"
+}

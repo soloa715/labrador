@@ -1,0 +1,17 @@
+{
+  "id": "umami",
+  "name": "Umami",
+  "category": "monitoring",
+  "description": "Simple, private website statistics.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Umami"}],
+  "health": "/api/heartbeat",
+  "auth": {
+    "type": "bearer",
+    "hint": "In Umami: Settings > API keys > Create API key. The key has full access."
+  },
+  "stats": [
+    {"label": "Websites", "path": "/api/me/websites", "field": "count"},
+    {"label": "Teams", "path": "/api/me/teams", "field": "count"}
+  ]
+}

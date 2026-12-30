@@ -1,0 +1,19 @@
+{
+  "id": "pocket-id",
+  "name": "Pocket ID",
+  "category": "network",
+  "description": "Signs you in to your apps with passkeys.",
+  "ports": [1411],
+  "fingerprints": [{"path": "/.well-known/openid-configuration", "contains": "/api/oidc/end-session"}],
+  "health": "/healthz",
+  "version": {"path": "/api/version/current", "field": "currentVersion", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In Pocket ID: Settings > API keys, add a key. Choose only the read scopes for users and clients."
+  },
+  "stats": [
+    {"label": "Users", "path": "/api/admin/users?pagination%5Blimit%5D=1", "field": "pagination.totalItems"},
+    {"label": "Apps", "path": "/api/admin/clients?pagination%5Blimit%5D=1", "field": "pagination.totalItems"},
+    {"label": "Groups", "path": "/api/admin/user-groups?pagination%5Blimit%5D=1", "field": "pagination.totalItems"}
+  ]
+}

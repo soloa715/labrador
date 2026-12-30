@@ -1,0 +1,10 @@
+{
+  "id": "passbolt",
+  "name": "Passbolt",
+  "category": "other",
+  "description": "A password manager for teams.",
+  "ports": [443, 80],
+  "https": true,
+  "fingerprints": [{"title": "Passbolt |"}],
+  "health": "/healthcheck/status.json"
+}

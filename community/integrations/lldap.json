@@ -1,0 +1,9 @@
+{
+  "id": "lldap",
+  "name": "LLDAP",
+  "category": "network",
+  "description": "A small LDAP server for your users.",
+  "ports": [17170],
+  "fingerprints": [{"title": "LLDAP Administration"}],
+  "health": "/health"
+}

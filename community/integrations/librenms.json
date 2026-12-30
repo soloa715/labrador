@@ -1,0 +1,20 @@
+{
+  "id": "librenms",
+  "name": "LibreNMS",
+  "category": "monitoring",
+  "description": "Watches switches, routers and servers.",
+  "ports": [8000, 80],
+  "fingerprints": [{"title": "LibreNMS"}],
+  "health": "/login",
+  "auth": {
+    "type": "header",
+    "header": "X-Auth-Token",
+    "label": "API token",
+    "hint": "In LibreNMS: settings menu > API > API Settings > Create API access token. Use a user with the global-read role."
+  },
+  "stats": [
+    {"label": "Devices", "path": "/api/v0/devices", "field": "count"},
+    {"label": "Devices down", "path": "/api/v0/devices?type=down", "field": "count"},
+    {"label": "Active alerts", "path": "/api/v0/alerts?state=1", "field": "count"}
+  ]
+}

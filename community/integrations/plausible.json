@@ -1,0 +1,9 @@
+{
+  "id": "plausible",
+  "name": "Plausible",
+  "category": "monitoring",
+  "description": "Light, private website statistics.",
+  "ports": [8000],
+  "fingerprints": [{"path": "/api/health", "contains": "\"sites_cache\":"}],
+  "health": "/api/health"
+}
