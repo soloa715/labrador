@@ -1,5 +1,5 @@
-// Reads each community app's numbers from an answer recorded from the real
-// app, one file per app in recorded/. Answers are trimmed to the parts the
+// Reads each community app's and shipped file's numbers from an answer
+// recorded from the real app, one file per app in recorded/. Answers are trimmed to the parts the
 // numbers use and their neighbours. A file whose source isn't "container"
 // follows the project's docs or code: that app isn't tested live.
 import 'dart:convert';
@@ -17,9 +17,16 @@ import '../support/fakes.dart';
 const _known = {'app', 'source', 'answers', 'values'};
 
 void main() {
-  for (final f in [
-    ...Directory('test/community/recorded').listSync().whereType<File>(),
-  ]..sort((a, b) => a.path.compareTo(b.path))) {
+  for (final (f, files) in [
+    for (final (recorded, files) in [
+      ('test/community/recorded', '../community/integrations'),
+      ('test/integrations/recorded', 'assets/integrations'),
+    ])
+      for (final f
+          in Directory(recorded).listSync().whereType<File>().toList()
+            ..sort((a, b) => a.path.compareTo(b.path)))
+        (f, files),
+  ]) {
     final id = f.uri.pathSegments.last.replaceAll('.json', '');
     final text = f.readAsStringSync();
     final r = (jsonDecode(text) as Map).cast<String, Object?>();
@@ -28,9 +35,7 @@ void main() {
     test('${r['app']}${live ? '' : ', not tested live'}', () async {
       expect(r.keys.toSet().difference(_known), isEmpty);
       final d = DeclaredIntegration.fromJson(
-        (jsonDecode(
-          File('../community/integrations/$id.json').readAsStringSync(),
-        ) as Map).cast(),
+        (jsonDecode(File('$files/$id.json').readAsStringSync()) as Map).cast(),
       );
       final answers = (r['answers'] as Map).cast<String, Object?>();
       // Answers are kept by path and query, since some apps use one path

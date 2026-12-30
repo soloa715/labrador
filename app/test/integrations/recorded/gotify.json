@@ -1,0 +1,28 @@
+{
+  "app": "Gotify 3.2.0",
+  "source": "container",
+  "answers": {
+    "/message?limit=100": {
+      "messages": []
+    },
+    "/application": [
+      {
+        "id": 1,
+        "name": "a",
+        "description": ""
+      }
+    ],
+    "/client": [
+      {
+        "id": 1,
+        "name": "labrador",
+        "createdAt": "2026-12-30T21:51:44.882846473Z"
+      }
+    ]
+  },
+  "values": [
+    "Messages (up to 100)=0",
+    "Applications=1",
+    "Clients=1"
+  ]
+}

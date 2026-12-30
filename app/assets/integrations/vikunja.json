@@ -1,0 +1,18 @@
+{
+  "id": "vikunja",
+  "name": "Vikunja",
+  "category": "other",
+  "ports": [3456],
+  "fingerprints": [{"title": "Vikunja"}],
+  "health": "/health",
+  "version": {"path": "/api/v1/info", "field": "version"},
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Vikunja: Settings > API Tokens > Create a token, with only the \"read all\" permission for tasks."
+  },
+  "stats": [
+    {"label": "Open tasks (up to 50)", "path": "/api/v1/tasks?filter=done%20%3D%20false&per_page=50", "field": "length"},
+    {"label": "Overdue (up to 50)", "path": "/api/v1/tasks?filter=done%20%3D%20false%20%26%26%20due_date%20%3C%20now&per_page=50", "field": "length"}
+  ]
+}

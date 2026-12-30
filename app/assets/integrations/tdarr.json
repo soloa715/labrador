@@ -1,0 +1,16 @@
+{
+  "id": "tdarr",
+  "name": "Tdarr",
+  "category": "mediaAutomation",
+  "ports": [8265],
+  "fingerprints": [{"title": "Tdarr"}],
+  "health": "/api/v2/status",
+  "version": {"path": "/api/v2/status", "field": "version"},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In Tdarr: Tools > API Keys. You can leave this empty if you turned sign-in off."
+  },
+  "stats": [
+    {"label": "Nodes", "path": "/api/v2/get-nodes", "field": "length"}
+  ]
+}

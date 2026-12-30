@@ -1,0 +1,16 @@
+{
+  "app": "WG-Easy 15, with WireGuard replaced by a stand-in",
+  "source": "container",
+  "answers": {
+    "/api/client": [
+      {
+        "id": 1,
+        "userId": 1,
+        "interfaceId": "wg0"
+      }
+    ]
+  },
+  "values": [
+    "Clients=1"
+  ]
+}

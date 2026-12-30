@@ -1,0 +1,22 @@
+{
+  "app": "Coolify (image latest)",
+  "source": "container",
+  "answers": {
+    "/api/v1/resources": [],
+    "/api/v1/servers": [
+      {
+        "uuid": "clsxlxbw6yb0qnjvqnkmkmsd",
+        "name": "localhost",
+        "ip": "host.docker.internal"
+      }
+    ],
+    "/api/v1/projects": [],
+    "/api/v1/deployments": []
+  },
+  "values": [
+    "Resources=0",
+    "Servers=1",
+    "Projects=0",
+    "Deploying now=0"
+  ]
+}

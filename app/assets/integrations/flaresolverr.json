@@ -1,0 +1,10 @@
+{
+  "id": "flaresolverr",
+  "name": "FlareSolverr",
+  "category": "mediaAutomation",
+  "ports": [8191],
+  "fingerprints": [{"path": "/", "contains": "FlareSolverr is ready"}],
+  "health": "/health",
+  "version": {"path": "/", "field": "version"},
+  "web": false
+}

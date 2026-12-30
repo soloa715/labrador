@@ -1,0 +1,20 @@
+{
+  "id": "kavita",
+  "name": "Kavita",
+  "category": "media",
+  "ports": [5000],
+  "fingerprints": [{"title": "Kavita"}],
+  "health": "/api/health",
+  "version": {"path": "/api/Server/server-info-slim", "field": "kavitaVersion", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "label": "Auth key",
+    "hint": "In Kavita, open your account settings > Manage Authorization Keys > New. The totals need an administrator account."
+  },
+  "stats": [
+    {"label": "Series", "path": "/api/Stats/server/stats", "field": "seriesCount"},
+    {"label": "Volumes", "path": "/api/Stats/server/stats", "field": "volumeCount"},
+    {"label": "Files", "path": "/api/Stats/server/stats", "field": "totalFiles"},
+    {"label": "Size", "path": "/api/Stats/server/stats", "field": "totalSize", "format": "bytes"}
+  ]
+}

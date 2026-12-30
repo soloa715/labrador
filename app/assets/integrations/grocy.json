@@ -1,0 +1,20 @@
+{
+  "id": "grocy",
+  "name": "Grocy",
+  "category": "other",
+  "ports": [9283, 80],
+  "fingerprints": [{"title": "| Grocy"}],
+  "health": "/login",
+  "version": {"path": "/api/system/info", "field": "grocy_version.Version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "GROCY-API-KEY",
+    "hint": "In Grocy, open the wrench menu > Manage API keys > Add. The key has full access."
+  },
+  "stats": [
+    {"label": "Expired", "path": "/api/stock/volatile", "field": "expired_products.length"},
+    {"label": "Due soon", "path": "/api/stock/volatile", "field": "due_products.length"},
+    {"label": "Running low", "path": "/api/stock/volatile", "field": "missing_products.length"},
+    {"label": "Tasks", "path": "/api/tasks", "field": "length"}
+  ]
+}

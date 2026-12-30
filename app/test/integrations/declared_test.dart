@@ -84,6 +84,8 @@ void main() {
     expect(readField({'length': 9}, 'length'), 9); // a real field wins
     expect(readField({'x': 2, 'y': 3, 'z': 'n/a'}, 'sum'), 5);
     expect(readField(j, 'a.missing'), isNull);
+    expect(readField(null, 'length'), 0); // Go's empty list
+    expect(readField(null, 'a.length'), isNull);
     expect(readField('0:13:37', ''), '0:13:37');
     expect(formatStat(42.4, StatFormat.percent100), '42%');
     expect(formatStat(0.25, StatFormat.percent), '25%');

@@ -1,0 +1,18 @@
+{
+  "id": "calibre-web",
+  "name": "Calibre-Web",
+  "category": "media",
+  "ports": [8083],
+  "fingerprints": [{"title": "Calibre-Web"}],
+  "health": "/login",
+  "auth": {
+    "type": "basic",
+    "hint": "Use a Calibre-Web user name and password. A user with no edit rights is enough."
+  },
+  "stats": [
+    {"label": "Books", "path": "/opds/stats", "field": "books"},
+    {"label": "Authors", "path": "/opds/stats", "field": "authors"},
+    {"label": "Series", "path": "/opds/stats", "field": "series"},
+    {"label": "Categories", "path": "/opds/stats", "field": "categories"}
+  ]
+}

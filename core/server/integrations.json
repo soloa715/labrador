@@ -358,6 +358,18 @@
     "nativeScreens": true
   },
   {
+    "id": "actual",
+    "name": "Actual Budget",
+    "category": "Other",
+    "ports": [
+      5006
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
     "id": "authelia",
     "name": "Authelia",
     "category": "Other",
@@ -401,6 +413,21 @@
     "nativeScreens": false
   },
   {
+    "id": "calibre-web",
+    "name": "Calibre-Web",
+    "category": "Media",
+    "ports": [
+      8083
+    ],
+    "https": false,
+    "healthPath": "/login",
+    "auth": "basic",
+    "secretLabel": "API key",
+    "usernameLabel": "User name",
+    "where": "Use a Calibre-Web user name and password. A user with no edit rights is enough.",
+    "nativeScreens": false
+  },
+  {
     "id": "changedetection",
     "name": "changedetection.io",
     "category": "Monitoring",
@@ -412,6 +439,46 @@
     "auth": "apiKeyHeader",
     "secretLabel": "API key",
     "where": "Settings > API > API key.",
+    "nativeScreens": false
+  },
+  {
+    "id": "coolify",
+    "name": "Coolify",
+    "category": "Containers",
+    "ports": [
+      8000
+    ],
+    "https": false,
+    "healthPath": "/api/health",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "In Coolify, turn on API access in Settings, then create a token with only the read permission in Security > API Tokens.",
+    "nativeScreens": false
+  },
+  {
+    "id": "crowdsec",
+    "name": "CrowdSec",
+    "category": "Network and DNS",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "apiKeyHeader",
+    "secretLabel": "Bouncer key",
+    "where": "Run \"cscli bouncers add labrador\" on the CrowdSec server and copy the key. It can only read bans.",
+    "nativeScreens": false
+  },
+  {
+    "id": "cup",
+    "name": "Cup",
+    "category": "Containers",
+    "ports": [
+      8000
+    ],
+    "https": false,
+    "healthPath": "/api/v3/json",
+    "auth": "none",
     "nativeScreens": false
   },
   {
@@ -439,11 +506,65 @@
     "nativeScreens": false
   },
   {
+    "id": "dozzle",
+    "name": "Dozzle",
+    "category": "Containers",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/healthcheck",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "esphome",
+    "name": "ESPHome",
+    "category": "Smart home",
+    "ports": [
+      6052
+    ],
+    "https": false,
+    "healthPath": "/version",
+    "auth": "basic",
+    "secretLabel": "API key",
+    "usernameLabel": "User name",
+    "where": "The user name and password of the ESPHome dashboard. Leave them empty if you did not set any.",
+    "nativeScreens": false
+  },
+  {
     "id": "filebrowser",
     "name": "File Browser",
     "category": "Files",
     "ports": [
       8080
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "firefly",
+    "name": "Firefly III",
+    "category": "Other",
+    "ports": [
+      8080,
+      80
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "bearer",
+    "secretLabel": "Personal access token",
+    "where": "In Firefly III: Options > Profile > OAuth > Personal Access Tokens > Create New Token. The token has full access.",
+    "nativeScreens": false
+  },
+  {
+    "id": "flaresolverr",
+    "name": "FlareSolverr",
+    "category": "Media automation",
+    "ports": [
+      8191
     ],
     "https": false,
     "healthPath": "/health",
@@ -507,6 +628,23 @@
     "nativeScreens": false
   },
   {
+    "id": "gitlab",
+    "name": "GitLab",
+    "category": "Other",
+    "ports": [
+      80,
+      443,
+      8929
+    ],
+    "https": false,
+    "healthPath": "/users/sign_in",
+    "auth": "header",
+    "secretLabel": "Personal access token",
+    "authHeader": "PRIVATE-TOKEN",
+    "where": "In GitLab: Edit profile > Access tokens > Add new token, with only the read_api scope.",
+    "nativeScreens": false
+  },
+  {
     "id": "glances",
     "name": "Glances",
     "category": "Monitoring",
@@ -516,6 +654,22 @@
     "https": false,
     "healthPath": "/api/4/uptime",
     "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "gotify",
+    "name": "Gotify",
+    "category": "Other",
+    "ports": [
+      80,
+      443
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "header",
+    "secretLabel": "Client token",
+    "authHeader": "X-Gotify-Key",
+    "where": "In Gotify: Clients > Create client, then copy its token. Do not use an application token.",
     "nativeScreens": false
   },
   {
@@ -533,6 +687,22 @@
     "nativeScreens": false
   },
   {
+    "id": "grocy",
+    "name": "Grocy",
+    "category": "Other",
+    "ports": [
+      9283,
+      80
+    ],
+    "https": false,
+    "healthPath": "/login",
+    "auth": "header",
+    "secretLabel": "API key",
+    "authHeader": "GROCY-API-KEY",
+    "where": "In Grocy, open the wrench menu > Manage API keys > Add. The key has full access.",
+    "nativeScreens": false
+  },
+  {
     "id": "headscale",
     "name": "Headscale",
     "category": "Network and DNS",
@@ -544,6 +714,75 @@
     "auth": "bearer",
     "secretLabel": "API key",
     "where": "Run: headscale apikeys create",
+    "nativeScreens": false
+  },
+  {
+    "id": "healthchecks",
+    "name": "Healthchecks",
+    "category": "Monitoring",
+    "ports": [
+      8000
+    ],
+    "https": false,
+    "healthPath": "/api/v3/status/",
+    "auth": "apiKeyHeader",
+    "secretLabel": "Read-only API key",
+    "where": "In Healthchecks, open your project > Settings > API Access and create the read-only key.",
+    "nativeScreens": false
+  },
+  {
+    "id": "homebox",
+    "name": "Homebox",
+    "category": "Other",
+    "ports": [
+      7745,
+      3100
+    ],
+    "https": false,
+    "healthPath": "/api/v1/status",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "In Homebox, open your profile > Create API Key. Keys expire after 30 days unless you set a date.",
+    "nativeScreens": false
+  },
+  {
+    "id": "homebridge",
+    "name": "Homebridge",
+    "category": "Smart home",
+    "ports": [
+      8581
+    ],
+    "https": false,
+    "healthPath": "/api/auth/settings",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "karakeep",
+    "name": "Karakeep",
+    "category": "Other",
+    "ports": [
+      3000
+    ],
+    "https": false,
+    "healthPath": "/api/health",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "In Karakeep: Settings > API Keys > New API Key. Choose Limited scopes with Read on User account.",
+    "nativeScreens": false
+  },
+  {
+    "id": "kavita",
+    "name": "Kavita",
+    "category": "Media",
+    "ports": [
+      5000
+    ],
+    "https": false,
+    "healthPath": "/api/health",
+    "auth": "apiKeyHeader",
+    "secretLabel": "Auth key",
+    "where": "In Kavita, open your account settings > Manage Authorization Keys > New. The totals need an administrator account.",
     "nativeScreens": false
   },
   {
@@ -574,6 +813,20 @@
     "authHeader": "Authorization",
     "authPrefix": "Token ",
     "where": "Settings > Integrations > REST API.",
+    "nativeScreens": false
+  },
+  {
+    "id": "linkwarden",
+    "name": "Linkwarden",
+    "category": "Other",
+    "ports": [
+      3000
+    ],
+    "https": false,
+    "healthPath": "/api/v1/logins",
+    "auth": "bearer",
+    "secretLabel": "Access token",
+    "where": "In Linkwarden: Settings > Access Tokens > New Access Token. The token has full access to your account.",
     "nativeScreens": false
   },
   {
@@ -651,6 +904,22 @@
     "https": false,
     "healthPath": "/",
     "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "ntfy",
+    "name": "ntfy",
+    "category": "Other",
+    "ports": [
+      80,
+      443,
+      2586
+    ],
+    "https": false,
+    "healthPath": "/v1/health",
+    "auth": "bearer",
+    "secretLabel": "Access token",
+    "where": "Only needed to show the version: in ntfy, Account > Access tokens, with an admin account. You can leave it empty.",
     "nativeScreens": false
   },
   {
@@ -733,6 +1002,22 @@
     "nativeScreens": false
   },
   {
+    "id": "speedtest-tracker",
+    "name": "Speedtest Tracker",
+    "category": "Monitoring",
+    "ports": [
+      8080,
+      80,
+      8443
+    ],
+    "https": false,
+    "healthPath": "/api/healthcheck",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "In Speedtest Tracker: API Tokens > create a token with Read results. Add Run speedtest only if you want the button.",
+    "nativeScreens": false
+  },
+  {
     "id": "syncthing",
     "name": "Syncthing",
     "category": "Files",
@@ -747,6 +1032,21 @@
     "nativeScreens": false
   },
   {
+    "id": "tandoor",
+    "name": "Tandoor Recipes",
+    "category": "Other",
+    "ports": [
+      80,
+      8080
+    ],
+    "https": false,
+    "healthPath": "/accounts/login/",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "In Tandoor: Settings > API, create a token with the scope \"read\".",
+    "nativeScreens": false
+  },
+  {
     "id": "tautulli",
     "name": "Tautulli",
     "category": "Media",
@@ -758,6 +1058,35 @@
     "auth": "apiKeyQuery",
     "secretLabel": "API key",
     "where": "Settings > Web Interface > API (turn on Enable API).",
+    "nativeScreens": false
+  },
+  {
+    "id": "tdarr",
+    "name": "Tdarr",
+    "category": "Media automation",
+    "ports": [
+      8265
+    ],
+    "https": false,
+    "healthPath": "/api/v2/status",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "In Tdarr: Tools > API Keys. You can leave this empty if you turned sign-in off.",
+    "nativeScreens": false
+  },
+  {
+    "id": "technitium",
+    "name": "Technitium DNS",
+    "category": "Network and DNS",
+    "ports": [
+      5380,
+      53443
+    ],
+    "https": false,
+    "healthPath": "/api/status",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "In Technitium, open your user menu > Create API Token. Use a user who can only view the dashboard; pausing blocking also needs the Settings modify permission.",
     "nativeScreens": false
   },
   {
@@ -796,6 +1125,47 @@
     ],
     "https": false,
     "healthPath": "/alive",
+    "auth": "none",
+    "nativeScreens": false
+  },
+  {
+    "id": "vikunja",
+    "name": "Vikunja",
+    "category": "Other",
+    "ports": [
+      3456
+    ],
+    "https": false,
+    "healthPath": "/health",
+    "auth": "bearer",
+    "secretLabel": "API token",
+    "where": "In Vikunja: Settings > API Tokens > Create a token, with only the \"read all\" permission for tasks.",
+    "nativeScreens": false
+  },
+  {
+    "id": "wg-easy",
+    "name": "WG-Easy",
+    "category": "Network and DNS",
+    "ports": [
+      51821
+    ],
+    "https": false,
+    "healthPath": "/login",
+    "auth": "basic",
+    "secretLabel": "API key",
+    "usernameLabel": "User name",
+    "where": "Your WG-Easy user name and password. This does not work for accounts with two-factor sign-in.",
+    "nativeScreens": false
+  },
+  {
+    "id": "zigbee2mqtt",
+    "name": "Zigbee2MQTT",
+    "category": "Smart home",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/",
     "auth": "none",
     "nativeScreens": false
   }

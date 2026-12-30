@@ -97,6 +97,14 @@ An app with actions is level 3 (it can change things); without, level 2 (read on
 - [linkding](../app/assets/integrations/linkding.json): bookmarks, archived, tags.
 - [changedetection.io](../app/assets/integrations/changedetection.json): watches, ones with errors, check everything now.
 - Added for 1.0: Gitea and Forgejo (new notifications), TrueNAS (uptime, memory, alerts), authentik (users, applications), Frigate (cameras, uptime), Gatus (endpoints), Komga (libraries, series, books), Mealie (recipes), BookStack (books, pages), Scrutiny (drives), Miniflux (unread, feeds), Headscale (nodes, users), Pterodactyl (game servers), and status with web UI for Deluge, Vaultwarden, Nginx Proxy Manager, Authelia, Node-RED, File Browser, Dockge, n8n and Open WebUI.
+- Media: [Kavita](../app/assets/integrations/kavita.json) (series, volumes, files, size), [Calibre-Web](../app/assets/integrations/calibre-web.json) (books, authors, series, categories), [Tdarr](../app/assets/integrations/tdarr.json) (nodes), and status for [FlareSolverr](../app/assets/integrations/flaresolverr.json).
+- Network: [Technitium DNS](../app/assets/integrations/technitium.json) (queries, blocked, clients, pause blocking), [CrowdSec](../app/assets/integrations/crowdsec.json) (local bans), [WG-Easy](../app/assets/integrations/wg-easy.json) (clients).
+- Monitoring: [Healthchecks](../app/assets/integrations/healthchecks.json) (checks), [Speedtest Tracker](../app/assets/integrations/speedtest-tracker.json) (download, upload, ping, run a test).
+- Containers and code: [Coolify](../app/assets/integrations/coolify.json) (resources, servers, projects, deploying now), [Cup](../app/assets/integrations/cup.json) (image updates), [GitLab](../app/assets/integrations/gitlab.json) (open issues, to-dos, merge requests), and status with web UI for [Dozzle](../app/assets/integrations/dozzle.json).
+- Notifications: [ntfy](../app/assets/integrations/ntfy.json) (messages sent), [Gotify](../app/assets/integrations/gotify.json) (messages, applications, clients).
+- Tasks and bookmarks: [Vikunja](../app/assets/integrations/vikunja.json) (open and overdue tasks), [Karakeep](../app/assets/integrations/karakeep.json) (bookmarks, favorites, lists, tags), [Linkwarden](../app/assets/integrations/linkwarden.json) (collections, tags, pinned).
+- Home and money: [Firefly III](../app/assets/integrations/firefly.json) (transactions, accounts, subscriptions, budgets), [Grocy](../app/assets/integrations/grocy.json) (expired, due soon, running low, tasks), [Tandoor Recipes](../app/assets/integrations/tandoor.json) (recipes, foods, keywords), [Homebox](../app/assets/integrations/homebox.json) (items, locations, value, warranties), and status with web UI for [Actual Budget](../app/assets/integrations/actual.json).
+- Smart home: [ESPHome](../app/assets/integrations/esphome.json) (devices, new devices), and status with web UI for [Zigbee2MQTT](../app/assets/integrations/zigbee2mqtt.json) and [Homebridge](../app/assets/integrations/homebridge.json).
 
 A file with no `stats` is fine when discovery can find the app (`fingerprints`): it still shows up or down and opens the web UI.
 
@@ -104,4 +112,4 @@ A file with no `stats` is fine when discovery can find the app (`fingerprints`):
 
 Files people share for everyone live in [`community/`](../community) and are added from the app (Settings > Integrations > Browse community apps). See [community/README.md](../community/README.md).
 
-`app/test/integrations/declared_test.dart` checks every shipped file loads. Add a test with a recorded answer from the real app when you add one.
+`app/test/integrations/declared_test.dart` checks every shipped file loads. Add a recorded answer from the real app in `app/test/integrations/recorded/` when you add one with stats.

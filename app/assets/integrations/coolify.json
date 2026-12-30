@@ -1,0 +1,19 @@
+{
+  "id": "coolify",
+  "name": "Coolify",
+  "category": "containers",
+  "ports": [8000],
+  "fingerprints": [{"title": "Coolify"}],
+  "health": "/api/health",
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Coolify, turn on API access in Settings, then create a token with only the read permission in Security > API Tokens."
+  },
+  "stats": [
+    {"label": "Resources", "path": "/api/v1/resources", "field": "length"},
+    {"label": "Servers", "path": "/api/v1/servers", "field": "length"},
+    {"label": "Projects", "path": "/api/v1/projects", "field": "length"},
+    {"label": "Deploying now", "path": "/api/v1/deployments", "field": "length"}
+  ]
+}

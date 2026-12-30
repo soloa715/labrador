@@ -1,0 +1,19 @@
+{
+  "id": "linkwarden",
+  "name": "Linkwarden",
+  "category": "other",
+  "ports": [3000],
+  "fingerprints": [{"title": "Linkwarden"}],
+  "health": "/api/v1/logins",
+  "version": {"path": "/api/v1/config", "field": "response.INSTANCE_VERSION"},
+  "auth": {
+    "type": "bearer",
+    "label": "Access token",
+    "hint": "In Linkwarden: Settings > Access Tokens > New Access Token. The token has full access to your account."
+  },
+  "stats": [
+    {"label": "Collections", "path": "/api/v1/collections", "field": "response.length"},
+    {"label": "Tags", "path": "/api/v2/dashboard", "field": "data.numberOfTags"},
+    {"label": "Pinned", "path": "/api/v2/dashboard", "field": "data.numberOfPinnedLinks"}
+  ]
+}

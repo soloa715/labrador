@@ -1,0 +1,21 @@
+{
+  "id": "speedtest-tracker",
+  "name": "Speedtest Tracker",
+  "category": "monitoring",
+  "ports": [8080, 80, 8443],
+  "fingerprints": [{"path": "/api/healthcheck", "contains": "Speedtest Tracker is running"}],
+  "health": "/api/healthcheck",
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Speedtest Tracker: API Tokens > create a token with Read results. Add Run speedtest only if you want the button."
+  },
+  "stats": [
+    {"label": "Download", "path": "/api/v1/results/latest", "field": "data.download_bits_human", "format": "text"},
+    {"label": "Upload", "path": "/api/v1/results/latest", "field": "data.upload_bits_human", "format": "text"},
+    {"label": "Ping (ms)", "path": "/api/v1/results/latest", "field": "data.ping"}
+  ],
+  "actions": [
+    {"label": "Run a speed test", "path": "/api/v1/speedtests/run", "confirm": "Run a speed test now? It uses your full connection for about a minute."}
+  ]
+}

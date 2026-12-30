@@ -1,0 +1,24 @@
+{
+  "app": "Cup (image latest)",
+  "source": "container",
+  "answers": {
+    "/api/v3/json": {
+      "last_updated": "2026-12-30T21:50:52Z",
+      "metrics": {
+        "major_updates": 0,
+        "minor_updates": 0,
+        "monitored_images": 30,
+        "other_updates": 0,
+        "patch_updates": 0,
+        "up_to_date": 0,
+        "updates_available": 0
+      }
+    }
+  },
+  "values": [
+    "Updates=0",
+    "Major=0",
+    "Up to date=0",
+    "Images=30"
+  ]
+}

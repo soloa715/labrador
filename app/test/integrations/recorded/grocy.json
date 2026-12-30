@@ -1,0 +1,18 @@
+{
+  "app": "Grocy 4.7.1",
+  "source": "container",
+  "answers": {
+    "/api/stock/volatile": {
+      "due_products": [],
+      "expired_products": [],
+      "missing_products": []
+    },
+    "/api/tasks": []
+  },
+  "values": [
+    "Expired=0",
+    "Due soon=0",
+    "Running low=0",
+    "Tasks=0"
+  ]
+}

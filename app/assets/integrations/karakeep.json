@@ -1,0 +1,19 @@
+{
+  "id": "karakeep",
+  "name": "Karakeep",
+  "category": "other",
+  "ports": [3000],
+  "fingerprints": [{"title": "Karakeep"}],
+  "health": "/api/health",
+  "version": {"path": "/api/version", "field": "version"},
+  "auth": {
+    "type": "bearer",
+    "hint": "In Karakeep: Settings > API Keys > New API Key. Choose Limited scopes with Read on User account."
+  },
+  "stats": [
+    {"label": "Bookmarks", "path": "/api/v1/users/me/stats", "field": "numBookmarks"},
+    {"label": "Favorites", "path": "/api/v1/users/me/stats", "field": "numFavorites"},
+    {"label": "Lists", "path": "/api/v1/users/me/stats", "field": "numLists"},
+    {"label": "Tags", "path": "/api/v1/users/me/stats", "field": "numTags"}
+  ]
+}

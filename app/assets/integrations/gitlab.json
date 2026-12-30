@@ -1,0 +1,20 @@
+{
+  "id": "gitlab",
+  "name": "GitLab",
+  "category": "other",
+  "ports": [80, 443, 8929],
+  "fingerprints": [{"path": "/users/sign_in", "contains": "content=\"GitLab\""}],
+  "health": "/users/sign_in",
+  "version": {"path": "/api/v4/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "PRIVATE-TOKEN",
+    "label": "Personal access token",
+    "hint": "In GitLab: Edit profile > Access tokens > Add new token, with only the read_api scope."
+  },
+  "stats": [
+    {"label": "Open issues", "path": "/api/v4/issues_statistics?scope=all", "field": "statistics.counts.opened"},
+    {"label": "To-dos (up to 100)", "path": "/api/v4/todos?per_page=100", "field": "length"},
+    {"label": "Open merge requests (up to 100)", "path": "/api/v4/merge_requests?state=opened&scope=all&per_page=100", "field": "length"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "actual",
+  "name": "Actual Budget",
+  "category": "other",
+  "ports": [5006],
+  "fingerprints": [{"path": "/info", "contains": "@actual-app/sync-server"}],
+  "health": "/health",
+  "version": {"path": "/info", "field": "build.version"}
+}

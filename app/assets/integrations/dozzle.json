@@ -1,0 +1,8 @@
+{
+  "id": "dozzle",
+  "name": "Dozzle",
+  "category": "containers",
+  "ports": [8080],
+  "fingerprints": [{"title": "Dozzle"}],
+  "health": "/healthcheck"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "wg-easy",
+  "name": "WG-Easy",
+  "category": "network",
+  "ports": [51821],
+  "fingerprints": [{"path": "/login", "contains": "github.com/wg-easy/wg-easy"}],
+  "health": "/login",
+  "auth": {
+    "type": "basic",
+    "hint": "Your WG-Easy user name and password. This does not work for accounts with two-factor sign-in."
+  },
+  "stats": [
+    {"label": "Clients", "path": "/api/client", "field": "length"}
+  ]
+}

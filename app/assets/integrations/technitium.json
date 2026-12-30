@@ -1,0 +1,22 @@
+{
+  "id": "technitium",
+  "name": "Technitium DNS",
+  "category": "network",
+  "ports": [5380, 53443],
+  "fingerprints": [{"title": "Technitium DNS Server"}],
+  "health": "/api/status",
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Technitium, open your user menu > Create API Token. Use a user who can only view the dashboard; pausing blocking also needs the Settings modify permission."
+  },
+  "stats": [
+    {"label": "Queries today", "path": "/api/dashboard/stats/get?type=LastDay&utc=true", "field": "response.stats.totalQueries"},
+    {"label": "Blocked today", "path": "/api/dashboard/stats/get?type=LastDay&utc=true", "field": "response.stats.totalBlocked"},
+    {"label": "Clients", "path": "/api/dashboard/stats/get?type=LastDay&utc=true", "field": "response.stats.totalClients"},
+    {"label": "Failed", "path": "/api/dashboard/stats/get?type=LastDay&utc=true", "field": "response.stats.totalServerFailure"}
+  ],
+  "actions": [
+    {"label": "Pause blocking for 5 minutes", "path": "/api/settings/temporaryDisableBlocking?minutes=5", "confirm": "Pause ad blocking for 5 minutes for everyone on this network?"}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "app": "Technitium DNS 15.6.2",
+  "source": "container",
+  "answers": {
+    "/api/dashboard/stats/get?type=LastDay&utc=true": {
+      "response": {
+        "stats": {
+          "totalQueries": 0,
+          "totalNoError": 0,
+          "totalServerFailure": 0,
+          "totalNxDomain": 0,
+          "totalRefused": 0,
+          "totalBlocked": 0,
+          "totalClients": 0
+        }
+      },
+      "server": "0cfedf4bfe1b",
+      "status": "ok"
+    }
+  },
+  "values": [
+    "Queries today=0",
+    "Blocked today=0",
+    "Clients=0",
+    "Failed=0"
+  ]
+}

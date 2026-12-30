@@ -1,0 +1,8 @@
+{
+  "id": "zigbee2mqtt",
+  "name": "Zigbee2MQTT",
+  "category": "smartHome",
+  "ports": [8080],
+  "fingerprints": [{"title": "Zigbee2MQTT"}],
+  "health": "/"
+}
