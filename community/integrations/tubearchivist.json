@@ -1,0 +1,23 @@
+{
+  "id": "tubearchivist",
+  "name": "Tube Archivist",
+  "category": "media",
+  "description": "Your own searchable YouTube archive.",
+  "ports": [8000],
+  "fingerprints": [{"title": "TubeArchivist"}],
+  "health": "/api/health/",
+  "version": {"path": "/api/ping/", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "label": "API token",
+    "hint": "Settings > Application > Integrations > API token. There are no read-only tokens. Tube Archivist only answers at addresses listed in its TA_HOST setting, so add the one Labrador uses."
+  },
+  "stats": [
+    {"label": "Videos", "path": "/api/stats/video/", "field": "doc_count"},
+    {"label": "Channels", "path": "/api/stats/channel/", "field": "doc_count"},
+    {"label": "Waiting to download", "path": "/api/stats/download/", "field": "pending"},
+    {"label": "Size", "path": "/api/stats/video/", "field": "media_size", "format": "bytes"}
+  ]
+}

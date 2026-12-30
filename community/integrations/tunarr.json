@@ -1,0 +1,14 @@
+{
+  "id": "tunarr",
+  "name": "Tunarr",
+  "category": "media",
+  "description": "Live TV channels from Plex, Jellyfin and Emby.",
+  "ports": [8000],
+  "fingerprints": [{"title": "Tunarr"}],
+  "health": "/api/version",
+  "version": {"path": "/api/version", "field": "tunarr"},
+  "stats": [
+    {"label": "Channels streaming", "path": "/api/sessions", "field": "length"},
+    {"label": "Channels", "path": "/api/channels", "field": "length"}
+  ]
+}

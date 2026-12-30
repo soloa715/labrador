@@ -1,0 +1,19 @@
+{
+  "id": "wizarr",
+  "name": "Wizarr",
+  "category": "media",
+  "description": "Invitations for Plex, Jellyfin, Emby and more.",
+  "ports": [5690],
+  "fingerprints": [{"path": "/static/manifest.json", "contains": "\"name\": \"Wizarr\"", "in": "body"}, {"title": "Wizarr"}],
+  "health": "/health",
+  "version": {"path": "/api/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "Settings > API Keys > Create API Key. The key is shown once. Wizarr has no read-only keys."
+  },
+  "stats": [
+    {"label": "Users", "path": "/api/status", "field": "users"},
+    {"label": "Open invitations", "path": "/api/status", "field": "pending"},
+    {"label": "Expired invitations", "path": "/api/status", "field": "expired"}
+  ]
+}

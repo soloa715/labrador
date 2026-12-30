@@ -1,0 +1,9 @@
+{
+  "id": "pinchflat",
+  "name": "Pinchflat",
+  "category": "downloads",
+  "description": "Downloads YouTube channels and playlists.",
+  "ports": [8945],
+  "fingerprints": [{"title": "Pinchflat"}],
+  "health": "/healthcheck"
+}
