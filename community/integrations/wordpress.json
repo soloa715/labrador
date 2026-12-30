@@ -1,0 +1,18 @@
+{
+  "id": "wordpress",
+  "name": "WordPress",
+  "category": "other",
+  "description": "Runs websites and blogs.",
+  "ports": [80, 443, 8080],
+  "fingerprints": [{"path": "/", "contains": "https://api.w.org/", "in": "headers"}],
+  "health": "/?rest_route=/",
+  "auth": {
+    "type": "basic",
+    "label": "Application password",
+    "hint": "In WordPress: Users > Profile > Application Passwords. This needs HTTPS. Use an Editor account. Each number stops at 100."
+  },
+  "stats": [
+    {"label": "Comments to review", "path": "/?rest_route=/wp/v2/comments&status=hold&per_page=100&_fields=id", "field": "length"},
+    {"label": "Drafts", "path": "/?rest_route=/wp/v2/posts&status=draft&per_page=100&_fields=id", "field": "length"}
+  ]
+}

@@ -59,14 +59,52 @@ abstract interface class Transport {
   Future<ApiResponse> send(ApiRequest r);
 }
 
+/// A transport that can also open WebSockets (not through a Labrador
+/// server, which only relays requests).
+abstract interface class SocketTransport implements Transport {
+  Future<WebSocket> connect(
+    Uri url, {
+    Map<String, String> headers,
+    bool trustSelfSigned,
+  });
+}
+
 /// The real transport: a dart:io [HttpClient] from labrador-core, so
 /// tailnet names, WireGuard addresses and public URLs all work.
-class HttpTransport implements Transport {
+class HttpTransport implements SocketTransport {
   HttpTransport(this.clients);
   final HttpClient Function({SecurityContext? context}) clients;
 
   /// Largest body read. Libraries of a few thousand items fit easily.
   static const maxBytes = 64 * 1024 * 1024;
+
+  @override
+  Future<WebSocket> connect(
+    Uri url, {
+    Map<String, String> headers = const {},
+    bool trustSelfSigned = false,
+  }) async {
+    final client = clients();
+    if (trustSelfSigned) client.badCertificateCallback = (_, _, _) => true;
+    client.connectionTimeout = const Duration(seconds: 15);
+    try {
+      return await WebSocket.connect(
+        '$url',
+        headers: headers,
+        customClient: client,
+      ).timeout(const Duration(seconds: 15));
+    } on Exception catch (e) {
+      throw ApiException(
+        0,
+        e is HandshakeException
+            ? 'Untrusted certificate at ${url.host}'
+            : 'Couldn\'t connect to ${url.host}',
+      );
+    } finally {
+      // Leaves the open socket alone; only idle connections go.
+      client.close();
+    }
+  }
 
   @override
   Future<ApiResponse> send(ApiRequest r) async {
@@ -142,6 +180,15 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// Where a service's device token is kept.
+class DeviceToken {
+  const DeviceToken({required this.read, required this.write});
+  final Future<String?> Function() read;
+  final Future<void> Function(String token) write;
+
+  static String keyFor(String serviceId) => 'service/$serviceId/device';
+}
+
 /// A service's API, at the address that last answered, with its
 /// credential. Every integration talks to its service through this.
 class ServiceApi {
@@ -154,6 +201,7 @@ class ServiceApi {
     this.username,
     this.secret,
     this.context,
+    this.device,
   });
 
   /// Base URL, e.g. `http://nas:8989`.
@@ -174,6 +222,11 @@ class ServiceApi {
 
   /// Client certificate for a gated public URL (AccessGate).
   final SecurityContext? context;
+
+  /// Keeps what a service hands out to recognise this device again
+  /// (Synology, after a one-time code). Lives in the keychain; null for
+  /// services used through a Labrador server.
+  final DeviceToken? device;
 
   /// Per-API scratch space for a client's session (cookies, tokens). Lives
   /// as long as this API object: until the address or key changes.
@@ -215,6 +268,29 @@ class ServiceApi {
       _call('PATCH', path, body: body);
   Future<Object?> delete(String path, {Map<String, Object?>? query}) =>
       _call('DELETE', path, query: query);
+
+  /// Runs a GraphQL [document] and returns its `data`. GraphQL reports
+  /// errors with status 200, so those become an [ApiException] here.
+  Future<Map<String, Object?>> graphql(
+    String path,
+    String document, [
+    Map<String, Object?> variables = const {},
+  ]) async {
+    final r = (await post(
+      path,
+      body: {
+        'query': document,
+        if (variables.isNotEmpty) 'variables': variables,
+      },
+    )).asMap;
+    final errors = r.list('errors');
+    if (errors.isNotEmpty) {
+      final m = errors.first.asMap.str('message', 'The query failed');
+      // Scryer names the kind of error first: "validation: ...".
+      throw ApiException(200, m.replaceFirst(RegExp(r'^[a-z_]+: '), ''));
+    }
+    return r.obj('data');
+  }
 
   /// POSTs a URL-encoded form (qBittorrent).
   Future<Object?> postForm(
@@ -323,8 +399,17 @@ class ServiceApi {
     try {
       final j = jsonDecode(r.body);
       if (j is Map) {
-        msg = (j['message'] ?? j['Message'] ?? j['title'] ?? j['error'])
-            ?.toString();
+        final errors = j['errors'];
+        msg =
+            (j['message'] ??
+                    j['Message'] ??
+                    j['title'] ??
+                    j['error'] ??
+                    // Pterodactyl: {errors: [{code, status, detail}]}
+                    (errors is List && errors.firstOrNull is Map
+                        ? (errors.first as Map)['detail']
+                        : null))
+                ?.toString();
       } else if (j is List && j.isNotEmpty && j.first is Map) {
         // arr validation errors: [{propertyName, errorMessage}]
         msg = (j.first as Map)['errorMessage']?.toString();

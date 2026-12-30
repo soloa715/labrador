@@ -1,0 +1,18 @@
+{
+  "id": "victoriametrics",
+  "name": "VictoriaMetrics",
+  "category": "monitoring",
+  "description": "Stores metrics for your dashboards.",
+  "ports": [8428],
+  "fingerprints": [{"contains": "Single-node VictoriaMetrics", "path": "/"}],
+  "health": "/health",
+  "auth": {
+    "type": "basic",
+    "hint": "Only needed if VictoriaMetrics runs with -httpAuth.username and -httpAuth.password."
+  },
+  "stats": [
+    {"label": "Series today", "path": "/api/v1/status/tsdb", "field": "data.totalSeries"},
+    {"label": "Scrape targets", "path": "/api/v1/targets?state=active", "field": "data.activeTargets.length"},
+    {"label": "Queries running", "path": "/api/v1/status/active_queries", "field": "data.length"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "homebox",
+  "name": "Homebox",
+  "category": "other",
+  "ports": [7745, 3100],
+  "fingerprints": [{"path": "/api/v1/status", "contains": "\"title\":\"Homebox\""}],
+  "health": "/api/v1/status",
+  "version": {"path": "/api/v1/status", "field": "build.version"},
+  "auth": {
+    "type": "bearer",
+    "hint": "In Homebox, open your profile > Create API Key. Keys expire after 30 days unless you set a date."
+  },
+  "stats": [
+    {"label": "Items", "path": "/api/v1/groups/statistics", "field": "totalItems"},
+    {"label": "Locations", "path": "/api/v1/groups/statistics", "field": "totalLocations"},
+    {"label": "Total value", "path": "/api/v1/groups/statistics", "field": "totalItemPrice"},
+    {"label": "With warranty", "path": "/api/v1/groups/statistics", "field": "totalWithWarranty"}
+  ]
+}

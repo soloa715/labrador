@@ -1,0 +1,21 @@
+{
+  "id": "babybuddy",
+  "name": "Baby Buddy",
+  "category": "other",
+  "description": "Logs a baby's sleep, feeds and nappies.",
+  "ports": [8000],
+  "fingerprints": [{"title": "Baby Buddy"}],
+  "health": "/login/",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "hint": "In Baby Buddy, open the user menu > Settings and copy the API key. For read-only access, use a user marked read only."
+  },
+  "stats": [
+    {"label": "Timers running", "path": "/api/timers/?active=true&limit=1", "field": "count"},
+    {"label": "Feedings", "path": "/api/feedings/?limit=1", "field": "count"},
+    {"label": "Changes", "path": "/api/changes/?limit=1", "field": "count"},
+    {"label": "Sleeps", "path": "/api/sleep/?limit=1", "field": "count"}
+  ]
+}

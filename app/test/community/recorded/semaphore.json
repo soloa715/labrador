@@ -1,0 +1,10 @@
+{
+  "app": "Semaphore UI 2.20.26",
+  "source": "container",
+  "answers": {
+    "/api/projects": []
+  },
+  "values": [
+    "Projects=0"
+  ]
+}

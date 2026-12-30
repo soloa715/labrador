@@ -1,0 +1,14 @@
+{
+  "id": "hedgedoc",
+  "name": "HedgeDoc",
+  "category": "other",
+  "description": "Markdown notes written together, live.",
+  "ports": [3000],
+  "fingerprints": [{"title": "HedgeDoc"}],
+  "health": "/_health",
+  "stats": [
+    {"label": "Notes", "path": "/status", "field": "notesCount"},
+    {"label": "Online now", "path": "/status", "field": "distinctOnlineUsers"},
+    {"label": "Users", "path": "/status", "field": "registeredUsers"}
+  ]
+}

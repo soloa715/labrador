@@ -1,0 +1,18 @@
+{
+  "id": "domoticz",
+  "name": "Domoticz",
+  "category": "smartHome",
+  "description": "A light home automation server.",
+  "ports": [8080],
+  "fingerprints": [{"title": "Domoticz"}],
+  "health": "/json.htm?type=command&param=getversion",
+  "version": {"path": "/json.htm?type=command&param=getversion", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "basic",
+    "hint": "Use a Domoticz user with Viewer rights. On plain http, also allow basic sign-in over HTTP in Settings > Security."
+  },
+  "stats": [
+    {"label": "Devices", "path": "/json.htm?type=command&param=getdevices&used=true", "field": "result.length"},
+    {"label": "Scenes", "path": "/json.htm?type=command&param=getscenes", "field": "result.length"}
+  ]
+}

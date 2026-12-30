@@ -1,0 +1,20 @@
+{
+  "id": "harbor",
+  "name": "Harbor",
+  "category": "containers",
+  "description": "A private registry for container images.",
+  "ports": [443, 80],
+  "https": true,
+  "fingerprints": [{"title": "Harbor"}],
+  "health": "/api/v2.0/ping",
+  "version": {"path": "/api/v2.0/systeminfo", "field": "harbor_version", "needsAuth": true},
+  "auth": {
+    "type": "basic",
+    "hint": "Use a Harbor user name and password. The totals are only shown to a system administrator."
+  },
+  "stats": [
+    {"label": "Projects", "path": "/api/v2.0/statistics", "field": "total_project_count"},
+    {"label": "Repositories", "path": "/api/v2.0/statistics", "field": "total_repo_count"},
+    {"label": "Storage used", "path": "/api/v2.0/statistics", "field": "total_storage_consumption", "format": "bytes"}
+  ]
+}

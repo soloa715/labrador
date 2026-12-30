@@ -1,0 +1,22 @@
+{
+  "app": "Linkwarden 2.18.0",
+  "source": "container",
+  "answers": {
+    "/api/v1/collections": {
+      "response": []
+    },
+    "/api/v2/dashboard": {
+      "data": {
+        "numberOfPinnedLinks": 0,
+        "numberOfTags": 0
+      },
+      "message": "Dashboard data fetched successfully.",
+      "success": true
+    }
+  },
+  "values": [
+    "Collections=0",
+    "Tags=0",
+    "Pinned=0"
+  ]
+}

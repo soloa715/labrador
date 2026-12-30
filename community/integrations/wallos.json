@@ -1,0 +1,19 @@
+{
+  "id": "wallos",
+  "name": "Wallos",
+  "category": "other",
+  "description": "Tracks your subscriptions and what they cost.",
+  "ports": [8282, 80],
+  "fingerprints": [{"title": "Wallos"}],
+  "health": "/health.php",
+  "auth": {
+    "type": "query",
+    "query": "api_key",
+    "hint": "In Wallos: Profile > API Key. The key has full access."
+  },
+  "stats": [
+    {"label": "Subscriptions", "path": "/api/subscriptions/get_subscriptions.php", "field": "subscriptions.length"},
+    {"label": "Due this period", "path": "/api/subscriptions/get_period_budget.php", "field": "amount_needed_this_period"},
+    {"label": "Currency", "path": "/api/subscriptions/get_period_budget.php", "field": "currency_code", "format": "text"}
+  ]
+}

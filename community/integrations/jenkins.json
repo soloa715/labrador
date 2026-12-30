@@ -1,0 +1,19 @@
+{
+  "id": "jenkins",
+  "name": "Jenkins",
+  "category": "other",
+  "description": "Runs build, test and deploy jobs.",
+  "ports": [8080],
+  "fingerprints": [{"path": "/", "contains": "x-jenkins:", "in": "headers"}],
+  "health": "/login",
+  "auth": {
+    "type": "basic",
+    "label": "API token",
+    "hint": "In Jenkins, open your user > Security > API Token > Add new token. Use a user who can only read."
+  },
+  "stats": [
+    {"label": "Builds running", "path": "/computer/api/json?tree=busyExecutors", "field": "busyExecutors"},
+    {"label": "Builds waiting", "path": "/queue/api/json?tree=items%5Bid%5D", "field": "items.length"},
+    {"label": "Jobs", "path": "/api/json?tree=jobs%5Bname%5D", "field": "jobs.length"}
+  ]
+}

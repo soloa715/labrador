@@ -1,0 +1,12 @@
+{
+  "app": "Traccar 6.18.1",
+  "source": "container",
+  "answers": {
+    "/api/devices": [],
+    "/api/geofences": []
+  },
+  "values": [
+    "Devices=0",
+    "Geofences=0"
+  ]
+}

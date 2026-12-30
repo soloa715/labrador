@@ -1,0 +1,9 @@
+{
+  "id": "flame",
+  "name": "Flame",
+  "category": "other",
+  "description": "A start page with apps and bookmarks.",
+  "ports": [5005],
+  "fingerprints": [{"title": "Flame"}],
+  "health": "/api/config"
+}

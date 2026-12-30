@@ -1,0 +1,9 @@
+{
+  "id": "homepage",
+  "name": "Homepage",
+  "category": "other",
+  "description": "A start page for your services.",
+  "ports": [3000],
+  "fingerprints": [{"path": "/site.webmanifest", "contains": "\"name\":\"Homepage\""}],
+  "health": "/api/healthcheck"
+}

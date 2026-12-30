@@ -1,0 +1,13 @@
+{
+  "app": "ntfy 2.41.0",
+  "source": "container",
+  "answers": {
+    "/v1/stats": {
+      "messages": 0,
+      "messages_rate": 0
+    }
+  },
+  "values": [
+    "Messages sent=0"
+  ]
+}

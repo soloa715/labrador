@@ -1,0 +1,10 @@
+{
+  "id": "wallabag",
+  "name": "wallabag",
+  "category": "other",
+  "description": "Saves web pages to read later.",
+  "ports": [80],
+  "fingerprints": [{"path": "/api/info", "contains": "\"appname\":\"wallabag\""}],
+  "health": "/api/info",
+  "version": {"path": "/api/info", "field": "version"}
+}

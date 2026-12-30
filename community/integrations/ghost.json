@@ -1,0 +1,22 @@
+{
+  "id": "ghost",
+  "name": "Ghost",
+  "category": "other",
+  "description": "Publishes blogs and newsletters.",
+  "ports": [2368],
+  "fingerprints": [{"path": "/ghost/api/admin/site/", "contains": "\"site_uuid\""}],
+  "health": "/ghost/api/admin/site/",
+  "version": {"path": "/ghost/api/admin/site/", "field": "site.version"},
+  "auth": {
+    "type": "query",
+    "query": "key",
+    "label": "Content API key",
+    "hint": "In Ghost Admin: Settings > Advanced > Integrations > Add custom integration, then copy the Content API key. It can only read public content."
+  },
+  "stats": [
+    {"label": "Posts", "path": "/ghost/api/content/posts/?limit=1&fields=id", "field": "meta.pagination.total"},
+    {"label": "Pages", "path": "/ghost/api/content/pages/?limit=1&fields=id", "field": "meta.pagination.total"},
+    {"label": "Authors", "path": "/ghost/api/content/authors/?limit=1&fields=id", "field": "meta.pagination.total"},
+    {"label": "Tags", "path": "/ghost/api/content/tags/?limit=1&fields=id", "field": "meta.pagination.total"}
+  ]
+}

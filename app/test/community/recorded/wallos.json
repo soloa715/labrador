@@ -1,0 +1,23 @@
+{
+  "app": "Wallos 6.2.1",
+  "source": "container",
+  "answers": {
+    "/api/subscriptions/get_subscriptions.php": {
+      "success": true,
+      "title": "subscriptions",
+      "subscriptions": []
+    },
+    "/api/subscriptions/get_period_budget.php": {
+      "success": true,
+      "title": "period_budget",
+      "period_budget": 0,
+      "amount_needed_this_period": 0,
+      "currency_code": "EUR"
+    }
+  },
+  "values": [
+    "Subscriptions=0",
+    "Due this period=0",
+    "Currency=EUR"
+  ]
+}

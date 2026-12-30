@@ -1,0 +1,23 @@
+{
+  "app": "Discourse 2027.1.0-latest",
+  "source": "https://github.com/discourse/discourse/blob/f816ef1/lib/statistics.rb",
+  "answers": {
+    "/about.json": {
+      "about": {
+        "stats": {
+          "topics_count": 120,
+          "users_count": 45,
+          "active_users_last_day": 6,
+          "posts_last_day": 14
+        },
+        "version": "2027.1.0-latest"
+      }
+    }
+  },
+  "values": [
+    "Topics=120",
+    "Users=45",
+    "Active today=6",
+    "Posts today=14"
+  ]
+}

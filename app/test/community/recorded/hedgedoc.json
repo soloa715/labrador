@@ -1,0 +1,19 @@
+{
+  "app": "HedgeDoc 1.12.3",
+  "source": "container",
+  "answers": {
+    "/status": {
+      "onlineNotes": 0,
+      "onlineUsers": 0,
+      "distinctOnlineUsers": 0,
+      "notesCount": 0,
+      "registeredUsers": 0,
+      "onlineRegisteredUsers": 0
+    }
+  },
+  "values": [
+    "Notes=0",
+    "Online now=0",
+    "Users=0"
+  ]
+}

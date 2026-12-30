@@ -1,0 +1,20 @@
+{
+  "id": "synapse",
+  "name": "Matrix Synapse",
+  "category": "other",
+  "description": "A server for Matrix chat.",
+  "ports": [8008, 8448],
+  "fingerprints": [{"title": "Synapse is running"}],
+  "health": "/health",
+  "version": {"path": "/_synapse/admin/v1/server_version", "field": "server_version"},
+  "auth": {
+    "type": "bearer",
+    "label": "Access token",
+    "hint": "Sign in to Element with a server admin account, then All settings > Help & About > Access Token. The token has full access and stops working when you sign out."
+  },
+  "stats": [
+    {"label": "Users", "path": "/_synapse/admin/v2/users?limit=1", "field": "total"},
+    {"label": "Rooms", "path": "/_synapse/admin/v1/rooms?limit=1", "field": "total_rooms"},
+    {"label": "Reports", "path": "/_synapse/admin/v1/event_reports?limit=1", "field": "total"}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "app": "InfluxDB 2.10.3",
+  "source": "container",
+  "answers": {
+    "/api/v2/buckets?limit=100": {
+      "buckets": [
+        {
+          "id": "02cc76f23d86c744",
+          "orgID": "39592fefd261c51a",
+          "type": "system"
+        },
+        {
+          "id": "15237e8f0845bc21",
+          "orgID": "39592fefd261c51a",
+          "type": "system"
+        },
+        {
+          "id": "6f63555388412633",
+          "orgID": "39592fefd261c51a",
+          "type": "user"
+        }
+      ]
+    },
+    "/api/v2/tasks?limit=100": {
+      "tasks": []
+    },
+    "/api/v2/dashboards?limit=100": {
+      "dashboards": []
+    }
+  },
+  "values": [
+    "Buckets=3",
+    "Tasks=0",
+    "Dashboards=0"
+  ]
+}

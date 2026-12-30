@@ -1,0 +1,12 @@
+{
+  "app": "AnythingLLM 1.21.0",
+  "source": "container",
+  "answers": {
+    "/api/v1/workspaces": {
+      "workspaces": []
+    }
+  },
+  "values": [
+    "Workspaces=0"
+  ]
+}

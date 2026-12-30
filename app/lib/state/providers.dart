@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:labrador_core/labrador_core.dart';
 
 import '../data/config_store.dart';
+import '../integrations/api.dart' show DeviceToken;
 import '../design/widgets.dart' show Health;
 import '../data/secrets.dart';
 import '../model/gate.dart';
@@ -57,6 +58,7 @@ class ConfigController extends Notifier<AppConfig> {
   Future<void> removeService(String id) async {
     await ref.read(secretsProvider).write('service/$id/credential', null);
     await ref.read(secretsProvider).write(AccessGate.keyFor(id), null);
+    await ref.read(secretsProvider).write(DeviceToken.keyFor(id), null);
     await _set(
       state.copyWith(
         services: state.services.where((s) => s.id != id).toList(),

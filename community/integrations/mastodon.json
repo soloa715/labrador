@@ -1,0 +1,16 @@
+{
+  "id": "mastodon",
+  "name": "Mastodon",
+  "category": "other",
+  "description": "Your own server on the social web.",
+  "ports": [443],
+  "https": true,
+  "fingerprints": [{"path": "/api/v1/instance", "contains": "\"streaming_api\""}],
+  "health": "/health",
+  "version": {"path": "/api/v1/instance", "field": "version"},
+  "stats": [
+    {"label": "Users", "path": "/api/v1/instance", "field": "stats.user_count"},
+    {"label": "Posts", "path": "/api/v1/instance", "field": "stats.status_count"},
+    {"label": "Known servers", "path": "/api/v1/instance", "field": "stats.domain_count"}
+  ]
+}

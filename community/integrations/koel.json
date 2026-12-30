@@ -1,0 +1,9 @@
+{
+  "id": "koel",
+  "name": "Koel",
+  "category": "media",
+  "description": "Streams your own music in the browser.",
+  "ports": [80, 8000],
+  "fingerprints": [{"title": "Koel"}],
+  "health": "/api/ping"
+}

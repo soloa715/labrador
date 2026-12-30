@@ -1,0 +1,13 @@
+{
+  "id": "owncloud",
+  "name": "ownCloud",
+  "category": "files",
+  "description": "Files and sharing, both ownCloud 10 and Infinite Scale.",
+  "ports": [80, 443, 8080, 9200],
+  "fingerprints": [
+    {"path": "/status.php", "contains": "\"productname\":\"ownCloud\""},
+    {"path": "/status.php", "contains": "\"productname\": \"Infinite Scale\""}
+  ],
+  "health": "/status.php",
+  "version": {"path": "/status.php", "field": "productversion"}
+}

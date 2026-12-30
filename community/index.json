@@ -1,15 +1,183 @@
 [
   {
+    "id": "activepieces",
+    "name": "Activepieces",
+    "category": "other",
+    "description": "Automates work between your apps."
+  },
+  {
+    "id": "ampache",
+    "name": "Ampache",
+    "category": "media",
+    "description": "Streams your music and video collection."
+  },
+  {
+    "id": "anythingllm",
+    "name": "AnythingLLM",
+    "category": "other",
+    "description": "Chats with your documents using AI."
+  },
+  {
+    "id": "arcane",
+    "name": "Arcane",
+    "category": "containers",
+    "description": "Manages your Docker containers."
+  },
+  {
+    "id": "ariang",
+    "name": "AriaNg",
+    "category": "downloads",
+    "description": "A web page for the aria2 downloader."
+  },
+  {
+    "id": "autobrr",
+    "name": "autobrr",
+    "category": "downloads",
+    "description": "Grabs new releases as trackers announce them."
+  },
+  {
+    "id": "babybuddy",
+    "name": "Baby Buddy",
+    "category": "other",
+    "description": "Logs a baby's sleep, feeds and nappies."
+  },
+  {
+    "id": "backrest",
+    "name": "Backrest",
+    "category": "files",
+    "description": "A web page for restic backups."
+  },
+  {
+    "id": "blocky",
+    "name": "Blocky",
+    "category": "network",
+    "description": "A DNS server that blocks ads."
+  },
+  {
+    "id": "bookorbit",
+    "name": "BookOrbit",
+    "category": "media",
+    "description": "Reads and organises e-books, comics and audiobooks."
+  },
+  {
+    "id": "casaos",
+    "name": "CasaOS",
+    "category": "hypervisor",
+    "description": "A simple home server with an app store."
+  },
+  {
+    "id": "checkmk",
+    "name": "Checkmk",
+    "category": "monitoring",
+    "description": "Watches servers, networks and apps."
+  },
+  {
+    "id": "cloudreve",
+    "name": "Cloudreve",
+    "category": "files",
+    "description": "File sharing on top of local or cloud storage."
+  },
+  {
+    "id": "cockpit",
+    "name": "Cockpit",
+    "category": "hypervisor",
+    "description": "Manages a Linux server in your browser."
+  },
+  {
+    "id": "code-server",
+    "name": "code-server",
+    "category": "other",
+    "description": "VS Code in your browser."
+  },
+  {
+    "id": "comfyui",
+    "name": "ComfyUI",
+    "category": "other",
+    "description": "Creates images and video with AI models."
+  },
+  {
+    "id": "crafty",
+    "name": "Crafty Controller",
+    "category": "other",
+    "description": "Runs and manages Minecraft servers."
+  },
+  {
+    "id": "dashy",
+    "name": "Dashy",
+    "category": "other",
+    "description": "A start page with status checks and widgets."
+  },
+  {
+    "id": "dawarich",
+    "name": "Dawarich",
+    "category": "other",
+    "description": "A private history of where you have been."
+  },
+  {
+    "id": "discourse",
+    "name": "Discourse",
+    "category": "other",
+    "description": "A forum for your community."
+  },
+  {
     "id": "dispatcharr",
     "name": "Dispatcharr",
     "category": "media",
     "description": "IPTV streams, channels and guide data in one place."
   },
   {
+    "id": "docmost",
+    "name": "Docmost",
+    "category": "other",
+    "description": "A shared wiki with spaces and comments."
+  },
+  {
+    "id": "docuseal",
+    "name": "DocuSeal",
+    "category": "other",
+    "description": "Fills in and signs documents online."
+  },
+  {
+    "id": "dokploy",
+    "name": "Dokploy",
+    "category": "containers",
+    "description": "Deploys apps and databases to your own server."
+  },
+  {
+    "id": "domoticz",
+    "name": "Domoticz",
+    "category": "smartHome",
+    "description": "A light home automation server."
+  },
+  {
+    "id": "duplicati",
+    "name": "Duplicati",
+    "category": "files",
+    "description": "Encrypted backups to local or cloud storage."
+  },
+  {
+    "id": "emqx",
+    "name": "EMQX",
+    "category": "smartHome",
+    "description": "An MQTT broker for smart devices."
+  },
+  {
     "id": "ersatztv",
     "name": "ErsatzTV",
     "category": "media",
     "description": "Live TV channels from your own library."
+  },
+  {
+    "id": "etherpad",
+    "name": "Etherpad",
+    "category": "other",
+    "description": "Text documents written together, live."
+  },
+  {
+    "id": "evcc",
+    "name": "evcc",
+    "category": "smartHome",
+    "description": "Charges your car from your own solar power."
   },
   {
     "id": "excalidraw",
@@ -24,10 +192,112 @@
     "description": "Processes files through flows you draw."
   },
   {
+    "id": "flame",
+    "name": "Flame",
+    "category": "other",
+    "description": "A start page with apps and bookmarks."
+  },
+  {
+    "id": "flood",
+    "name": "Flood",
+    "category": "downloads",
+    "description": "A web page for rTorrent, qBittorrent and Transmission."
+  },
+  {
+    "id": "freshrss",
+    "name": "FreshRSS",
+    "category": "other",
+    "description": "Reads your news feeds."
+  },
+  {
+    "id": "funkwhale",
+    "name": "Funkwhale",
+    "category": "media",
+    "description": "Music and podcasts, shared with other servers."
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "category": "other",
+    "description": "Publishes blogs and newsletters."
+  },
+  {
+    "id": "ghostfolio",
+    "name": "Ghostfolio",
+    "category": "other",
+    "description": "Follows your investments."
+  },
+  {
+    "id": "glance",
+    "name": "Glance",
+    "category": "other",
+    "description": "Your feeds and services on one page."
+  },
+  {
+    "id": "go2rtc",
+    "name": "go2rtc",
+    "category": "smartHome",
+    "description": "Shares camera streams with other apps."
+  },
+  {
+    "id": "gogs",
+    "name": "Gogs",
+    "category": "other",
+    "description": "A small, light Git server."
+  },
+  {
+    "id": "gokapi",
+    "name": "Gokapi",
+    "category": "files",
+    "description": "Shares files through links that expire."
+  },
+  {
+    "id": "guacamole",
+    "name": "Apache Guacamole",
+    "category": "network",
+    "description": "Remote desktops in your browser."
+  },
+  {
+    "id": "harbor",
+    "name": "Harbor",
+    "category": "containers",
+    "description": "A private registry for container images."
+  },
+  {
+    "id": "hedgedoc",
+    "name": "HedgeDoc",
+    "category": "other",
+    "description": "Markdown notes written together, live."
+  },
+  {
+    "id": "heimdall",
+    "name": "Heimdall",
+    "category": "other",
+    "description": "A start page with a tile for every app."
+  },
+  {
     "id": "homarr",
     "name": "Homarr",
     "category": "other",
     "description": "Dashboard."
+  },
+  {
+    "id": "homepage",
+    "name": "Homepage",
+    "category": "other",
+    "description": "A start page for your services."
+  },
+  {
+    "id": "homer",
+    "name": "Homer",
+    "category": "other",
+    "description": "A simple start page made from one file."
+  },
+  {
+    "id": "influxdb",
+    "name": "InfluxDB 2",
+    "category": "monitoring",
+    "description": "Stores measurements over time."
   },
   {
     "id": "invidious",
@@ -36,10 +306,22 @@
     "description": "A lighter front end for YouTube."
   },
   {
+    "id": "invoiceninja",
+    "name": "Invoice Ninja",
+    "category": "other",
+    "description": "Invoices, quotes and payments."
+  },
+  {
     "id": "it-tools",
     "name": "IT-Tools",
     "category": "other",
     "description": "Handy developer tools."
+  },
+  {
+    "id": "jdownloader",
+    "name": "JDownloader",
+    "category": "downloads",
+    "description": "Downloads from file hosts. Needs the container with its own web page."
   },
   {
     "id": "jellystat",
@@ -48,10 +330,124 @@
     "description": "Watch statistics for Jellyfin."
   },
   {
+    "id": "jenkins",
+    "name": "Jenkins",
+    "category": "other",
+    "description": "Runs build, test and deploy jobs."
+  },
+  {
+    "id": "joplin-server",
+    "name": "Joplin Server",
+    "category": "other",
+    "description": "Syncs Joplin notes between devices."
+  },
+  {
+    "id": "keycloak",
+    "name": "Keycloak",
+    "category": "network",
+    "description": "Single sign-on for your apps."
+  },
+  {
+    "id": "kimai",
+    "name": "Kimai",
+    "category": "other",
+    "description": "Time tracking for people and teams."
+  },
+  {
+    "id": "kitchenowl",
+    "name": "KitchenOwl",
+    "category": "other",
+    "description": "Shared shopping lists and recipes."
+  },
+  {
+    "id": "koel",
+    "name": "Koel",
+    "category": "media",
+    "description": "Streams your own music in the browser."
+  },
+  {
+    "id": "kopia",
+    "name": "Kopia",
+    "category": "files",
+    "description": "Fast, encrypted snapshots of your folders."
+  },
+  {
+    "id": "langflow",
+    "name": "Langflow",
+    "category": "other",
+    "description": "Builds AI agents and workflows visually."
+  },
+  {
+    "id": "librenms",
+    "name": "LibreNMS",
+    "category": "monitoring",
+    "description": "Watches switches, routers and servers."
+  },
+  {
+    "id": "litellm",
+    "name": "LiteLLM",
+    "category": "other",
+    "description": "One address for many AI models."
+  },
+  {
+    "id": "lldap",
+    "name": "LLDAP",
+    "category": "network",
+    "description": "A small LDAP server for your users."
+  },
+  {
+    "id": "localai",
+    "name": "LocalAI",
+    "category": "other",
+    "description": "Runs AI models on your own hardware."
+  },
+  {
+    "id": "lubelogger",
+    "name": "LubeLogger",
+    "category": "other",
+    "description": "Service and fuel records for your vehicles."
+  },
+  {
+    "id": "lychee",
+    "name": "Lychee",
+    "category": "photos",
+    "description": "A photo gallery with albums and sharing."
+  },
+  {
     "id": "maintainerr",
     "name": "Maintainerr",
     "category": "mediaAutomation",
     "description": "Rules that clean up unwatched media."
+  },
+  {
+    "id": "mastodon",
+    "name": "Mastodon",
+    "category": "other",
+    "description": "Your own server on the social web."
+  },
+  {
+    "id": "matomo",
+    "name": "Matomo",
+    "category": "monitoring",
+    "description": "Detailed website statistics you own."
+  },
+  {
+    "id": "mattermost",
+    "name": "Mattermost",
+    "category": "other",
+    "description": "Team chat you host yourself."
+  },
+  {
+    "id": "memos",
+    "name": "Memos",
+    "category": "other",
+    "description": "Short notes on a private timeline."
+  },
+  {
+    "id": "meshcentral",
+    "name": "MeshCentral",
+    "category": "network",
+    "description": "Remote control for your computers."
   },
   {
     "id": "metube",
@@ -60,10 +456,70 @@
     "description": "Web page for yt-dlp downloads."
   },
   {
+    "id": "monica",
+    "name": "Monica",
+    "category": "other",
+    "description": "Remembers the people in your life."
+  },
+  {
+    "id": "music-assistant",
+    "name": "Music Assistant",
+    "category": "smartHome",
+    "description": "Plays your music on any speaker at home."
+  },
+  {
+    "id": "netalertx",
+    "name": "NetAlertX",
+    "category": "network",
+    "description": "Finds the devices on your network and warns about new ones."
+  },
+  {
+    "id": "netbird",
+    "name": "NetBird",
+    "category": "network",
+    "description": "Joins your devices in a private WireGuard network."
+  },
+  {
     "id": "ombi",
     "name": "Ombi",
     "category": "mediaAutomation",
     "description": "Film, series and music requests."
+  },
+  {
+    "id": "openhab",
+    "name": "openHAB",
+    "category": "smartHome",
+    "description": "Runs your smart home from one place."
+  },
+  {
+    "id": "outline",
+    "name": "Outline",
+    "category": "other",
+    "description": "A shared knowledge base for a team."
+  },
+  {
+    "id": "owncloud",
+    "name": "ownCloud",
+    "category": "files",
+    "description": "Files and sharing, both ownCloud 10 and Infinite Scale."
+  },
+  {
+    "id": "passbolt",
+    "name": "Passbolt",
+    "category": "other",
+    "description": "A password manager for teams."
+  },
+  {
+    "id": "pelican",
+    "name": "Pelican Panel",
+    "category": "other",
+    "description": "Runs game servers on your own machines."
+  },
+  {
+    "id": "photoprism",
+    "name": "PhotoPrism",
+    "category": "photos",
+    "description": "Sorts and searches your photos by what is in them."
   },
   {
     "id": "pinchflat",
@@ -72,10 +528,94 @@
     "description": "Downloads YouTube channels and playlists."
   },
   {
+    "id": "piwigo",
+    "name": "Piwigo",
+    "category": "photos",
+    "description": "A photo gallery with albums, tags and comments."
+  },
+  {
+    "id": "plausible",
+    "name": "Plausible",
+    "category": "monitoring",
+    "description": "Light, private website statistics."
+  },
+  {
+    "id": "pocket-id",
+    "name": "Pocket ID",
+    "category": "network",
+    "description": "Signs you in to your apps with passkeys."
+  },
+  {
+    "id": "pyload",
+    "name": "pyLoad",
+    "category": "downloads",
+    "description": "Downloads from file hosts and plain links."
+  },
+  {
+    "id": "qui",
+    "name": "qui",
+    "category": "downloads",
+    "description": "One page for all your qBittorrent clients."
+  },
+  {
+    "id": "rocketchat",
+    "name": "Rocket.Chat",
+    "category": "other",
+    "description": "Team chat with calls and customer support."
+  },
+  {
+    "id": "romm",
+    "name": "RomM",
+    "category": "media",
+    "description": "Browses and plays your game collection."
+  },
+  {
+    "id": "rutorrent",
+    "name": "ruTorrent",
+    "category": "downloads",
+    "description": "A web page for the rTorrent client."
+  },
+  {
+    "id": "scrypted",
+    "name": "Scrypted",
+    "category": "smartHome",
+    "description": "Connects cameras to smart home apps."
+  },
+  {
+    "id": "seafile",
+    "name": "Seafile",
+    "category": "files",
+    "description": "Syncs and shares files between devices."
+  },
+  {
     "id": "searxng",
     "name": "SearXNG",
     "category": "other",
     "description": "Private meta search engine."
+  },
+  {
+    "id": "semaphore",
+    "name": "Semaphore UI",
+    "category": "other",
+    "description": "Runs Ansible, Terraform and scripts."
+  },
+  {
+    "id": "shiori",
+    "name": "Shiori",
+    "category": "other",
+    "description": "Keeps bookmarks and copies of their pages."
+  },
+  {
+    "id": "silverbullet",
+    "name": "SilverBullet",
+    "category": "other",
+    "description": "Markdown notes you can script."
+  },
+  {
+    "id": "slskd",
+    "name": "slskd",
+    "category": "downloads",
+    "description": "Shares and finds music on Soulseek."
   },
   {
     "id": "stirling-pdf",
@@ -84,10 +624,40 @@
     "description": "PDF tools in the browser."
   },
   {
+    "id": "storyteller",
+    "name": "Storyteller",
+    "category": "media",
+    "description": "Syncs e-books with their audiobooks."
+  },
+  {
+    "id": "stump",
+    "name": "Stump",
+    "category": "media",
+    "description": "Reads comics, manga and e-books."
+  },
+  {
+    "id": "synapse",
+    "name": "Matrix Synapse",
+    "category": "other",
+    "description": "A server for Matrix chat."
+  },
+  {
     "id": "threadfin",
     "name": "Threadfin",
     "category": "media",
     "description": "M3U proxy for Plex, Jellyfin and Emby live TV."
+  },
+  {
+    "id": "traccar",
+    "name": "Traccar",
+    "category": "other",
+    "description": "Follows GPS trackers and phones on a map."
+  },
+  {
+    "id": "trilium",
+    "name": "Trilium Notes",
+    "category": "other",
+    "description": "Notes arranged in a deep tree."
   },
   {
     "id": "tubearchivist",
@@ -102,10 +672,52 @@
     "description": "Live TV channels from Plex, Jellyfin and Emby."
   },
   {
+    "id": "umami",
+    "name": "Umami",
+    "category": "monitoring",
+    "description": "Simple, private website statistics."
+  },
+  {
     "id": "unmanic",
     "name": "Unmanic",
     "category": "mediaAutomation",
     "description": "Keeps a media library in the formats you choose."
+  },
+  {
+    "id": "verdaccio",
+    "name": "Verdaccio",
+    "category": "other",
+    "description": "A private npm registry."
+  },
+  {
+    "id": "victoriametrics",
+    "name": "VictoriaMetrics",
+    "category": "monitoring",
+    "description": "Stores metrics for your dashboards."
+  },
+  {
+    "id": "wallabag",
+    "name": "wallabag",
+    "category": "other",
+    "description": "Saves web pages to read later."
+  },
+  {
+    "id": "wallos",
+    "name": "Wallos",
+    "category": "other",
+    "description": "Tracks your subscriptions and what they cost."
+  },
+  {
+    "id": "webmin",
+    "name": "Webmin",
+    "category": "hypervisor",
+    "description": "Manages a Unix server in your browser."
+  },
+  {
+    "id": "wger",
+    "name": "wger",
+    "category": "other",
+    "description": "Workout, weight and nutrition log."
   },
   {
     "id": "wikijs",
@@ -118,5 +730,35 @@
     "name": "Wizarr",
     "category": "media",
     "description": "Invitations for Plex, Jellyfin, Emby and more."
+  },
+  {
+    "id": "woodpecker",
+    "name": "Woodpecker CI",
+    "category": "other",
+    "description": "Builds and tests your code on every push."
+  },
+  {
+    "id": "wordpress",
+    "name": "WordPress",
+    "category": "other",
+    "description": "Runs websites and blogs."
+  },
+  {
+    "id": "zabbix",
+    "name": "Zabbix",
+    "category": "monitoring",
+    "description": "Watches servers and networks."
+  },
+  {
+    "id": "zoraxy",
+    "name": "Zoraxy",
+    "category": "network",
+    "description": "A reverse proxy with a web page to manage it."
+  },
+  {
+    "id": "zwave-js-ui",
+    "name": "Z-Wave JS UI",
+    "category": "smartHome",
+    "description": "Manages a Z-Wave network."
   }
 ]

@@ -1,0 +1,19 @@
+{
+  "id": "comfyui",
+  "name": "ComfyUI",
+  "category": "other",
+  "description": "Creates images and video with AI models.",
+  "ports": [8188, 8000],
+  "fingerprints": [{"title": "ComfyUI"}],
+  "health": "/system_stats",
+  "version": {"path": "/system_stats", "field": "system.comfyui_version"},
+  "stats": [
+    {"label": "Running", "path": "/queue", "field": "queue_running.length"},
+    {"label": "Waiting", "path": "/queue", "field": "queue_pending.length"},
+    {"label": "GPU memory free", "path": "/system_stats", "field": "devices.0.vram_free", "format": "bytes"},
+    {"label": "Memory free", "path": "/system_stats", "field": "system.ram_free", "format": "bytes"}
+  ],
+  "actions": [
+    {"label": "Stop the current job", "path": "/interrupt", "confirm": "Stop the job that is running now? Its result is lost."}
+  ]
+}

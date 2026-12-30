@@ -1,0 +1,28 @@
+{
+  "app": "VictoriaMetrics 1.159.0",
+  "source": "container",
+  "answers": {
+    "/api/v1/status/tsdb": {
+      "status": "success",
+      "data": {
+        "totalSeries": 0,
+        "totalLabelValuePairs": 0
+      }
+    },
+    "/api/v1/targets?state=active": {
+      "status": "success",
+      "data": {
+        "activeTargets": []
+      }
+    },
+    "/api/v1/status/active_queries": {
+      "status": "ok",
+      "data": []
+    }
+  },
+  "values": [
+    "Series today=0",
+    "Scrape targets=0",
+    "Queries running=0"
+  ]
+}

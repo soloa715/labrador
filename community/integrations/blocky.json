@@ -1,0 +1,12 @@
+{
+  "id": "blocky",
+  "name": "Blocky",
+  "category": "network",
+  "description": "A DNS server that blocks ads.",
+  "ports": [4000],
+  "fingerprints": [{"title": "blocky"}],
+  "health": "/api/blocking/status",
+  "stats": [
+    {"label": "Blocking on", "path": "/api/blocking/status", "field": "enabled", "format": "text"}
+  ]
+}

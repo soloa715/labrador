@@ -1,0 +1,17 @@
+{
+  "id": "crowdsec",
+  "name": "CrowdSec",
+  "category": "network",
+  "ports": [8080],
+  "fingerprints": [{"path": "/v1/decisions", "contains": "{\"message\":\"access forbidden\"}"}],
+  "health": "/health",
+  "auth": {
+    "type": "apiKeyHeader",
+    "label": "Bouncer key",
+    "hint": "Run \"cscli bouncers add labrador\" on the CrowdSec server and copy the key. It can only read bans."
+  },
+  "stats": [
+    {"label": "Local bans", "path": "/v1/decisions?origins=crowdsec,cscli", "field": "length"}
+  ],
+  "web": false
+}

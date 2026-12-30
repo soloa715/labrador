@@ -1,0 +1,17 @@
+{
+  "id": "ntfy",
+  "name": "ntfy",
+  "category": "other",
+  "ports": [80, 443, 2586],
+  "fingerprints": [{"title": "ntfy web"}],
+  "health": "/v1/health",
+  "version": {"path": "/v1/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "label": "Access token",
+    "hint": "Only needed to show the version: in ntfy, Account > Access tokens, with an admin account. You can leave it empty."
+  },
+  "stats": [
+    {"label": "Messages sent", "path": "/v1/stats", "field": "messages"}
+  ]
+}

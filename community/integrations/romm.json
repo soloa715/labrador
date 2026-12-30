@@ -1,0 +1,21 @@
+{
+  "id": "romm",
+  "name": "RomM",
+  "category": "media",
+  "description": "Browses and plays your game collection.",
+  "ports": [8080, 80],
+  "fingerprints": [{"title": "RomM"}],
+  "health": "/api/heartbeat",
+  "version": {"path": "/api/heartbeat", "field": "SYSTEM.VERSION"},
+  "auth": {
+    "type": "bearer",
+    "label": "Client API token",
+    "hint": "In RomM, open Client API Tokens from the user menu and create a token with only the roms.read permission."
+  },
+  "stats": [
+    {"label": "Games", "path": "/api/stats", "field": "ROMS"},
+    {"label": "Platforms", "path": "/api/stats", "field": "PLATFORMS"},
+    {"label": "Saves", "path": "/api/stats", "field": "SAVES"},
+    {"label": "Size", "path": "/api/stats", "field": "TOTAL_FILESIZE_BYTES", "format": "bytes"}
+  ]
+}

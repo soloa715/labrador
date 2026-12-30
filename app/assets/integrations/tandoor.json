@@ -1,0 +1,19 @@
+{
+  "id": "tandoor",
+  "name": "Tandoor Recipes",
+  "category": "other",
+  "ports": [80, 8080],
+  "fingerprints": [{"path": "/", "contains": "Tandoor Recipe Manager"}],
+  "health": "/accounts/login/",
+  "version": {"path": "/api/server-settings/current/", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Tandoor: Settings > API, create a token with the scope \"read\"."
+  },
+  "stats": [
+    {"label": "Recipes", "path": "/api/recipe/?page_size=1", "field": "count"},
+    {"label": "Foods", "path": "/api/food/?page_size=1", "field": "count"},
+    {"label": "Keywords", "path": "/api/keyword/?page_size=1", "field": "count"}
+  ]
+}

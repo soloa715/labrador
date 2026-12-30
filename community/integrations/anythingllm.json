@@ -1,0 +1,16 @@
+{
+  "id": "anythingllm",
+  "name": "AnythingLLM",
+  "category": "other",
+  "description": "Chats with your documents using AI.",
+  "ports": [3001],
+  "fingerprints": [{"path": "/", "contains": "AnythingLLM | Your personal LLM"}],
+  "health": "/api/ping",
+  "auth": {
+    "type": "bearer",
+    "hint": "In AnythingLLM: Settings > API Keys > Generate New API Key. Choose only the Chat scope."
+  },
+  "stats": [
+    {"label": "Workspaces", "path": "/api/v1/workspaces", "field": "workspaces.length"}
+  ]
+}

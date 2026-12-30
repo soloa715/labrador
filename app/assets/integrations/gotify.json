@@ -1,0 +1,20 @@
+{
+  "id": "gotify",
+  "name": "Gotify",
+  "category": "other",
+  "ports": [80, 443],
+  "fingerprints": [{"title": "Gotify"}],
+  "health": "/health",
+  "version": {"path": "/version", "field": "version"},
+  "auth": {
+    "type": "header",
+    "header": "X-Gotify-Key",
+    "label": "Client token",
+    "hint": "In Gotify: Clients > Create client, then copy its token. Do not use an application token."
+  },
+  "stats": [
+    {"label": "Messages (up to 100)", "path": "/message?limit=100", "field": "messages.length"},
+    {"label": "Applications", "path": "/application", "field": "length"},
+    {"label": "Clients", "path": "/client", "field": "length"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "app": "Verdaccio (image latest)",
+  "source": "container",
+  "answers": {
+    "/-/verdaccio/data/packages": []
+  },
+  "values": [
+    "Packages=0"
+  ]
+}

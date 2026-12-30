@@ -1,0 +1,22 @@
+{
+  "app": "GitLab 19.7.0",
+  "source": "container",
+  "answers": {
+    "/api/v4/issues_statistics?scope=all": {
+      "statistics": {
+        "counts": {
+          "all": 2,
+          "closed": 0,
+          "opened": 2
+        }
+      }
+    },
+    "/api/v4/todos?per_page=100": [],
+    "/api/v4/merge_requests?state=opened&scope=all&per_page=100": []
+  },
+  "values": [
+    "Open issues=2",
+    "To-dos (up to 100)=0",
+    "Open merge requests (up to 100)=0"
+  ]
+}

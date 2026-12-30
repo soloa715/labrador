@@ -1,0 +1,9 @@
+{
+  "id": "docmost",
+  "name": "Docmost",
+  "category": "other",
+  "description": "A shared wiki with spaces and comments.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Docmost"}],
+  "health": "/api/health"
+}

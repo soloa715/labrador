@@ -1,0 +1,14 @@
+{
+  "id": "cup",
+  "name": "Cup",
+  "category": "containers",
+  "ports": [8000],
+  "fingerprints": [{"path": "/api/v3/json", "contains": "\"monitored_images\""}],
+  "health": "/api/v3/json",
+  "stats": [
+    {"label": "Updates", "path": "/api/v3/json", "field": "metrics.updates_available"},
+    {"label": "Major", "path": "/api/v3/json", "field": "metrics.major_updates"},
+    {"label": "Up to date", "path": "/api/v3/json", "field": "metrics.up_to_date"},
+    {"label": "Images", "path": "/api/v3/json", "field": "metrics.monitored_images"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "code-server",
+  "name": "code-server",
+  "category": "other",
+  "description": "VS Code in your browser.",
+  "ports": [8080, 8443],
+  "fingerprints": [{"path": "/healthz", "contains": "\"lastHeartbeat\":"}],
+  "health": "/healthz"
+}

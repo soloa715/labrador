@@ -1,0 +1,9 @@
+{
+  "id": "casaos",
+  "name": "CasaOS",
+  "category": "hypervisor",
+  "description": "A simple home server with an app store.",
+  "ports": [80, 81],
+  "fingerprints": [{"title": "CasaOS"}],
+  "health": "/ping"
+}

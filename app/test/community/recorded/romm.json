@@ -1,0 +1,20 @@
+{
+  "app": "RomM 5.5.2",
+  "source": "container",
+  "answers": {
+    "/api/stats": {
+      "PLATFORMS": 0,
+      "ROMS": 0,
+      "SAVES": 0,
+      "STATES": 0,
+      "SCREENSHOTS": 0,
+      "TOTAL_FILESIZE_BYTES": 0
+    }
+  },
+  "values": [
+    "Games=0",
+    "Platforms=0",
+    "Saves=0",
+    "Size=0 B"
+  ]
+}

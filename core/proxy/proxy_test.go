@@ -3,6 +3,7 @@ package proxy
 import (
 	"context"
 	"crypto/tls"
+	"encoding/base64"
 	"io"
 	"net"
 	"net/http"
@@ -133,5 +134,42 @@ func TestBadGateway(t *testing.T) {
 	code, _ := get(t, c, "http://nowhere.invalid/")
 	if code != http.StatusBadGateway {
 		t.Fatalf("got %d, want 502", code)
+	}
+}
+
+func TestWebSocketUpgrade(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Proxy-Authorization") != "" {
+			t.Errorf("proxy credentials leaked to upstream")
+		}
+		if r.Header.Get("Upgrade") != "websocket" || !strings.EqualFold(r.Header.Get("Connection"), "upgrade") ||
+			r.URL.Path != "/ws" || r.Header.Get("Origin") != "http://panel" {
+			t.Errorf("handshake changed: %s %v", r.URL, r.Header)
+		}
+		c, rw, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer c.Close()
+		io.WriteString(c, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n")
+		line, _ := rw.ReadString('\n')
+		io.WriteString(c, "echo "+line)
+	}))
+	t.Cleanup(up.Close)
+	p := listen(t)
+	pu, _ := url.Parse(p.HTTPURL())
+	c, err := net.Dial("tcp", pu.Host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	pass, _ := pu.User.Password()
+	auth := base64.StdEncoding.EncodeToString([]byte(pu.User.Username() + ":" + pass))
+	io.WriteString(c, "GET "+up.URL+"/ws HTTP/1.1\r\nHost: x\r\nOrigin: http://panel\r\nProxy-Authorization: Basic "+auth+
+		"\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\nhi\n")
+	b, _ := io.ReadAll(c)
+	if s := string(b); !strings.HasPrefix(s, "HTTP/1.1 101") || !strings.HasSuffix(s, "echo hi\n") {
+		t.Fatalf("got %q", s)
 	}
 }

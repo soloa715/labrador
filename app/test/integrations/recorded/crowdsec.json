@@ -1,0 +1,16 @@
+{
+  "app": "CrowdSec (image latest)",
+  "source": "container",
+  "answers": {
+    "/v1/decisions?origins=crowdsec,cscli": [
+      {
+        "duration": "3h51m59s",
+        "id": 1,
+        "origin": "cscli"
+      }
+    ]
+  },
+  "values": [
+    "Local bans=1"
+  ]
+}

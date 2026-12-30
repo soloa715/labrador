@@ -1,0 +1,20 @@
+{
+  "id": "crafty",
+  "name": "Crafty Controller",
+  "category": "other",
+  "description": "Runs and manages Minecraft servers.",
+  "ports": [8443],
+  "https": true,
+  "fingerprints": [{"title": "Crafty Controller"}],
+  "health": "/api/v2/crafty/check/",
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Crafty, edit your user > API Keys > Create new API Token, and leave Full Access off."
+  },
+  "stats": [
+    {"label": "Servers", "path": "/api/v2/servers", "field": "data.length"},
+    {"label": "CPU", "path": "/api/v2/crafty/stats", "field": "data.cpu_usage", "format": "percent100"},
+    {"label": "Memory", "path": "/api/v2/crafty/stats", "field": "data.mem_percent", "format": "percent100"}
+  ]
+}

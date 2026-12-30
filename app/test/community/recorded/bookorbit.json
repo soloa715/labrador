@@ -1,0 +1,29 @@
+{
+  "app": "BookOrbit 3.14.0",
+  "source": "container",
+  "answers": {
+    "/api/v1/statistics/library-overview": {
+      "books": 0,
+      "addedThisYear": 0,
+      "storageBytes": 0,
+      "authors": 0,
+      "series": 0
+    },
+    "/api/v1/statistics/library-read": {
+      "counts": {
+        "finished": 0,
+        "reading": 0,
+        "paused": 0,
+        "notStarted": 0,
+        "total": 0
+      },
+      "moreLibraries": 0
+    }
+  },
+  "values": [
+    "Books=0",
+    "Reading=0",
+    "Finished=0",
+    "Library size=0 B"
+  ]
+}

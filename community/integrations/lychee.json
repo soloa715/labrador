@@ -1,0 +1,9 @@
+{
+  "id": "lychee",
+  "name": "Lychee",
+  "category": "photos",
+  "description": "A photo gallery with albums and sharing.",
+  "ports": [80, 8000],
+  "fingerprints": [{"title": "Lychee"}, {"path": "/up", "contains": "<title>Lychee"}],
+  "health": "/up"
+}

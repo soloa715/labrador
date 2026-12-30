@@ -1,0 +1,12 @@
+{
+  "app": "WordPress 7.2",
+  "source": "container",
+  "answers": {
+    "/?rest_route=/wp/v2/comments&status=hold&per_page=100&_fields=id": [],
+    "/?rest_route=/wp/v2/posts&status=draft&per_page=100&_fields=id": []
+  },
+  "values": [
+    "Comments to review=0",
+    "Drafts=0"
+  ]
+}

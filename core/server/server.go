@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -468,6 +469,21 @@ func (s *Server) revokeInvite(w http.ResponseWriter, r *http.Request) {
 	s.invites(w, r)
 }
 
+// readsOnly reports whether a POST only reads, for the apps whose APIs
+// read that way. It leaves the body as it was.
+func (s *Server) readsOnly(w http.ResponseWriter, r *http.Request, sv Service, path string) bool {
+	in := catalog[sv.IntegrationID]
+	if r.Method != http.MethodPost || r.URL.RawQuery != "" || (in.GraphQLPath == "" && in.ReadPath == "") {
+		return false
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if err != nil {
+		return false
+	}
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	return !in.writes(path, body)
+}
+
 // relay forwards /proxy/<id>/<path> to the service with its credentials.
 func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 	m := memberOf(r)
@@ -490,8 +506,8 @@ func (s *Server) relay(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "Bad path")
 		return
 	}
-	isLogin := cred.Login != nil && path == cred.Login.Path
-	if m.Role == RoleViewer && r.Method != http.MethodGet && r.Method != http.MethodHead && !isLogin {
+	isLogin := cred.Login != nil && r.Method == http.MethodPost && path == cred.Login.Path
+	if m.Role == RoleViewer && r.Method != http.MethodGet && r.Method != http.MethodHead && !isLogin && !s.readsOnly(w, r, sv, path) {
 		fail(w, http.StatusForbidden, "You can look but not change things on this Labrador server. Ask an admin for more access.")
 		return
 	}

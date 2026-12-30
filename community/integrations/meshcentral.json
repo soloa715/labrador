@@ -1,0 +1,10 @@
+{
+  "id": "meshcentral",
+  "name": "MeshCentral",
+  "category": "network",
+  "description": "Remote control for your computers.",
+  "ports": [443],
+  "https": true,
+  "fingerprints": [{"title": "MeshCentral"}],
+  "health": "/health.ashx"
+}

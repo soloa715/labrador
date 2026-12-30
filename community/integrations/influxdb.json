@@ -1,0 +1,22 @@
+{
+  "id": "influxdb",
+  "name": "InfluxDB 2",
+  "category": "monitoring",
+  "description": "Stores measurements over time.",
+  "ports": [8086],
+  "fingerprints": [{"path": "/health", "contains": "\"name\":\"influxdb\""}],
+  "health": "/health",
+  "version": {"path": "/health", "field": "version"},
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "label": "API token",
+    "hint": "In InfluxDB: Load Data > API Tokens > Generate API Token > Custom, with read access to buckets, tasks and dashboards."
+  },
+  "stats": [
+    {"label": "Buckets", "path": "/api/v2/buckets?limit=100", "field": "buckets.length"},
+    {"label": "Tasks", "path": "/api/v2/tasks?limit=100", "field": "tasks.length"},
+    {"label": "Dashboards", "path": "/api/v2/dashboards?limit=100", "field": "dashboards.length"}
+  ]
+}

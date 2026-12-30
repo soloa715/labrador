@@ -1,0 +1,22 @@
+{
+  "id": "dawarich",
+  "name": "Dawarich",
+  "category": "other",
+  "description": "A private history of where you have been.",
+  "ports": [3000],
+  "fingerprints": [
+    {"title": "Dawarich"},
+    {"path": "/api/v1/health", "contains": "x-dawarich-response", "in": "headers"}
+  ],
+  "health": "/api/v1/health",
+  "auth": {
+    "type": "bearer",
+    "hint": "In Dawarich, open your account settings and reveal the API key. The key has full access."
+  },
+  "stats": [
+    {"label": "Distance (km)", "path": "/api/v1/stats", "field": "totalDistanceKm"},
+    {"label": "Points", "path": "/api/v1/stats", "field": "totalPointsTracked"},
+    {"label": "Countries", "path": "/api/v1/stats", "field": "totalCountriesVisited"},
+    {"label": "Cities", "path": "/api/v1/stats", "field": "totalCitiesVisited"}
+  ]
+}

@@ -154,7 +154,7 @@ Settings, **Sync between your devices**: choose a passphrase, use the same one o
 | ntfy, Gotify and webhook targets for everyone | ✓ | | |
 | Share services, invite, manage members | ✓ | | |
 
-View-only members can send only reads (GET and HEAD) through the server, plus sign-in requests to apps that need them (qBittorrent).
+View-only members can send only reads (GET and HEAD) through the server, plus sign-in requests to apps that need them (qBittorrent) and POSTs that can only read: GraphQL queries (Scryer, Unraid) and Komodo's `/read/` calls. A GraphQL document with a mutation in it is refused.
 
 ## How it works and what it keeps
 

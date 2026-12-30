@@ -36,6 +36,15 @@ String generate() {
         'secretLabel': m.auth == AuthKind.none ? null : m.secretLabel,
         'usernameLabel': m.usernameLabel,
         'loginPath': m.loginPath,
+        'loginUserField': m.loginUserField == 'username'
+            ? null
+            : m.loginUserField,
+        'loginSecretField': m.loginSecretField == 'password'
+            ? null
+            : m.loginSecretField,
+        'loginExtra': m.loginExtra.isEmpty ? null : m.loginExtra,
+        'graphqlPath': m.graphqlPath,
+        'readPath': m.readPath,
         'authHeader': m.auth == AuthKind.header ? m.authHeader : null,
         'authPrefix': m.auth == AuthKind.header && m.authPrefix.isNotEmpty
             ? m.authPrefix

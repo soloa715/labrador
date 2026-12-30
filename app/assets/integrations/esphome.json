@@ -1,0 +1,17 @@
+{
+  "id": "esphome",
+  "name": "ESPHome",
+  "category": "smartHome",
+  "ports": [6052],
+  "fingerprints": [{"title": "ESPHome"}],
+  "health": "/version",
+  "version": {"path": "/version", "field": "version"},
+  "auth": {
+    "type": "basic",
+    "hint": "The user name and password of the ESPHome dashboard. Leave them empty if you did not set any."
+  },
+  "stats": [
+    {"label": "Devices", "path": "/devices", "field": "configured.length"},
+    {"label": "New devices", "path": "/devices", "field": "importable.length"}
+  ]
+}

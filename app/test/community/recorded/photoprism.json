@@ -1,0 +1,26 @@
+{
+  "app": "PhotoPrism 261223, one photo",
+  "source": "container",
+  "answers": {
+    "/api/v1/config": {
+      "mode": "user",
+      "name": "PhotoPrism",
+      "about": "PhotoPrism®",
+      "count": {
+        "all": 0,
+        "photos": 1,
+        "media": 0,
+        "animated": 0,
+        "videos": 0,
+        "albums": 0,
+        "people": 0
+      }
+    }
+  },
+  "values": [
+    "Photos=1",
+    "Videos=0",
+    "Albums=0",
+    "People=0"
+  ]
+}

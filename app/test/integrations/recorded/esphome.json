@@ -1,0 +1,20 @@
+{
+  "app": "ESPHome 2026.12.3",
+  "source": "container",
+  "answers": {
+    "/devices": {
+      "configured": [
+        {
+          "name": "lamp",
+          "friendly_name": "lamp",
+          "configuration": "lamp.yaml"
+        }
+      ],
+      "importable": []
+    }
+  },
+  "values": [
+    "Devices=1",
+    "New devices=0"
+  ]
+}

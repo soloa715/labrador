@@ -1,0 +1,24 @@
+{
+  "app": "Dokploy 0.32.1",
+  "source": "container",
+  "answers": {
+    "/api/project.homeStats": {
+      "projects": 0,
+      "environments": 0,
+      "applications": 0,
+      "compose": 0,
+      "services": 0,
+      "status": {
+        "running": 0,
+        "error": 0,
+        "idle": 0
+      }
+    }
+  },
+  "values": [
+    "Running=0",
+    "Failed=0",
+    "Services=0",
+    "Projects=0"
+  ]
+}

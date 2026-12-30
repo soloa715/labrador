@@ -1,0 +1,9 @@
+{
+  "id": "activepieces",
+  "name": "Activepieces",
+  "category": "other",
+  "description": "Automates work between your apps.",
+  "ports": [8080, 80],
+  "fingerprints": [{"title": "Activepieces"}],
+  "health": "/api/v1/health"
+}

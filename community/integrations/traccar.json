@@ -1,0 +1,18 @@
+{
+  "id": "traccar",
+  "name": "Traccar",
+  "category": "other",
+  "description": "Follows GPS trackers and phones on a map.",
+  "ports": [8082],
+  "fingerprints": [{"title": "Traccar"}],
+  "health": "/api/health",
+  "auth": {
+    "type": "bearer",
+    "label": "Token",
+    "hint": "In Traccar: Settings > Preferences > Token. It stops working on the date you choose. For read-only access, use a user marked Readonly."
+  },
+  "stats": [
+    {"label": "Devices", "path": "/api/devices", "field": "length"},
+    {"label": "Geofences", "path": "/api/geofences", "field": "length"}
+  ]
+}

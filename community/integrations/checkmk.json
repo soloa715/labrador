@@ -1,0 +1,21 @@
+{
+  "id": "checkmk",
+  "name": "Checkmk",
+  "category": "monitoring",
+  "description": "Watches servers, networks and apps.",
+  "ports": [5000, 8080],
+  "fingerprints": [{"title": "Checkmk"}],
+  "health": "/cmk/check_mk/login.py",
+  "version": {"path": "/cmk/check_mk/api/1.0/version", "field": "versions.checkmk", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "label": "User and secret",
+    "hint": "Type the user name, a space, then its secret. In Checkmk, make one in Setup > Users with an automation secret and the Guest role. This works for a site named cmk, the Docker default."
+  },
+  "stats": [
+    {"label": "Hosts", "path": "/cmk/check_mk/api/1.0/domain-types/host/collections/all?columns=name", "field": "value.length"},
+    {"label": "Hosts down", "path": "/cmk/check_mk/api/1.0/domain-types/host/collections/all?columns=state&query=%7B%22op%22%3A%22%3D%22%2C%22left%22%3A%22state%22%2C%22right%22%3A%221%22%7D", "field": "value.length"},
+    {"label": "Services in warning", "path": "/cmk/check_mk/api/1.0/domain-types/service/collections/all?columns=state&query=%7B%22op%22%3A%22%3D%22%2C%22left%22%3A%22state%22%2C%22right%22%3A%221%22%7D", "field": "value.length"},
+    {"label": "Services critical", "path": "/cmk/check_mk/api/1.0/domain-types/service/collections/all?columns=state&query=%7B%22op%22%3A%22%3D%22%2C%22left%22%3A%22state%22%2C%22right%22%3A%222%22%7D", "field": "value.length"}
+  ]
+}

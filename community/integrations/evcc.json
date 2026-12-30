@@ -1,0 +1,16 @@
+{
+  "id": "evcc",
+  "name": "evcc",
+  "category": "smartHome",
+  "description": "Charges your car from your own solar power.",
+  "ports": [7070],
+  "fingerprints": [{"title": "evcc"}],
+  "health": "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D",
+  "version": {"path": "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D", "field": "version"},
+  "stats": [
+    {"label": "Solar (W)", "path": "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D", "field": "pvPower"},
+    {"label": "Home (W)", "path": "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D", "field": "homePower"},
+    {"label": "Grid (W)", "path": "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D", "field": "grid.power"},
+    {"label": "Charge points", "path": "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D", "field": "n"}
+  ]
+}

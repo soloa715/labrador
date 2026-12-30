@@ -1,0 +1,18 @@
+{
+  "app": "Healthchecks 5.1",
+  "source": "container",
+  "answers": {
+    "/api/v3/checks/": {
+      "checks": [
+        {
+          "name": "Backup",
+          "slug": "",
+          "tags": ""
+        }
+      ]
+    }
+  },
+  "values": [
+    "Checks=1"
+  ]
+}

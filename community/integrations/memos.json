@@ -1,0 +1,10 @@
+{
+  "id": "memos",
+  "name": "Memos",
+  "category": "other",
+  "description": "Short notes on a private timeline.",
+  "ports": [5230],
+  "fingerprints": [{"title": "Memos"}],
+  "health": "/healthz",
+  "version": {"path": "/api/instance/profile", "field": "version"}
+}

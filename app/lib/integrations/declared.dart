@@ -97,6 +97,8 @@ String _path(String p) {
 /// `length` for a list's size.
 Object? readField(Object? json, String field) {
   if (field.isEmpty) return json; // the whole body (a bare number or text)
+  // Go apps answer `null` for an empty list.
+  if (json == null && field == 'length') return 0;
   Object? cur = json;
   for (final part in field.split('.')) {
     // `length` counts a list or an object's keys; `sum` adds up its numbers.

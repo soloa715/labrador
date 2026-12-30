@@ -1,0 +1,23 @@
+{
+  "id": "discourse",
+  "name": "Discourse",
+  "category": "other",
+  "description": "A forum for your community.",
+  "ports": [443, 80],
+  "https": true,
+  "fingerprints": [{"path": "/", "contains": "content=\"Discourse "}],
+  "health": "/srv/status",
+  "version": {"path": "/about.json", "field": "about.version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "Api-Key",
+    "label": "API key",
+    "hint": "In Discourse: Admin > API > New key. Choose the user level Single user and the scope Read-only."
+  },
+  "stats": [
+    {"label": "Topics", "path": "/about.json", "field": "about.stats.topics_count"},
+    {"label": "Users", "path": "/about.json", "field": "about.stats.users_count"},
+    {"label": "Active today", "path": "/about.json", "field": "about.stats.active_users_last_day"},
+    {"label": "Posts today", "path": "/about.json", "field": "about.stats.posts_last_day"}
+  ]
+}

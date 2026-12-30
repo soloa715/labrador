@@ -56,6 +56,13 @@ Map<String, String> authHeaders(
     AuthKind.proxmoxToken => {
       'Authorization': 'PVEAPIToken=${username ?? ''}=$credential',
     },
+    AuthKind.pbsToken => {
+      'Authorization': 'PBSAPIToken=${username ?? ''}:$credential',
+    },
+    AuthKind.keyAndSecret => {
+      'X-Api-Key': username ?? '',
+      'X-Api-Secret': credential,
+    },
     AuthKind.basic => {
       'Authorization':
           'Basic ${base64.encode(utf8.encode('${username ?? ''}:$credential'))}',
@@ -97,7 +104,11 @@ Future<HealthResult> checkHealth(
       ? {'X-Labrador-Token': via.token}
       : {
           if (AccessGate.appliesTo(url)) ...?gate?.headers,
-          ...authHeaders(m, credential),
+          ...authHeaders(
+            m,
+            credential,
+            username: s.options['username'] as String?,
+          ),
         };
   if (s.addresses.isEmpty) {
     return HealthResult(health: Health.unknown, detail: 'No address');

@@ -1,0 +1,20 @@
+{
+  "id": "qui",
+  "name": "qui",
+  "category": "downloads",
+  "description": "One page for all your qBittorrent clients.",
+  "ports": [7476],
+  "fingerprints": [{"path": "/", "contains": "__QUI_VERSION__"}],
+  "health": "/healthz/readiness",
+  "version": {"path": "/api/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In qui: Settings > API keys. Give it read access to Torrents and Instances."
+  },
+  "stats": [
+    {"label": "Torrents", "path": "/api/torrents/cross-instance?limit=1", "field": "total"},
+    {"label": "Downloading", "path": "/api/torrents/cross-instance?limit=1", "field": "stats.downloading"},
+    {"label": "Download speed, per second", "path": "/api/torrents/cross-instance?limit=1", "field": "stats.totalDownloadSpeed", "format": "bytes"},
+    {"label": "Clients", "path": "/api/instances", "field": "length"}
+  ]
+}

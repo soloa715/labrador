@@ -1,0 +1,20 @@
+{
+  "id": "firefly",
+  "name": "Firefly III",
+  "category": "other",
+  "ports": [8080, 80],
+  "fingerprints": [{"path": "/login", "contains": "bit.ly/FF3-broken-base-href"}],
+  "health": "/health",
+  "version": {"path": "/api/v1/about", "field": "data.version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "label": "Personal access token",
+    "hint": "In Firefly III: Options > Profile > OAuth > Personal Access Tokens > Create New Token. The token has full access."
+  },
+  "stats": [
+    {"label": "Transactions", "path": "/api/v1/transactions?limit=1", "field": "meta.pagination.total"},
+    {"label": "Accounts", "path": "/api/v1/accounts?limit=1&type=asset", "field": "meta.pagination.total"},
+    {"label": "Subscriptions", "path": "/api/v1/bills?limit=1", "field": "meta.pagination.total"},
+    {"label": "Budgets", "path": "/api/v1/budgets?limit=1", "field": "meta.pagination.total"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "slskd",
+  "name": "slskd",
+  "category": "downloads",
+  "description": "Shares and finds music on Soulseek.",
+  "ports": [5030],
+  "fingerprints": [{"title": "slskd"}],
+  "health": "/health",
+  "version": {"path": "/api/v0/application", "field": "version.current", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In slskd.yml, under web > authentication > api_keys: add a name with a key of 16 to 255 characters and role: readonly."
+  },
+  "stats": [
+    {"label": "Soulseek", "path": "/api/v0/application", "field": "server.state", "format": "text"},
+    {"label": "Shared files", "path": "/api/v0/application", "field": "shares.files"},
+    {"label": "Shared folders", "path": "/api/v0/application", "field": "shares.directories"}
+  ]
+}

@@ -225,6 +225,7 @@ class _ServiceEditorState extends ConsumerState<ServiceEditor> {
         padding: const EdgeInsets.all(LabSpace.s4),
         children: [
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _integration,
             decoration: const InputDecoration(labelText: 'App'),
             items: [

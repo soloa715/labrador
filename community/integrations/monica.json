@@ -1,0 +1,19 @@
+{
+  "id": "monica",
+  "name": "Monica",
+  "category": "other",
+  "description": "Remembers the people in your life.",
+  "ports": [80, 8080],
+  "fingerprints": [{"title": "Monica –"}],
+  "health": "/",
+  "auth": {
+    "type": "bearer",
+    "label": "Personal access token",
+    "hint": "In Monica 4: Settings > API > Create New Token. The token has full access."
+  },
+  "stats": [
+    {"label": "Contacts", "path": "/api/contacts?limit=1", "field": "meta.total"},
+    {"label": "Reminders", "path": "/api/reminders?limit=1", "field": "meta.total"},
+    {"label": "Tasks", "path": "/api/tasks?limit=1", "field": "meta.total"}
+  ]
+}

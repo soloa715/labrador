@@ -1,0 +1,32 @@
+{
+  "app": "ComfyUI 0.50.0",
+  "source": "container",
+  "answers": {
+    "/queue": {
+      "queue_running": [],
+      "queue_pending": []
+    },
+    "/system_stats": {
+      "system": {
+        "os": "linux",
+        "ram_total": 14338285568,
+        "ram_free": 6809395200,
+        "comfyui_version": "0.50.0"
+      },
+      "devices": [
+        {
+          "name": "cpu",
+          "type": "cpu",
+          "index": null,
+          "vram_free": 6809395200
+        }
+      ]
+    }
+  },
+  "values": [
+    "Running=0",
+    "Waiting=0",
+    "GPU memory free=6.3 GB",
+    "Memory free=6.3 GB"
+  ]
+}

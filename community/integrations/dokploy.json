@@ -1,0 +1,19 @@
+{
+  "id": "dokploy",
+  "name": "Dokploy",
+  "category": "containers",
+  "description": "Deploys apps and databases to your own server.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Dokploy"}],
+  "health": "/api/health",
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In Dokploy, open your profile settings > API/CLI Keys > Generate New Key. Leave rate limiting off. The key has full access."
+  },
+  "stats": [
+    {"label": "Running", "path": "/api/project.homeStats", "field": "status.running"},
+    {"label": "Failed", "path": "/api/project.homeStats", "field": "status.error"},
+    {"label": "Services", "path": "/api/project.homeStats", "field": "services"},
+    {"label": "Projects", "path": "/api/project.homeStats", "field": "projects"}
+  ]
+}

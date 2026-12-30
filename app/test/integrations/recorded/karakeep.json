@@ -1,0 +1,21 @@
+{
+  "app": "Karakeep 0.36.0",
+  "source": "container",
+  "answers": {
+    "/api/v1/users/me/stats": {
+      "numBookmarks": 0,
+      "numFavorites": 0,
+      "numArchived": 0,
+      "numTags": 0,
+      "numLists": 0,
+      "numHighlights": 0,
+      "totalAssetSize": 0
+    }
+  },
+  "values": [
+    "Bookmarks=0",
+    "Favorites=0",
+    "Lists=0",
+    "Tags=0"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "app": "Tandoor Recipes 2.7.12",
+  "source": "container",
+  "answers": {
+    "/api/recipe/?page_size=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    },
+    "/api/food/?page_size=1": {
+      "count": 0,
+      "next": null,
+      "previous": null,
+      "timestamp": "2026-12-30T21:57:45.488400+00:00"
+    },
+    "/api/keyword/?page_size=1": {
+      "count": 0,
+      "next": null,
+      "previous": null,
+      "timestamp": "2026-12-30T21:57:45.460671+00:00"
+    }
+  },
+  "values": [
+    "Recipes=0",
+    "Foods=0",
+    "Keywords=0"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "app": "LocalAI 5.3.1",
+  "source": "container",
+  "answers": {
+    "/v1/models": {
+      "object": "list",
+      "data": []
+    },
+    "/system": {
+      "loaded_models": []
+    },
+    "/backends": []
+  },
+  "values": [
+    "Models=0",
+    "Loaded=0",
+    "Backends=0"
+  ]
+}

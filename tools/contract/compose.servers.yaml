@@ -1,0 +1,64 @@
+# The servers half of the contract lab: see up_servers.py.
+name: labrador-contract-servers
+services:
+  scryer:
+    image: ghcr.io/scryer-media/scryer:latest
+    environment:
+      SCRYER_ADMIN_PASSWORD: labrador-test-1
+    ports: ["127.0.0.1:18080:8080"]
+  beszel:
+    image: mirror.gcr.io/henrygd/beszel:latest
+    environment:
+      USER_EMAIL: admin@example.com
+      USER_PASSWORD: labrador-test
+    ports: ["127.0.0.1:8091:8090"]
+  beszel-agent:
+    image: mirror.gcr.io/henrygd/beszel-agent:latest
+    environment:
+      LISTEN: "45876"
+      HUB_URL: http://beszel:8090
+      TOKEN: ${BESZEL_TOKEN:-}
+      KEY: ${BESZEL_KEY:-}
+    profiles: [agent]
+  mongo:
+    image: mirror.gcr.io/library/mongo:8
+    command: --quiet --wiredTigerCacheSizeGB 0.25
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+  komodo:
+    image: ghcr.io/moghtech/komodo-core:2
+    init: true
+    depends_on: [mongo]
+    environment:
+      KOMODO_DATABASE_ADDRESS: mongo:27017
+      KOMODO_DATABASE_USERNAME: admin
+      KOMODO_DATABASE_PASSWORD: admin
+      KOMODO_HOST: http://127.0.0.1:9120
+      KOMODO_PERIPHERY_PUBLIC_KEYS: file:/config/keys/periphery.pub
+      KOMODO_BIND_IP: 0.0.0.0
+      KOMODO_LOCAL_AUTH: "true"
+      KOMODO_INIT_ADMIN_USERNAME: admin
+      KOMODO_INIT_ADMIN_PASSWORD: labrador-test
+      KOMODO_FIRST_SERVER_NAME: Local
+    ports: ["127.0.0.1:9120:9120"]
+    volumes: ["komodo-keys:/config/keys"]
+  periphery:
+    image: ghcr.io/moghtech/komodo-periphery:2
+    init: true
+    depends_on: [komodo]
+    environment:
+      PERIPHERY_ROOT_DIRECTORY: /etc/komodo
+      PERIPHERY_CORE_ADDRESS: ws://komodo:9120
+      PERIPHERY_CONNECT_AS: Local
+      PERIPHERY_CORE_PUBLIC_KEYS: file:/config/keys/core.pub
+    volumes:
+      - komodo-keys:/config/keys
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/komodo:/etc/komodo
+  pbs:
+    image: mirror.gcr.io/ayufan/proxmox-backup-server:latest
+    tmpfs: [/run]
+    ports: ["127.0.0.1:8007:8007"]
+volumes:
+  komodo-keys:

@@ -1,0 +1,18 @@
+{
+  "app": "Calibre-Web (image latest)",
+  "source": "container",
+  "answers": {
+    "/opds/stats": {
+      "authors": 0,
+      "books": 0,
+      "categories": 0,
+      "series": 0
+    }
+  },
+  "values": [
+    "Books=0",
+    "Authors=0",
+    "Series=0",
+    "Categories=0"
+  ]
+}

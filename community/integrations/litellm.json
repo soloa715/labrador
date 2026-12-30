@@ -1,0 +1,19 @@
+{
+  "id": "litellm",
+  "name": "LiteLLM",
+  "category": "other",
+  "description": "One address for many AI models.",
+  "ports": [4000],
+  "fingerprints": [{"path": "/health/liveliness", "contains": "I'm alive!"}],
+  "health": "/health/readiness",
+  "auth": {
+    "type": "bearer",
+    "label": "Virtual key",
+    "hint": "In LiteLLM, add an internal user with the role Admin (View Only) and create a virtual key for them. The master key works too, but it has full access."
+  },
+  "stats": [
+    {"label": "Models", "path": "/v1/models", "field": "data.length"},
+    {"label": "Keys", "path": "/key/list?size=1", "field": "total_count"},
+    {"label": "Users", "path": "/user/list?page_size=1", "field": "total"}
+  ]
+}

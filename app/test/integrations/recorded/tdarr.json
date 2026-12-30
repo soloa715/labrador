@@ -1,0 +1,15 @@
+{
+  "app": "Tdarr 3.14.00",
+  "source": "container",
+  "answers": {
+    "/api/v2/get-nodes": {
+      "VnzDdWj": {
+        "_id": "VnzDdWj",
+        "nodeName": "lab"
+      }
+    }
+  },
+  "values": [
+    "Nodes=1"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "docuseal",
+  "name": "DocuSeal",
+  "category": "other",
+  "description": "Fills in and signs documents online.",
+  "ports": [3000],
+  "fingerprints": [{"title": "DocuSeal"}],
+  "health": "/up",
+  "auth": {
+    "type": "header",
+    "header": "X-Auth-Token",
+    "hint": "In DocuSeal: Settings > API (or API and Embedding). The key has full access."
+  },
+  "stats": [
+    {"label": "Waiting, last 100", "path": "/api/submissions?status=pending&limit=100", "field": "pagination.count"},
+    {"label": "Templates, first 100", "path": "/api/templates?limit=100", "field": "pagination.count"}
+  ]
+}

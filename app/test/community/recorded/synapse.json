@@ -1,0 +1,21 @@
+{
+  "app": "Synapse 1.167.1",
+  "source": "container",
+  "answers": {
+    "/_synapse/admin/v2/users?limit=1": {
+      "total": 1
+    },
+    "/_synapse/admin/v1/rooms?limit=1": {
+      "offset": 0,
+      "total_rooms": 0
+    },
+    "/_synapse/admin/v1/event_reports?limit=1": {
+      "total": 0
+    }
+  },
+  "values": [
+    "Users=1",
+    "Rooms=0",
+    "Reports=0"
+  ]
+}

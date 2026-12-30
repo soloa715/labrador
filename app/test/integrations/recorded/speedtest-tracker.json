@@ -1,0 +1,22 @@
+{
+  "app": "Speedtest Tracker (image latest)",
+  "source": "container",
+  "answers": {
+    "/api/v1/results/latest": {
+      "data": {
+        "id": 1,
+        "service": "ookla",
+        "ping": 8.4,
+        "download": 62500000,
+        "download_bits_human": "500.00 Mbps",
+        "upload_bits_human": "100.00 Mbps"
+      },
+      "message": "ok"
+    }
+  },
+  "values": [
+    "Download=500.00 Mbps",
+    "Upload=100.00 Mbps",
+    "Ping (ms)=8.4"
+  ]
+}

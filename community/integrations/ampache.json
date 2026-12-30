@@ -1,0 +1,20 @@
+{
+  "id": "ampache",
+  "name": "Ampache",
+  "category": "media",
+  "description": "Streams your music and video collection.",
+  "ports": [80],
+  "fingerprints": [{"title": "Ampache"}, {"path": "/", "contains": "Propelled by Ampache"}],
+  "health": "/server/json.server.php?action=ping",
+  "version": {"path": "/server/json.server.php?action=ping", "field": "server"},
+  "auth": {
+    "type": "bearer",
+    "hint": "In Ampache: Admin > Users > edit a user > Generate new API key. A key can do what its user can, so use a user with the User or Guest level."
+  },
+  "stats": [
+    {"label": "Playing now", "path": "/server/json.server.php?action=now_playing", "field": "now_playing.length"},
+    {"label": "Songs", "path": "/server/json.server.php?action=ping", "field": "songs"},
+    {"label": "Albums", "path": "/server/json.server.php?action=ping", "field": "albums"},
+    {"label": "Artists", "path": "/server/json.server.php?action=ping", "field": "artists"}
+  ]
+}

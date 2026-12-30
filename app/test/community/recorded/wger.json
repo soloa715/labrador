@@ -1,0 +1,26 @@
+{
+  "app": "wger 2.8.0-dev.6",
+  "source": "container",
+  "answers": {
+    "/api/v2/workoutsession/?limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    },
+    "/api/v2/weightentry/?limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    },
+    "/api/v2/nutritionplan/?limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    }
+  },
+  "values": [
+    "Workouts logged=0",
+    "Weight entries=0",
+    "Nutrition plans=0"
+  ]
+}

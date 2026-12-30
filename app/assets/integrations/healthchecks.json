@@ -1,0 +1,16 @@
+{
+  "id": "healthchecks",
+  "name": "Healthchecks",
+  "category": "monitoring",
+  "ports": [8000],
+  "fingerprints": [{"path": "/", "contains": "github.com/healthchecks/healthchecks"}],
+  "health": "/api/v3/status/",
+  "auth": {
+    "type": "apiKeyHeader",
+    "label": "Read-only API key",
+    "hint": "In Healthchecks, open your project > Settings > API Access and create the read-only key."
+  },
+  "stats": [
+    {"label": "Checks", "path": "/api/v3/checks/", "field": "checks.length"}
+  ]
+}

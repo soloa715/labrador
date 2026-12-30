@@ -1,0 +1,8 @@
+{
+  "id": "homebridge",
+  "name": "Homebridge",
+  "category": "smartHome",
+  "ports": [8581],
+  "fingerprints": [{"title": "Homebridge"}],
+  "health": "/api/auth/settings"
+}

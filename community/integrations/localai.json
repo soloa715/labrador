@@ -1,0 +1,19 @@
+{
+  "id": "localai",
+  "name": "LocalAI",
+  "category": "other",
+  "description": "Runs AI models on your own hardware.",
+  "ports": [8080],
+  "fingerprints": [{"title": "LocalAI"}],
+  "health": "/healthz",
+  "version": {"path": "/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "hint": "The value of LOCALAI_API_KEY in your LocalAI settings. Leave it empty if you did not set one."
+  },
+  "stats": [
+    {"label": "Models", "path": "/v1/models", "field": "data.length"},
+    {"label": "Loaded", "path": "/system", "field": "loaded_models.length"},
+    {"label": "Backends", "path": "/backends", "field": "length"}
+  ]
+}
