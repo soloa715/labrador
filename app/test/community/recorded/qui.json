@@ -1,0 +1,32 @@
+{
+  "app": "qui 1.40.0, one qBittorrent client",
+  "source": "container",
+  "answers": {
+    "/api/torrents/cross-instance?limit=1": {
+      "torrents": null,
+      "total": 0,
+      "activeTaskCount": 0,
+      "stats": {
+        "total": 0,
+        "downloading": 0,
+        "seeding": 0,
+        "paused": 0,
+        "totalDownloadSpeed": 0
+      },
+      "useSubcategories": true
+    },
+    "/api/instances": [
+      {
+        "id": 1,
+        "name": "q",
+        "host": "http://lt-qbt:8080"
+      }
+    ]
+  },
+  "values": [
+    "Torrents=0",
+    "Downloading=0",
+    "Download speed, per second=0 B",
+    "Clients=1"
+  ]
+}

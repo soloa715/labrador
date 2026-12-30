@@ -1,0 +1,23 @@
+{
+  "id": "pyload",
+  "name": "pyLoad",
+  "category": "downloads",
+  "description": "Downloads from file hosts and plain links.",
+  "ports": [8000],
+  "fingerprints": [{"title": "pyLoad"}],
+  "health": "/robots.txt",
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In pyLoad: Settings > Users > the user's menu > Manage API Keys. The user needs the STATUS and LIST permissions."
+  },
+  "stats": [
+    {"label": "Downloading", "path": "/api/status_server", "field": "active"},
+    {"label": "Speed, per second", "path": "/api/status_server", "field": "speed", "format": "bytes"},
+    {"label": "Files left", "path": "/api/status_server", "field": "queue"},
+    {"label": "Free space", "path": "/api/free_space", "field": "", "format": "bytes"}
+  ],
+  "actions": [
+    {"label": "Pause downloads", "path": "/api/pause_server", "confirm": "New downloads stop starting until you resume."},
+    {"label": "Resume downloads", "path": "/api/unpause_server"}
+  ]
+}

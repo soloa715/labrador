@@ -1,0 +1,9 @@
+{
+  "id": "flood",
+  "name": "Flood",
+  "category": "downloads",
+  "description": "A web page for rTorrent, qBittorrent and Transmission.",
+  "ports": [3000],
+  "fingerprints": [{"path": "/api/auth/verify", "contains": "\"pollInterval\""}],
+  "health": "/api/auth/verify"
+}

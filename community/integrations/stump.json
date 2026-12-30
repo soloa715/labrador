@@ -1,0 +1,9 @@
+{
+  "id": "stump",
+  "name": "Stump",
+  "category": "media",
+  "description": "Reads comics, manga and e-books.",
+  "ports": [10801],
+  "fingerprints": [{"title": "Stump"}],
+  "health": "/api/v2/health"
+}

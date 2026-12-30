@@ -1,5 +1,29 @@
 [
   {
+    "id": "ampache",
+    "name": "Ampache",
+    "category": "media",
+    "description": "Streams your music and video collection."
+  },
+  {
+    "id": "ariang",
+    "name": "AriaNg",
+    "category": "downloads",
+    "description": "A web page for the aria2 downloader."
+  },
+  {
+    "id": "autobrr",
+    "name": "autobrr",
+    "category": "downloads",
+    "description": "Grabs new releases as trackers announce them."
+  },
+  {
+    "id": "bookorbit",
+    "name": "BookOrbit",
+    "category": "media",
+    "description": "Reads and organises e-books, comics and audiobooks."
+  },
+  {
     "id": "dispatcharr",
     "name": "Dispatcharr",
     "category": "media",
@@ -24,6 +48,18 @@
     "description": "Processes files through flows you draw."
   },
   {
+    "id": "flood",
+    "name": "Flood",
+    "category": "downloads",
+    "description": "A web page for rTorrent, qBittorrent and Transmission."
+  },
+  {
+    "id": "funkwhale",
+    "name": "Funkwhale",
+    "category": "media",
+    "description": "Music and podcasts, shared with other servers."
+  },
+  {
     "id": "homarr",
     "name": "Homarr",
     "category": "other",
@@ -42,10 +78,22 @@
     "description": "Handy developer tools."
   },
   {
+    "id": "jdownloader",
+    "name": "JDownloader",
+    "category": "downloads",
+    "description": "Downloads from file hosts. Needs the container with its own web page."
+  },
+  {
     "id": "jellystat",
     "name": "Jellystat",
     "category": "media",
     "description": "Watch statistics for Jellyfin."
+  },
+  {
+    "id": "koel",
+    "name": "Koel",
+    "category": "media",
+    "description": "Streams your own music in the browser."
   },
   {
     "id": "maintainerr",
@@ -72,16 +120,52 @@
     "description": "Downloads YouTube channels and playlists."
   },
   {
+    "id": "pyload",
+    "name": "pyLoad",
+    "category": "downloads",
+    "description": "Downloads from file hosts and plain links."
+  },
+  {
+    "id": "qui",
+    "name": "qui",
+    "category": "downloads",
+    "description": "One page for all your qBittorrent clients."
+  },
+  {
+    "id": "rutorrent",
+    "name": "ruTorrent",
+    "category": "downloads",
+    "description": "A web page for the rTorrent client."
+  },
+  {
     "id": "searxng",
     "name": "SearXNG",
     "category": "other",
     "description": "Private meta search engine."
   },
   {
+    "id": "slskd",
+    "name": "slskd",
+    "category": "downloads",
+    "description": "Shares and finds music on Soulseek."
+  },
+  {
     "id": "stirling-pdf",
     "name": "Stirling-PDF",
     "category": "files",
     "description": "PDF tools in the browser."
+  },
+  {
+    "id": "storyteller",
+    "name": "Storyteller",
+    "category": "media",
+    "description": "Syncs e-books with their audiobooks."
+  },
+  {
+    "id": "stump",
+    "name": "Stump",
+    "category": "media",
+    "description": "Reads comics, manga and e-books."
   },
   {
     "id": "threadfin",

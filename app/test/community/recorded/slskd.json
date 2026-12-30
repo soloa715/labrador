@@ -1,0 +1,28 @@
+{
+  "app": "slskd 0.26.2",
+  "source": "container",
+  "answers": {
+    "/api/v0/application": {
+      "pendingReconnect": false,
+      "pendingRestart": false,
+      "server": {
+        "state": "None",
+        "isConnected": false,
+        "isConnecting": false,
+        "isLoggedIn": false
+      },
+      "shares": {
+        "scanPending": false,
+        "scanning": false,
+        "ready": true,
+        "directories": 0,
+        "files": 0
+      }
+    }
+  },
+  "values": [
+    "Soulseek=None",
+    "Shared files=0",
+    "Shared folders=0"
+  ]
+}

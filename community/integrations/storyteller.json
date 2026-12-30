@@ -1,0 +1,18 @@
+{
+  "id": "storyteller",
+  "name": "Storyteller",
+  "category": "media",
+  "description": "Syncs e-books with their audiobooks.",
+  "ports": [8001],
+  "fingerprints": [{"title": "Storyteller"}, {"path": "/api/v2/server/public", "contains": "\"publicKey\""}],
+  "health": "/api/health",
+  "auth": {
+    "type": "bearer",
+    "hint": "In Storyteller: Preferences > Devices > API tokens. Choose full access: a reading token cannot read the numbers."
+  },
+  "stats": [
+    {"label": "Books", "path": "/api/v2/home/stats", "field": "inLibrary"},
+    {"label": "In progress", "path": "/api/v2/home/stats", "field": "inProgress"},
+    {"label": "Finished this year", "path": "/api/v2/home/stats", "field": "finishedThisYear"}
+  ]
+}

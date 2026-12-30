@@ -1,0 +1,20 @@
+{
+  "id": "bookorbit",
+  "name": "BookOrbit",
+  "category": "media",
+  "description": "Reads and organises e-books, comics and audiobooks.",
+  "ports": [3000],
+  "fingerprints": [{"title": "BookOrbit"}],
+  "health": "/api/v1/health",
+  "version": {"path": "/api/v1/app-info", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In BookOrbit: Settings > You > API keys. Leave Access on Read and add no permissions."
+  },
+  "stats": [
+    {"label": "Books", "path": "/api/v1/statistics/library-overview", "field": "books"},
+    {"label": "Reading", "path": "/api/v1/statistics/library-read", "field": "counts.reading"},
+    {"label": "Finished", "path": "/api/v1/statistics/library-read", "field": "counts.finished"},
+    {"label": "Library size", "path": "/api/v1/statistics/library-overview", "field": "storageBytes", "format": "bytes"}
+  ]
+}

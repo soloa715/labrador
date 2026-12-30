@@ -1,0 +1,21 @@
+{
+  "app": "pyLoad 0.5.0",
+  "source": "container",
+  "answers": {
+    "/api/status_server": {
+      "pause": false,
+      "active": 0,
+      "queue": 0,
+      "total": 0,
+      "speed": 0,
+      "download": true
+    },
+    "/api/free_space": 41837432832
+  },
+  "values": [
+    "Downloading=0",
+    "Speed, per second=0 B",
+    "Files left=0",
+    "Free space=39.0 GB"
+  ]
+}

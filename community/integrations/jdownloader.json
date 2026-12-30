@@ -1,0 +1,9 @@
+{
+  "id": "jdownloader",
+  "name": "JDownloader",
+  "category": "downloads",
+  "description": "Downloads from file hosts. Needs the container with its own web page.",
+  "ports": [5800],
+  "fingerprints": [{"title": "JDownloader"}],
+  "health": "/"
+}
