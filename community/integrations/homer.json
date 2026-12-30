@@ -1,0 +1,9 @@
+{
+  "id": "homer",
+  "name": "Homer",
+  "category": "other",
+  "description": "A simple start page made from one file.",
+  "ports": [8080],
+  "fingerprints": [{"title": "Homer"}],
+  "health": "/"
+}

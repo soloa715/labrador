@@ -1,0 +1,10 @@
+{
+  "id": "webmin",
+  "name": "Webmin",
+  "category": "hypervisor",
+  "description": "Manages a Unix server in your browser.",
+  "ports": [10000],
+  "https": true,
+  "fingerprints": [{"path": "/", "contains": "server: MiniServ", "in": "headers"}],
+  "health": "/session_login.cgi"
+}

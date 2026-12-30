@@ -1,0 +1,12 @@
+{
+  "id": "verdaccio",
+  "name": "Verdaccio",
+  "category": "other",
+  "description": "A private npm registry.",
+  "ports": [4873],
+  "fingerprints": [{"title": "Verdaccio"}],
+  "health": "/-/ping",
+  "stats": [
+    {"label": "Packages", "path": "/-/verdaccio/data/packages", "field": "length"}
+  ]
+}

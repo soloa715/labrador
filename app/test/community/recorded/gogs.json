@@ -1,0 +1,14 @@
+{
+  "app": "Gogs 0.14.4",
+  "source": "container",
+  "answers": {
+    "/api/v1/user/repos": [],
+    "/api/v1/user/issues": [],
+    "/api/v1/user/orgs": []
+  },
+  "values": [
+    "Repositories=0",
+    "Open issues=0",
+    "Organizations=0"
+  ]
+}

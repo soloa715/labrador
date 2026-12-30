@@ -1,9 +1,21 @@
 [
   {
+    "id": "activepieces",
+    "name": "Activepieces",
+    "category": "other",
+    "description": "Automates work between your apps."
+  },
+  {
     "id": "ampache",
     "name": "Ampache",
     "category": "media",
     "description": "Streams your music and video collection."
+  },
+  {
+    "id": "arcane",
+    "name": "Arcane",
+    "category": "containers",
+    "description": "Manages your Docker containers."
   },
   {
     "id": "ariang",
@@ -42,6 +54,12 @@
     "description": "Reads and organises e-books, comics and audiobooks."
   },
   {
+    "id": "casaos",
+    "name": "CasaOS",
+    "category": "hypervisor",
+    "description": "A simple home server with an app store."
+  },
+  {
     "id": "checkmk",
     "name": "Checkmk",
     "category": "monitoring",
@@ -52,6 +70,24 @@
     "name": "Cloudreve",
     "category": "files",
     "description": "File sharing on top of local or cloud storage."
+  },
+  {
+    "id": "cockpit",
+    "name": "Cockpit",
+    "category": "hypervisor",
+    "description": "Manages a Linux server in your browser."
+  },
+  {
+    "id": "code-server",
+    "name": "code-server",
+    "category": "other",
+    "description": "VS Code in your browser."
+  },
+  {
+    "id": "dashy",
+    "name": "Dashy",
+    "category": "other",
+    "description": "A start page with status checks and widgets."
   },
   {
     "id": "dawarich",
@@ -76,6 +112,12 @@
     "name": "DocuSeal",
     "category": "other",
     "description": "Fills in and signs documents online."
+  },
+  {
+    "id": "dokploy",
+    "name": "Dokploy",
+    "category": "containers",
+    "description": "Deploys apps and databases to your own server."
   },
   {
     "id": "domoticz",
@@ -126,6 +168,12 @@
     "description": "Processes files through flows you draw."
   },
   {
+    "id": "flame",
+    "name": "Flame",
+    "category": "other",
+    "description": "A start page with apps and bookmarks."
+  },
+  {
     "id": "flood",
     "name": "Flood",
     "category": "downloads",
@@ -150,10 +198,22 @@
     "description": "Follows your investments."
   },
   {
+    "id": "glance",
+    "name": "Glance",
+    "category": "other",
+    "description": "Your feeds and services on one page."
+  },
+  {
     "id": "go2rtc",
     "name": "go2rtc",
     "category": "smartHome",
     "description": "Shares camera streams with other apps."
+  },
+  {
+    "id": "gogs",
+    "name": "Gogs",
+    "category": "other",
+    "description": "A small, light Git server."
   },
   {
     "id": "gokapi",
@@ -168,16 +228,40 @@
     "description": "Remote desktops in your browser."
   },
   {
+    "id": "harbor",
+    "name": "Harbor",
+    "category": "containers",
+    "description": "A private registry for container images."
+  },
+  {
     "id": "hedgedoc",
     "name": "HedgeDoc",
     "category": "other",
     "description": "Markdown notes written together, live."
   },
   {
+    "id": "heimdall",
+    "name": "Heimdall",
+    "category": "other",
+    "description": "A start page with a tile for every app."
+  },
+  {
     "id": "homarr",
     "name": "Homarr",
     "category": "other",
     "description": "Dashboard."
+  },
+  {
+    "id": "homepage",
+    "name": "Homepage",
+    "category": "other",
+    "description": "A start page for your services."
+  },
+  {
+    "id": "homer",
+    "name": "Homer",
+    "category": "other",
+    "description": "A simple start page made from one file."
   },
   {
     "id": "influxdb",
@@ -214,6 +298,12 @@
     "name": "Jellystat",
     "category": "media",
     "description": "Watch statistics for Jellyfin."
+  },
+  {
+    "id": "jenkins",
+    "name": "Jenkins",
+    "category": "other",
+    "description": "Runs build, test and deploy jobs."
   },
   {
     "id": "joplin-server",
@@ -426,6 +516,12 @@
     "description": "Private meta search engine."
   },
   {
+    "id": "semaphore",
+    "name": "Semaphore UI",
+    "category": "other",
+    "description": "Runs Ansible, Terraform and scripts."
+  },
+  {
     "id": "shiori",
     "name": "Shiori",
     "category": "other",
@@ -504,6 +600,12 @@
     "description": "Keeps a media library in the formats you choose."
   },
   {
+    "id": "verdaccio",
+    "name": "Verdaccio",
+    "category": "other",
+    "description": "A private npm registry."
+  },
+  {
     "id": "victoriametrics",
     "name": "VictoriaMetrics",
     "category": "monitoring",
@@ -522,6 +624,12 @@
     "description": "Tracks your subscriptions and what they cost."
   },
   {
+    "id": "webmin",
+    "name": "Webmin",
+    "category": "hypervisor",
+    "description": "Manages a Unix server in your browser."
+  },
+  {
     "id": "wger",
     "name": "wger",
     "category": "other",
@@ -538,6 +646,12 @@
     "name": "Wizarr",
     "category": "media",
     "description": "Invitations for Plex, Jellyfin, Emby and more."
+  },
+  {
+    "id": "woodpecker",
+    "name": "Woodpecker CI",
+    "category": "other",
+    "description": "Builds and tests your code on every push."
   },
   {
     "id": "zabbix",

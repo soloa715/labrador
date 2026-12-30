@@ -1,0 +1,10 @@
+{
+  "id": "dashy",
+  "name": "Dashy",
+  "category": "other",
+  "description": "A start page with status checks and widgets.",
+  "ports": [8080, 4000],
+  "fingerprints": [{"title": "Dashy"}],
+  "health": "/healthz",
+  "version": {"path": "/healthz", "field": "version"}
+}

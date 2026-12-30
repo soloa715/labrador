@@ -1,0 +1,10 @@
+{
+  "id": "cockpit",
+  "name": "Cockpit",
+  "category": "hypervisor",
+  "description": "Manages a Linux server in your browser.",
+  "ports": [9090],
+  "https": true,
+  "fingerprints": [{"path": "/ping", "contains": "\"service\": \"cockpit\""}],
+  "health": "/ping"
+}

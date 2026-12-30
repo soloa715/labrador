@@ -1,0 +1,22 @@
+{
+  "app": "Arcane 3.5.1",
+  "source": "container",
+  "answers": {
+    "/api/agents/0/containers/counts": {
+      "data": {
+        "runningContainers": 21,
+        "stoppedContainers": 0,
+        "totalContainers": 21,
+        "unhealthyContainers": 0,
+        "updatesAvailable": 0
+      },
+      "success": true
+    }
+  },
+  "values": [
+    "Running=21",
+    "Stopped=0",
+    "Unhealthy=0",
+    "Updates=0"
+  ]
+}

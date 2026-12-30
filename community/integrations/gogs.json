@@ -1,0 +1,21 @@
+{
+  "id": "gogs",
+  "name": "Gogs",
+  "category": "other",
+  "description": "A small, light Git server.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Gogs"}],
+  "health": "/healthcheck",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "token ",
+    "label": "Access token",
+    "hint": "In Gogs: Your Settings > Applications > Generate New Token. The token has full access."
+  },
+  "stats": [
+    {"label": "Repositories", "path": "/api/v1/user/repos", "field": "length"},
+    {"label": "Open issues", "path": "/api/v1/user/issues", "field": "length"},
+    {"label": "Organizations", "path": "/api/v1/user/orgs", "field": "length"}
+  ]
+}

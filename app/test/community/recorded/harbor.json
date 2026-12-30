@@ -1,0 +1,14 @@
+{
+  "app": "Harbor (API v2.0 definition)",
+  "source": "https://github.com/goharbor/harbor/blob/main/api/v2.0/swagger.yaml",
+  "answers": {
+    "/api/v2.0/statistics": {
+      "private_project_count": 1,
+      "public_project_count": 2,
+      "total_project_count": 3,
+      "total_repo_count": 12,
+      "total_storage_consumption": 1073741824
+    }
+  },
+  "values": ["Projects=3", "Repositories=12", "Storage used=1.0 GB"]
+}

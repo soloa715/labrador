@@ -1,0 +1,9 @@
+{
+  "id": "glance",
+  "name": "Glance",
+  "category": "other",
+  "description": "Your feeds and services on one page.",
+  "ports": [8080],
+  "fingerprints": [{"path": "/", "contains": "glanceapp/glance"}],
+  "health": "/api/healthz"
+}

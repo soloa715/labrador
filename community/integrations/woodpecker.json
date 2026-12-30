@@ -1,0 +1,20 @@
+{
+  "id": "woodpecker",
+  "name": "Woodpecker CI",
+  "category": "other",
+  "description": "Builds and tests your code on every push.",
+  "ports": [8000],
+  "fingerprints": [{"title": "Woodpecker"}],
+  "health": "/healthz",
+  "version": {"path": "/version", "field": "version"},
+  "auth": {
+    "type": "bearer",
+    "label": "Personal access token",
+    "hint": "In Woodpecker, click your avatar > CLI & API and copy the token. Use an administrator; the token has full access."
+  },
+  "stats": [
+    {"label": "Running", "path": "/api/queue/info", "field": "stats.running_count"},
+    {"label": "Waiting", "path": "/api/queue/info", "field": "stats.pending_count"},
+    {"label": "Workers", "path": "/api/queue/info", "field": "stats.worker_count"}
+  ]
+}

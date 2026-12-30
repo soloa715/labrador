@@ -1,0 +1,18 @@
+{
+  "id": "semaphore",
+  "name": "Semaphore UI",
+  "category": "other",
+  "description": "Runs Ansible, Terraform and scripts.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Semaphore UI"}],
+  "health": "/api/ping",
+  "version": {"path": "/api/info", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Semaphore, open the user menu > API Tokens > New token. The token has the access of its user."
+  },
+  "stats": [
+    {"label": "Projects", "path": "/api/projects", "field": "length"}
+  ]
+}

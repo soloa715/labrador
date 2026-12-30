@@ -1,0 +1,20 @@
+{
+  "id": "arcane",
+  "name": "Arcane",
+  "category": "containers",
+  "description": "Manages your Docker containers.",
+  "ports": [3552],
+  "fingerprints": [{"path": "/api/version", "contains": "getarcaneapp/arcane"}],
+  "health": "/api/health",
+  "version": {"path": "/api/version", "field": "currentVersion"},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In Arcane 3: Settings > API Keys, add a key with only the containers:list permission."
+  },
+  "stats": [
+    {"label": "Running", "path": "/api/agents/0/containers/counts", "field": "data.runningContainers"},
+    {"label": "Stopped", "path": "/api/agents/0/containers/counts", "field": "data.stoppedContainers"},
+    {"label": "Unhealthy", "path": "/api/agents/0/containers/counts", "field": "data.unhealthyContainers"},
+    {"label": "Updates", "path": "/api/agents/0/containers/counts", "field": "data.updatesAvailable"}
+  ]
+}

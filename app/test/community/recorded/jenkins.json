@@ -1,0 +1,23 @@
+{
+  "app": "Jenkins 2.580.3",
+  "source": "container",
+  "answers": {
+    "/computer/api/json?tree=busyExecutors": {
+      "_class": "hudson.model.ComputerSet",
+      "busyExecutors": 0
+    },
+    "/queue/api/json?tree=items%5Bid%5D": {
+      "_class": "hudson.model.Queue",
+      "items": []
+    },
+    "/api/json?tree=jobs%5Bname%5D": {
+      "_class": "hudson.model.Hudson",
+      "jobs": []
+    }
+  },
+  "values": [
+    "Builds running=0",
+    "Builds waiting=0",
+    "Jobs=0"
+  ]
+}

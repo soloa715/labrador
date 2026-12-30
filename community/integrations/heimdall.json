@@ -1,0 +1,9 @@
+{
+  "id": "heimdall",
+  "name": "Heimdall",
+  "category": "other",
+  "description": "A start page with a tile for every app.",
+  "ports": [80, 443],
+  "fingerprints": [{"title": "Heimdall"}],
+  "health": "/health"
+}
