@@ -192,6 +192,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byType(DropdownButtonFormField<String>));
     await t.pumpAndSettle();
+    // The list opens at the current choice (the last one); go up to Radarr.
+    await t.dragUntilVisible(
+      find.text('Radarr'),
+      find.byType(ListView).last,
+      const Offset(0, 200),
+    );
+    await t.pumpAndSettle();
     await t.tap(find.text('Radarr').last);
     await t.pumpAndSettle();
     await t.enterText(

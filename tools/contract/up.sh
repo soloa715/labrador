@@ -343,4 +343,6 @@ $ABLINE
   "labrador-server": {"url": "$LS", "setupCode": "TEST-SETU-PCOD"}
 }
 JSON
+# Scryer, Beszel, Komodo and Proxmox Backup Server, added to lab.json.
+python3 up_servers.py
 echo "contract lab is up: tools/contract/lab.json"

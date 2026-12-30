@@ -117,9 +117,16 @@ class ShellState extends ConsumerState<Shell> {
       const ServiceTab(
         key: ValueKey('serversTab'),
         title: 'Servers',
-        integrationIds: {'docker', 'portainer', 'proxmox'},
+        integrationIds: {
+          'docker',
+          'portainer',
+          'proxmox',
+          'komodo',
+          'unraid',
+          'pterodactyl',
+        },
         emptyTitle: 'No servers yet',
-        emptyBody: 'Add Docker, Portainer or Proxmox to start, stop and restart containers and VMs and read their logs here.',
+        emptyBody: 'Add Docker, Portainer, Komodo, Proxmox, Unraid or Pterodactyl to start, stop and restart containers and VMs and read their logs here.',
       ),
       const NetworkScreen(),
       const SettingsScreen(),

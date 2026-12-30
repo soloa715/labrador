@@ -85,7 +85,9 @@ class ProxmoxClient {
     final verb = switch (a) {
       WorkloadAction.start => 'start',
       WorkloadAction.shutdown => 'shutdown',
-      WorkloadAction.reboot || WorkloadAction.restart => 'reboot',
+      WorkloadAction.reboot ||
+      WorkloadAction.restart ||
+      WorkloadAction.redeploy => 'reboot',
       WorkloadAction.stop => 'stop',
     };
     final r = (await api.postForm(

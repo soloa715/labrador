@@ -293,13 +293,13 @@ Map<String, Object?>? serverCredentials(
     AuthKind.login => {
       'login': {
         'path': m.loginPath ?? '/login',
-        'fields': {'username': username ?? '', 'password': key},
+        'fields': loginFields(m, key!, username),
       },
     },
     AuthKind.jsonLogin => {
       'login': {
         'path': m.loginPath ?? '/api/auth',
-        'fields': {'password': key},
+        'fields': loginFields(m, key!, username),
         'json': true,
       },
     },

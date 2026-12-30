@@ -1,11 +1,14 @@
 package server
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"regexp"
+	"strings"
 )
 
 // integrations.json is generated from the app's catalogue by
@@ -27,6 +30,15 @@ type Integration struct {
 	SecretLabel   string `json:"secretLabel,omitempty"`
 	UsernameLabel string `json:"usernameLabel,omitempty"`
 	LoginPath     string `json:"loginPath,omitempty"`
+	// Field names of the sign-in when they aren't username and password,
+	// and fixed fields it also carries.
+	LoginUserField   string            `json:"loginUserField,omitempty"`
+	LoginSecretField string            `json:"loginSecretField,omitempty"`
+	LoginExtra       map[string]string `json:"loginExtra,omitempty"`
+	// Where POSTs can be reads: a GraphQL endpoint, or everything under a
+	// path (Komodo's /read/).
+	GraphQLPath   string `json:"graphqlPath,omitempty"`
+	ReadPath      string `json:"readPath,omitempty"`
 	AuthHeader    string `json:"authHeader,omitempty"`
 	AuthPrefix    string `json:"authPrefix,omitempty"`
 	AuthQuery     string `json:"authQuery,omitempty"`
@@ -83,9 +95,12 @@ func derive(integration, key, username string) (*Credentials, error) {
 		if username == "" {
 			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
 		}
-		return &Credentials{Login: &Login{Path: in.LoginPath, Fields: map[string]string{"username": username, "password": key}}}, nil
+		return &Credentials{Login: &Login{Path: in.LoginPath, Fields: in.loginFields(key, username)}}, nil
 	case "jsonLogin":
-		return &Credentials{Login: &Login{Path: in.LoginPath, Fields: map[string]string{"password": key}, JSON: true}}, nil
+		if in.UsernameLabel != "" && username == "" {
+			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
+		}
+		return &Credentials{Login: &Login{Path: in.LoginPath, Fields: in.loginFields(key, username), JSON: true}}, nil
 	case "basic":
 		if in.UsernameLabel != "" && username == "" {
 			return nil, fmt.Errorf("%s signs in with a user name and password: give username too", in.Name)
@@ -101,6 +116,16 @@ func derive(integration, key, username string) (*Credentials, error) {
 		}}, nil
 	case "plexToken":
 		return &Credentials{Headers: map[string]string{"X-Plex-Token": key}}, nil
+	case "pbsToken":
+		if username == "" {
+			return nil, fmt.Errorf("%s needs the token ID (user@realm!name) as username", in.Name)
+		}
+		return &Credentials{Headers: map[string]string{"Authorization": "PBSAPIToken=" + username + ":" + key}}, nil
+	case "keyAndSecret":
+		if username == "" {
+			return nil, fmt.Errorf("%s needs the API key as username and the secret as key", in.Name)
+		}
+		return &Credentials{Headers: map[string]string{"X-Api-Key": username, "X-Api-Secret": key}}, nil
 	case "proxmoxToken":
 		if username == "" {
 			return nil, fmt.Errorf("%s needs the token ID (user@realm!name) as username", in.Name)
@@ -109,3 +134,50 @@ func derive(integration, key, username string) (*Credentials, error) {
 	}
 	return nil, fmt.Errorf("%s: unknown sign-in scheme %q", in.Name, in.Auth)
 }
+
+// loginFields mirrors the app's loginFields.
+func (in Integration) loginFields(key, username string) map[string]string {
+	or := func(v, d string) string {
+		if v == "" {
+			return d
+		}
+		return v
+	}
+	f := map[string]string{}
+	for k, v := range in.LoginExtra {
+		f[k] = v
+	}
+	if in.Auth == "login" || in.UsernameLabel != "" {
+		f[or(in.LoginUserField, "username")] = username
+	}
+	f[or(in.LoginSecretField, "password")] = key
+	return f
+}
+
+// writes reports whether a POST could change something. Apps whose APIs
+// also read with POST name where: under ReadPath nothing changes, and a
+// GraphQL document changes nothing unless it holds a mutation.
+func (in Integration) writes(path string, body []byte) bool {
+	if in.ReadPath != "" && strings.HasPrefix(path, in.ReadPath) && !strings.Contains(path, "..") {
+		return false
+	}
+	if in.GraphQLPath == "" || path != in.GraphQLPath {
+		return true
+	}
+	var req struct {
+		Query string `json:"query"`
+	}
+	// Exactly one JSON object: an app might read a second one, or a batch.
+	d := json.NewDecoder(bytes.NewReader(body))
+	if d.Decode(&req) != nil || d.More() || req.Query == "" {
+		return true
+	}
+	// Go keeps the last of two "query" keys and ignores their case, which
+	// the app may not, so a repeat counts as a write.
+	if strings.Count(strings.ToLower(string(body)), `"query"`) != 1 || strings.Contains(string(body), `\u`) {
+		return true
+	}
+	return mutates.MatchString(req.Query)
+}
+
+var mutates = regexp.MustCompile(`(?i)mutation|subscription`)

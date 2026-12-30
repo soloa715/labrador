@@ -20,6 +20,16 @@ import 'nzbget/nzbget.dart';
 import 'qbittorrent/qbittorrent.dart';
 import 'transmission/transmission.dart';
 import 'sabnzbd/sabnzbd.dart';
+import 'scryer/scryer.dart';
+import 'beszel/beszel.dart';
+import 'komodo/komodo.dart';
+import 'opnsense/opnsense.dart';
+import 'proxmox_backup/proxmox_backup.dart';
+import 'pterodactyl/pterodactyl.dart';
+import 'synology/synology.dart';
+import 'tailscale/tailscale.dart';
+import 'unifi/unifi.dart';
+import 'unraid/unraid.dart';
 import 'seerr/seerr.dart';
 import 'uptime_kuma/uptime_kuma.dart';
 
@@ -50,6 +60,16 @@ final List<Integration> integrations = [
   NextcloudIntegration(),
   UptimeKumaIntegration(),
   SeerrIntegration(),
+  ScryerIntegration(),
+  BeszelIntegration(),
+  KomodoIntegration(),
+  OpnsenseIntegration(),
+  ProxmoxBackupIntegration(),
+  PterodactylIntegration(),
+  SynologyIntegration(),
+  TailscaleIntegration(),
+  UnifiIntegration(),
+  UnraidIntegration(),
 ];
 
 final Map<String, Integration> _byId = {for (final i in integrations) i.id: i};

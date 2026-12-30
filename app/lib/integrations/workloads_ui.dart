@@ -18,11 +18,15 @@ class WorkloadsCard extends ConsumerWidget {
     required this.data,
     required this.service,
     this.title,
+    this.openLogs,
   });
   final WorkloadHost host;
   final FutureProviderFamily<List<Workload>, String> data;
   final ServiceInstance service;
   final String? title;
+
+  /// Replaces the log screen for a workload (Pterodactyl's live console).
+  final Widget Function(Workload w)? openLogs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +62,12 @@ class WorkloadsCard extends ConsumerWidget {
                   ),
                 ),
               for (final w in groups[g]!..sort(_byName))
-                WorkloadRow(workload: w, host: host, service: service),
+                WorkloadRow(
+                  workload: w,
+                  host: host,
+                  service: service,
+                  openLogs: openLogs,
+                ),
             ],
           ],
         );
@@ -78,6 +87,8 @@ class WorkloadsCard extends ConsumerWidget {
         WorkloadKind.vm => 'Virtual machines',
         WorkloadKind.lxc => 'Containers (LXC)',
         WorkloadKind.node => 'Nodes',
+        WorkloadKind.stack => 'Stacks',
+        WorkloadKind.game => 'Game servers',
       };
     }
     return 'Guests';
@@ -90,10 +101,12 @@ class WorkloadRow extends ConsumerWidget {
     required this.workload,
     required this.host,
     required this.service,
+    this.openLogs,
   });
   final Workload workload;
   final WorkloadHost host;
   final ServiceInstance service;
+  final Widget Function(Workload w)? openLogs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,6 +131,8 @@ class WorkloadRow extends ConsumerWidget {
           WorkloadKind.vm => Icons.computer_outlined,
           WorkloadKind.lxc => Icons.view_in_ar_outlined,
           WorkloadKind.node => Icons.dns_outlined,
+          WorkloadKind.stack => Icons.layers_outlined,
+          WorkloadKind.game => Icons.sports_esports_outlined,
         },
         size: 18,
         color: context.lab.inkMuted,
@@ -152,7 +167,7 @@ class WorkloadRow extends ConsumerWidget {
               PopupMenuItem(
                 key: ValueKey('wl-logs-${w.id}'),
                 value: 'logs',
-                child: const Text('Logs'),
+                child: Text(openLogs == null ? 'Logs' : 'Console'),
               ),
             ],
             onSelected: (v) => v is WorkloadAction
@@ -160,6 +175,7 @@ class WorkloadRow extends ConsumerWidget {
                 : Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
+                          openLogs?.call(w) ??
                           LogsScreen(host: host, service: service, workload: w),
                     ),
                   ),
@@ -187,7 +203,9 @@ Future<bool> workloadAction(
       context,
       title: '${action.label} ${w.name}?',
       body: switch (action) {
-        WorkloadAction.restart || WorkloadAction.reboot =>
+        WorkloadAction.restart ||
+        WorkloadAction.reboot ||
+        WorkloadAction.redeploy =>
           'Whatever it is doing will be interrupted while it starts again.',
         _ => 'It stays off until you start it again.',
       },
@@ -201,6 +219,7 @@ Future<bool> workloadAction(
     WorkloadAction.shutdown => 'Shutting down',
     WorkloadAction.restart => 'Restarted',
     WorkloadAction.reboot => 'Rebooting',
+    WorkloadAction.redeploy => 'Redeployed',
   };
   return runAction(
     context,

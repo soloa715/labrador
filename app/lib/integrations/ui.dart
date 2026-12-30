@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/theme.dart';
@@ -55,6 +56,52 @@ class AsyncCard<T> extends StatelessWidget {
   }
 }
 
+/// An [AsyncCard] over one of an integration's `serviceData` providers.
+class DataCard<T> extends ConsumerWidget {
+  const DataCard({
+    super.key,
+    required this.title,
+    required this.data,
+    required this.serviceId,
+    required this.builder,
+    this.hideWhen,
+  });
+  final String title;
+  final FutureProviderFamily<T, String> data;
+  final String serviceId;
+  final Widget Function(BuildContext context, WidgetRef ref, T data) builder;
+  final bool Function(T data)? hideWhen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AsyncCard<T>(
+    title: title,
+    value: ref.watch(data(serviceId)),
+    hideWhen: hideWhen,
+    builder: (context, d) => builder(context, ref, d),
+  );
+}
+
+/// Rows in a card, or [empty] in words when there are none.
+class ItemList extends StatelessWidget {
+  const ItemList({super.key, required this.rows, required this.empty});
+  final List<Widget> rows;
+  final String empty;
+
+  @override
+  Widget build(BuildContext context) => rows.isEmpty
+      ? EmptyNote(empty)
+      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+}
+
+/// "5 min ago", "Yesterday 14:05", "3 Dec".
+String formatAgo(DateTime d, {DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final ago = n.difference(d);
+  if (ago.inMinutes < 1) return 'just now';
+  if (ago.inHours < 6) return '${formatDuration(ago)} ago';
+  return '${formatDay(d, now: n)} ${formatTime(d)}';
+}
+
 /// Why something couldn't load, in the user's terms.
 class ErrorText extends StatelessWidget {
   const ErrorText(this.error, {super.key});
@@ -106,6 +153,50 @@ class ThinProgress extends StatelessWidget {
         minHeight: 4,
         backgroundColor: c.surfaceRaised,
         color: color ?? c.brand,
+      ),
+    );
+  }
+}
+
+/// "Memory ▬▬▬ 62%": how full something is, 0 to 1. Turns amber from 80%
+/// and red from 95%.
+class UsageBar extends StatelessWidget {
+  const UsageBar(this.label, this.value, {super.key, this.text});
+  final String label;
+  final double value;
+
+  /// Instead of the percentage, e.g. "1.2 TB of 4 TB".
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.lab;
+    final t = context.labText;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          SizedBox(width: 64, child: Text(label, style: t.caption)),
+          Expanded(
+            child: ThinProgress(
+              value.clamp(0, 1).toDouble(),
+              color: value >= .95
+                  ? c.down
+                  : value >= .8
+                  ? c.warn
+                  : null,
+            ),
+          ),
+          const SizedBox(width: LabSpace.s2),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 40),
+            child: Text(
+              text ?? '${(value * 100).round()}%',
+              style: t.caption,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
       ),
     );
   }

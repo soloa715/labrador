@@ -229,6 +229,10 @@ func (s *Server) handleHTTP(c net.Conn, br *bufio.Reader) {
 			writeStatus(c, http.StatusBadRequest, "")
 			return
 		}
+		if strings.EqualFold(req.Header.Get("Upgrade"), "websocket") {
+			s.handleUpgrade(c, br, req)
+			return
+		}
 		if !s.forward(c, req) {
 			return
 		}
@@ -254,6 +258,35 @@ func (s *Server) handleConnect(c net.Conn, br *bufio.Reader, req *http.Request) 
 	}
 	defer up.Close()
 	io.WriteString(c, "HTTP/1.1 200 Connection established\r\n\r\n")
+	splice(c, br, up)
+}
+
+// handleUpgrade passes a plain-HTTP WebSocket handshake on and then copies
+// bytes both ways (wss:// comes in as CONNECT instead).
+func (s *Server) handleUpgrade(c net.Conn, br *bufio.Reader, req *http.Request) {
+	host := req.URL.Host
+	if req.URL.Port() == "" {
+		host = net.JoinHostPort(req.URL.Hostname(), "80")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	up, err := s.dial(ctx, "tcp", host)
+	cancel()
+	if err != nil {
+		s.logf("proxy: websocket %s: %v", host, err)
+		writeStatus(c, http.StatusBadGateway, "")
+		return
+	}
+	defer up.Close()
+	for _, h := range hopHeaders {
+		if h != "Upgrade" {
+			req.Header.Del(h)
+		}
+	}
+	req.Header.Set("Connection", "Upgrade")
+	if err := req.Write(up); err != nil {
+		writeStatus(c, http.StatusBadGateway, "")
+		return
+	}
 	splice(c, br, up)
 }
 

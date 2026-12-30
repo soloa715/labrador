@@ -85,6 +85,8 @@ An app with actions is level 3 (it can change things); without, level 2 (read on
 
 ## Shipped files
 
+Pterodactyl moved from a file to a built-in screen in 1.1.
+
 - [Glances](../app/assets/integrations/glances.json) 4: CPU, memory, swap, disk and uptime.
 - [Paperless-ngx](../app/assets/integrations/paperless-ngx.json): documents, inbox, tags, correspondents.
 - [Tautulli](../app/assets/integrations/tautulli.json): streams, transcodes, bandwidth, database backup.
@@ -96,7 +98,7 @@ An app with actions is level 3 (it can change things); without, level 2 (read on
 - [Grafana](../app/assets/integrations/grafana.json): dashboards and database health.
 - [linkding](../app/assets/integrations/linkding.json): bookmarks, archived, tags.
 - [changedetection.io](../app/assets/integrations/changedetection.json): watches, ones with errors, check everything now.
-- Added for 1.0: Gitea and Forgejo (new notifications), TrueNAS (uptime, memory, alerts), authentik (users, applications), Frigate (cameras, uptime), Gatus (endpoints), Komga (libraries, series, books), Mealie (recipes), BookStack (books, pages), Scrutiny (drives), Miniflux (unread, feeds), Headscale (nodes, users), Pterodactyl (game servers), and status with web UI for Deluge, Vaultwarden, Nginx Proxy Manager, Authelia, Node-RED, File Browser, Dockge, n8n and Open WebUI.
+- Added for 1.0: Gitea and Forgejo (new notifications), TrueNAS (uptime, memory, alerts), authentik (users, applications), Frigate (cameras, uptime), Gatus (endpoints), Komga (libraries, series, books), Mealie (recipes), BookStack (books, pages), Scrutiny (drives), Miniflux (unread, feeds), Headscale (nodes, users), and status with web UI for Deluge, Vaultwarden, Nginx Proxy Manager, Authelia, Node-RED, File Browser, Dockge, n8n and Open WebUI.
 - Media: [Kavita](../app/assets/integrations/kavita.json) (series, volumes, files, size), [Calibre-Web](../app/assets/integrations/calibre-web.json) (books, authors, series, categories), [Tdarr](../app/assets/integrations/tdarr.json) (nodes), and status for [FlareSolverr](../app/assets/integrations/flaresolverr.json).
 - Network: [Technitium DNS](../app/assets/integrations/technitium.json) (queries, blocked, clients, pause blocking), [CrowdSec](../app/assets/integrations/crowdsec.json) (local bans), [WG-Easy](../app/assets/integrations/wg-easy.json) (clients).
 - Monitoring: [Healthchecks](../app/assets/integrations/healthchecks.json) (checks), [Speedtest Tracker](../app/assets/integrations/speedtest-tracker.json) (download, upload, ping, run a test).

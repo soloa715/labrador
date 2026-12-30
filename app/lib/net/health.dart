@@ -56,6 +56,13 @@ Map<String, String> authHeaders(
     AuthKind.proxmoxToken => {
       'Authorization': 'PVEAPIToken=${username ?? ''}=$credential',
     },
+    AuthKind.pbsToken => {
+      'Authorization': 'PBSAPIToken=${username ?? ''}:$credential',
+    },
+    AuthKind.keyAndSecret => {
+      'X-Api-Key': username ?? '',
+      'X-Api-Secret': credential,
+    },
     AuthKind.basic => {
       'Authorization':
           'Basic ${base64.encode(utf8.encode('${username ?? ''}:$credential'))}',

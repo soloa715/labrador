@@ -46,6 +46,14 @@ enum AuthKind {
   /// `Authorization: PVEAPIToken=<user@realm!tokenid>=<secret>` (Proxmox VE).
   proxmoxToken,
 
+  /// `Authorization: PBSAPIToken=<user@realm!tokenid>:<secret>` (Proxmox
+  /// Backup Server).
+  pbsToken,
+
+  /// `X-Api-Key: <key>` and `X-Api-Secret: <secret>` (Komodo). The key is
+  /// kept as the user name.
+  keyAndSecret,
+
   /// HTTP Basic: `Authorization: Basic <user:password>` (AdGuard Home,
   /// Nextcloud app passwords; Uptime Kuma's API key with no user name).
   basic,
@@ -75,6 +83,18 @@ Map<String, String> subsonicQuery(String user, String password) => {
   'v': '1.16.1',
   'c': 'Labrador',
   'f': 'json',
+};
+
+/// The fields of [m]'s sign-in request ([AuthKind.login], `jsonLogin`).
+Map<String, String> loginFields(
+  IntegrationManifest m,
+  String secret,
+  String? username,
+) => {
+  ...m.loginExtra,
+  if (m.auth == AuthKind.login || m.usernameLabel != null)
+    m.loginUserField: username ?? '',
+  m.loginSecretField: secret,
 };
 
 /// Which part of a response a fingerprint looks at.
@@ -126,6 +146,11 @@ class IntegrationManifest {
     this.usernameLabel,
     this.secretLabel = 'API key',
     this.loginPath,
+    this.loginUserField = 'username',
+    this.loginSecretField = 'password',
+    this.loginExtra = const {},
+    this.graphqlPath,
+    this.readPath,
     this.authHeader,
     this.authPrefix = '',
     this.authQuery = 'apikey',
@@ -165,6 +190,20 @@ class IntegrationManifest {
   /// name and password (fields `username` and `password`).
   /// [AuthKind.jsonLogin]: where the JSON `{"password": …}` goes.
   final String? loginPath;
+
+  /// The sign-in's field names, and anything else it must carry
+  /// (Synology's `api` and `version`). With [AuthKind.jsonLogin] the user
+  /// name is only sent when [usernameLabel] is set.
+  final String loginUserField, loginSecretField;
+  final Map<String, String> loginExtra;
+
+  /// Where a GraphQL API answers. Through a Labrador server, viewers may
+  /// POST queries here but no mutations.
+  final String? graphqlPath;
+
+  /// POSTs under this path only read (Komodo's `/read/`), so viewers on a
+  /// Labrador server may make them.
+  final String? readPath;
 
   /// [AuthKind.header]: the header's name and what goes before the key.
   final String? authHeader;

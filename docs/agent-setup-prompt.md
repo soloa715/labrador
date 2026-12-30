@@ -83,7 +83,7 @@ For qBittorrent and other sign-in apps, `"credentials": {"key": "<password>", "u
 
 - `id`: short, unique, lowercase. `integration`: the id from step 4. `name`: what people see.
 - `addresses`: how the server reaches the app, first choice first. `kind` is `lan`, `tunnel` (tailnet or WireGuard) or `public`. Add `"trustSelfSigned": true` for an https app with a self-signed certificate.
-- `credentials`: the plain key (and `username` where `auth` is `login` or `proxmoxToken`). The server turns it into the right header, query or login for each app. Leave it out if the app needs none.
+- `credentials`: the plain key (and `username` where `auth` is `login`, `proxmoxToken`, `pbsToken` or `keyAndSecret`). The server turns it into the right header, query or login for each app. Leave it out if the app needs none.
 
 Then prove each one works through the relay: `curl -s -o /dev/null -w '%{http_code}\n' -H "X-Labrador-Token: $TOKEN" http://127.0.0.1:8470/proxy/<id>/<healthPath>` (healthPath is in step 4's list) should print 200. Fix anything that doesn't before going on.
 

@@ -151,6 +151,10 @@ final serviceApiProvider = FutureProvider.family<ServiceApi, String>((
     username: user,
     trustSelfSigned: s.trustSelfSigned,
     gate: gate,
+    device: DeviceToken(
+      read: () => ref.read(secretsProvider).read(DeviceToken.keyFor(id)),
+      write: (t) => ref.read(secretsProvider).write(DeviceToken.keyFor(id), t),
+    ),
   );
 }, retry: noRetry);
 
@@ -163,7 +167,9 @@ ServiceApi apiFor(
   String? username,
   bool trustSelfSigned = false,
   AccessGate? gate,
+  DeviceToken? device,
 }) => ServiceApi(
+  device: device,
   base: base,
   transport: transport,
   headers: {

@@ -64,7 +64,9 @@ class DockerClient {
     final verb = switch (a) {
       WorkloadAction.start => 'start',
       WorkloadAction.stop || WorkloadAction.shutdown => 'stop',
-      WorkloadAction.restart || WorkloadAction.reboot => 'restart',
+      WorkloadAction.restart ||
+      WorkloadAction.reboot ||
+      WorkloadAction.redeploy => 'restart',
     };
     try {
       await api.post('$prefix/containers/$id/$verb');

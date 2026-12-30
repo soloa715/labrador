@@ -1,0 +1,1 @@
+Labrador 1.1: ten new full screens (Scryer, Pterodactyl with a console, Proxmox Backup Server, Unraid, Beszel, Komodo, OPNsense, Synology DSM, UniFi Network and Tailscale), 26 more apps with live numbers, and over 100 more in Browse community apps.

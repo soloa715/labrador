@@ -358,6 +358,167 @@
     "nativeScreens": true
   },
   {
+    "id": "scryer",
+    "name": "Scryer",
+    "category": "Media automation",
+    "ports": [
+      8080
+    ],
+    "https": false,
+    "healthPath": "/health/ready",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "graphqlPath": "/graphql",
+    "where": "Settings > Profile > API keys > Create API key. The key can do whatever your account can.",
+    "nativeScreens": true
+  },
+  {
+    "id": "komodo",
+    "name": "Komodo",
+    "category": "Containers",
+    "ports": [
+      9120
+    ],
+    "https": false,
+    "healthPath": "/version",
+    "auth": "keyAndSecret",
+    "secretLabel": "API secret",
+    "usernameLabel": "API key",
+    "readPath": "/read/",
+    "where": "Your profile page > API Keys > New API Key. A key can do what its user can, so a user with read permission only makes a read-only key.",
+    "nativeScreens": true
+  },
+  {
+    "id": "beszel",
+    "name": "Beszel",
+    "category": "Monitoring",
+    "ports": [
+      8090
+    ],
+    "https": false,
+    "healthPath": "/api/health",
+    "auth": "bearer",
+    "secretLabel": "API key",
+    "where": "Settings > API Keys (Beszel 0.22 or newer). Alerts belong to a user, so make the key with the account whose alerts you want. A readonly user makes a read-only key.",
+    "nativeScreens": true
+  },
+  {
+    "id": "pterodactyl",
+    "name": "Pterodactyl",
+    "category": "Servers",
+    "ports": [
+      80,
+      443
+    ],
+    "https": false,
+    "healthPath": "/",
+    "auth": "bearer",
+    "secretLabel": "Client API key",
+    "where": "In the panel, Account > API Credentials > Create. The key can do what the account can.",
+    "nativeScreens": true
+  },
+  {
+    "id": "proxmox-backup",
+    "name": "Proxmox Backup Server",
+    "category": "Servers",
+    "ports": [
+      8007
+    ],
+    "https": true,
+    "healthPath": "/api2/json/ping",
+    "auth": "pbsToken",
+    "secretLabel": "Token secret",
+    "usernameLabel": "Token ID (user@realm!name)",
+    "where": "Configuration > Access Control > API Token. Under Permissions, give the token the Audit role on / so it can only look.",
+    "nativeScreens": true
+  },
+  {
+    "id": "unraid",
+    "name": "Unraid",
+    "category": "Servers",
+    "ports": [
+      80,
+      443
+    ],
+    "https": false,
+    "healthPath": "/login",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "graphqlPath": "/graphql",
+    "where": "Settings > Management Access > API Keys (Unraid 7.2 or newer). The Viewer role only looks; add Docker and VM update permissions to start and stop them.",
+    "nativeScreens": true
+  },
+  {
+    "id": "opnsense",
+    "name": "OPNsense",
+    "category": "Network and DNS",
+    "ports": [
+      443,
+      80
+    ],
+    "https": true,
+    "healthPath": "/",
+    "auth": "basic",
+    "secretLabel": "API secret",
+    "usernameLabel": "API key",
+    "where": "System > Access > Users, then the API key button on a user. Give a user of its own only these privileges: System: Gateways, Status: Services and System: Firmware.",
+    "nativeScreens": true
+  },
+  {
+    "id": "unifi",
+    "name": "UniFi Network",
+    "category": "Network and DNS",
+    "ports": [
+      8443
+    ],
+    "https": true,
+    "healthPath": "/status",
+    "auth": "apiKeyHeader",
+    "secretLabel": "API key",
+    "where": "In UniFi Network, Settings > Integrations > Create API Key. UniFi has no read-only keys.",
+    "nativeScreens": true
+  },
+  {
+    "id": "tailscale",
+    "name": "Tailscale",
+    "category": "Network and DNS",
+    "ports": [],
+    "https": false,
+    "healthPath": "/",
+    "auth": "login",
+    "secretLabel": "OAuth client secret",
+    "usernameLabel": "OAuth client ID",
+    "loginPath": "/api/v2/oauth/token",
+    "loginUserField": "client_id",
+    "loginSecretField": "client_secret",
+    "where": "Use the address https://api.tailscale.com. In the Tailscale admin console, Settings > OAuth clients > Generate, with only Devices > Core > Read.",
+    "nativeScreens": true
+  },
+  {
+    "id": "synology",
+    "name": "Synology DSM",
+    "category": "Files",
+    "ports": [
+      5001,
+      5000
+    ],
+    "https": false,
+    "healthPath": "/webapi/query.cgi?api=SYNO.API.Info&version=1&method=query&query=SYNO.API.Auth",
+    "auth": "login",
+    "secretLabel": "API key",
+    "loginPath": "/webapi/entry.cgi",
+    "loginUserField": "account",
+    "loginSecretField": "passwd",
+    "loginExtra": {
+      "api": "SYNO.API.Auth",
+      "version": "6",
+      "method": "login",
+      "format": "sid"
+    },
+    "where": "A DSM 7 account from the administrators group, made for this: Control Panel > User & Group. Labrador only reads storage. If it uses 2-step sign-in, you are asked for a code once.",
+    "nativeScreens": true
+  },
+  {
     "id": "actual",
     "name": "Actual Budget",
     "category": "Other",
@@ -973,20 +1134,6 @@
     "https": false,
     "healthPath": "/-/healthy",
     "auth": "none",
-    "nativeScreens": false
-  },
-  {
-    "id": "pterodactyl",
-    "name": "Pterodactyl",
-    "category": "Other",
-    "ports": [
-      80
-    ],
-    "https": false,
-    "healthPath": "/",
-    "auth": "bearer",
-    "secretLabel": "Client API key",
-    "where": "Account > API Credentials > Create.",
     "nativeScreens": false
   },
   {

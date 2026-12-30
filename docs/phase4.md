@@ -34,7 +34,7 @@ Status: built, released as 1.0.0. Everything from the plan's Phase 4 row, in one
 
 ## Choices and limits
 
-- **Transmission and NZBGet use POST for reading.** On a shared server, viewers can only send GET, so they don't see those two; members and admins do.
+- **Transmission and NZBGet use POST for reading.** On a shared server, viewers can only send GET (and, since 1.1, GraphQL queries and Komodo's reads), so they don't see those two; members and admins do.
 - **Deluge is status-only.** Its web API does everything, sign-in included, as JSON-RPC calls to one path, which the server's relay can't sign in to on members' behalf.
 - **Community files are reviewed in pull requests.** They can only describe HTTP calls to the service you point them at; they can't run code.
 - **The widget updates while Labrador runs** (it checks every 30 seconds while open) and shows when it last checked. A background refresh would need Labrador to keep running on the phone.

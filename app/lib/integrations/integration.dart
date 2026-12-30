@@ -268,7 +268,10 @@ enum WorkloadAction {
   stop('Stop'),
   shutdown('Shut down'),
   restart('Restart'),
-  reboot('Reboot');
+  reboot('Reboot'),
+
+  /// Pulls and starts again from its definition (Komodo).
+  redeploy('Redeploy');
 
   const WorkloadAction(this.label, {this.destructive = true});
   final String label;
@@ -281,7 +284,9 @@ enum WorkloadKind {
   container('Container'),
   vm('VM'),
   lxc('LXC'),
-  node('Node');
+  node('Node'),
+  stack('Stack'),
+  game('Game server');
 
   const WorkloadKind(this.label);
   final String label;
