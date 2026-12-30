@@ -1,0 +1,23 @@
+{
+  "app": "Ampache 8.5.0",
+  "source": "container",
+  "answers": {
+    "/server/json.server.php?action=now_playing": {
+      "now_playing": []
+    },
+    "/server/json.server.php?action=ping": {
+      "session_expire": "2026-12-30T19:43:11+00:00",
+      "server": "8.5.0",
+      "version": "8.5.0",
+      "songs": 0,
+      "albums": 0,
+      "artists": 0
+    }
+  },
+  "values": [
+    "Playing now=0",
+    "Songs=0",
+    "Albums=0",
+    "Artists=0"
+  ]
+}

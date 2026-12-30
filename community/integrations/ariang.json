@@ -1,0 +1,9 @@
+{
+  "id": "ariang",
+  "name": "AriaNg",
+  "category": "downloads",
+  "description": "A web page for the aria2 downloader.",
+  "ports": [6880],
+  "fingerprints": [{"title": "AriaNg"}],
+  "health": "/"
+}

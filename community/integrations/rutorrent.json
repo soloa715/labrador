@@ -1,0 +1,9 @@
+{
+  "id": "rutorrent",
+  "name": "ruTorrent",
+  "category": "downloads",
+  "description": "A web page for the rTorrent client.",
+  "ports": [80, 8080],
+  "fingerprints": [{"path": "/js/webui.js", "contains": "theWebUI"}],
+  "health": "/php/getsettings.php"
+}

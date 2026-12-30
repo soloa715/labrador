@@ -1,0 +1,21 @@
+{
+  "id": "autobrr",
+  "name": "autobrr",
+  "category": "downloads",
+  "description": "Grabs new releases as trackers announce them.",
+  "ports": [7474],
+  "fingerprints": [{"title": "autobrr"}],
+  "health": "/api/healthz/readiness",
+  "version": {"path": "/api/config", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "X-API-Token",
+    "hint": "In autobrr: Settings > API keys > Add new. The releases:read and config:read scopes are enough."
+  },
+  "stats": [
+    {"label": "Grabbed", "path": "/api/release/stats", "field": "push_approved_count"},
+    {"label": "Rejected", "path": "/api/release/stats", "field": "push_rejected_count"},
+    {"label": "Errors", "path": "/api/release/stats", "field": "push_error_count"},
+    {"label": "Announced", "path": "/api/release/stats", "field": "total_count"}
+  ]
+}

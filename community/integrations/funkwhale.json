@@ -1,0 +1,19 @@
+{
+  "id": "funkwhale",
+  "name": "Funkwhale",
+  "category": "media",
+  "description": "Music and podcasts, shared with other servers.",
+  "ports": [80, 5000],
+  "fingerprints": [
+    {"title": "Funkwhale"},
+    {"path": "/api/v1/instance/nodeinfo/2.0", "contains": "\"name\":\"funkwhale\""}
+  ],
+  "health": "/api/v1/instance/nodeinfo/2.0",
+  "version": {"path": "/api/v1/instance/nodeinfo/2.0", "field": "software.version"},
+  "stats": [
+    {"label": "Tracks", "path": "/api/v1/instance/nodeinfo/2.0", "field": "metadata.library.tracks.total"},
+    {"label": "Albums", "path": "/api/v1/instance/nodeinfo/2.0", "field": "metadata.library.albums.total"},
+    {"label": "Listens", "path": "/api/v1/instance/nodeinfo/2.0", "field": "metadata.usage.listenings.total"},
+    {"label": "Users", "path": "/api/v1/instance/nodeinfo/2.0", "field": "usage.users.total"}
+  ]
+}

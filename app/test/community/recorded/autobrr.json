@@ -1,0 +1,20 @@
+{
+  "app": "autobrr 1.94.0",
+  "source": "container",
+  "answers": {
+    "/api/release/stats": {
+      "total_count": 0,
+      "filtered_count": 0,
+      "filter_rejected_count": 0,
+      "push_approved_count": 0,
+      "push_rejected_count": 0,
+      "push_error_count": 0
+    }
+  },
+  "values": [
+    "Grabbed=0",
+    "Rejected=0",
+    "Errors=0",
+    "Announced=0"
+  ]
+}
