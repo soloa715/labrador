@@ -18,6 +18,12 @@
     "description": "Grabs new releases as trackers announce them."
   },
   {
+    "id": "babybuddy",
+    "name": "Baby Buddy",
+    "category": "other",
+    "description": "Logs a baby's sleep, feeds and nappies."
+  },
+  {
     "id": "backrest",
     "name": "Backrest",
     "category": "files",
@@ -34,6 +40,12 @@
     "name": "Cloudreve",
     "category": "files",
     "description": "File sharing on top of local or cloud storage."
+  },
+  {
+    "id": "dawarich",
+    "name": "Dawarich",
+    "category": "other",
+    "description": "A private history of where you have been."
   },
   {
     "id": "dispatcharr",
@@ -54,10 +66,22 @@
     "description": "Fills in and signs documents online."
   },
   {
+    "id": "domoticz",
+    "name": "Domoticz",
+    "category": "smartHome",
+    "description": "A light home automation server."
+  },
+  {
     "id": "duplicati",
     "name": "Duplicati",
     "category": "files",
     "description": "Encrypted backups to local or cloud storage."
+  },
+  {
+    "id": "emqx",
+    "name": "EMQX",
+    "category": "smartHome",
+    "description": "An MQTT broker for smart devices."
   },
   {
     "id": "ersatztv",
@@ -70,6 +94,12 @@
     "name": "Etherpad",
     "category": "other",
     "description": "Text documents written together, live."
+  },
+  {
+    "id": "evcc",
+    "name": "evcc",
+    "category": "smartHome",
+    "description": "Charges your car from your own solar power."
   },
   {
     "id": "excalidraw",
@@ -102,6 +132,18 @@
     "description": "Music and podcasts, shared with other servers."
   },
   {
+    "id": "ghostfolio",
+    "name": "Ghostfolio",
+    "category": "other",
+    "description": "Follows your investments."
+  },
+  {
+    "id": "go2rtc",
+    "name": "go2rtc",
+    "category": "smartHome",
+    "description": "Shares camera streams with other apps."
+  },
+  {
     "id": "gokapi",
     "name": "Gokapi",
     "category": "files",
@@ -124,6 +166,12 @@
     "name": "Invidious",
     "category": "media",
     "description": "A lighter front end for YouTube."
+  },
+  {
+    "id": "invoiceninja",
+    "name": "Invoice Ninja",
+    "category": "other",
+    "description": "Invoices, quotes and payments."
   },
   {
     "id": "it-tools",
@@ -150,6 +198,18 @@
     "description": "Syncs Joplin notes between devices."
   },
   {
+    "id": "kimai",
+    "name": "Kimai",
+    "category": "other",
+    "description": "Time tracking for people and teams."
+  },
+  {
+    "id": "kitchenowl",
+    "name": "KitchenOwl",
+    "category": "other",
+    "description": "Shared shopping lists and recipes."
+  },
+  {
     "id": "koel",
     "name": "Koel",
     "category": "media",
@@ -160,6 +220,12 @@
     "name": "Kopia",
     "category": "files",
     "description": "Fast, encrypted snapshots of your folders."
+  },
+  {
+    "id": "lubelogger",
+    "name": "LubeLogger",
+    "category": "other",
+    "description": "Service and fuel records for your vehicles."
   },
   {
     "id": "lychee",
@@ -186,10 +252,28 @@
     "description": "Web page for yt-dlp downloads."
   },
   {
+    "id": "monica",
+    "name": "Monica",
+    "category": "other",
+    "description": "Remembers the people in your life."
+  },
+  {
+    "id": "music-assistant",
+    "name": "Music Assistant",
+    "category": "smartHome",
+    "description": "Plays your music on any speaker at home."
+  },
+  {
     "id": "ombi",
     "name": "Ombi",
     "category": "mediaAutomation",
     "description": "Film, series and music requests."
+  },
+  {
+    "id": "openhab",
+    "name": "openHAB",
+    "category": "smartHome",
+    "description": "Runs your smart home from one place."
   },
   {
     "id": "outline",
@@ -238,6 +322,12 @@
     "name": "ruTorrent",
     "category": "downloads",
     "description": "A web page for the rTorrent client."
+  },
+  {
+    "id": "scrypted",
+    "name": "Scrypted",
+    "category": "smartHome",
+    "description": "Connects cameras to smart home apps."
   },
   {
     "id": "seafile",
@@ -294,6 +384,12 @@
     "description": "M3U proxy for Plex, Jellyfin and Emby live TV."
   },
   {
+    "id": "traccar",
+    "name": "Traccar",
+    "category": "other",
+    "description": "Follows GPS trackers and phones on a map."
+  },
+  {
     "id": "trilium",
     "name": "Trilium Notes",
     "category": "other",
@@ -324,6 +420,18 @@
     "description": "Saves web pages to read later."
   },
   {
+    "id": "wallos",
+    "name": "Wallos",
+    "category": "other",
+    "description": "Tracks your subscriptions and what they cost."
+  },
+  {
+    "id": "wger",
+    "name": "wger",
+    "category": "other",
+    "description": "Workout, weight and nutrition log."
+  },
+  {
     "id": "wikijs",
     "name": "Wiki.js",
     "category": "other",
@@ -334,5 +442,11 @@
     "name": "Wizarr",
     "category": "media",
     "description": "Invitations for Plex, Jellyfin, Emby and more."
+  },
+  {
+    "id": "zwave-js-ui",
+    "name": "Z-Wave JS UI",
+    "category": "smartHome",
+    "description": "Manages a Z-Wave network."
   }
 ]

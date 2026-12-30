@@ -1,0 +1,22 @@
+{
+  "app": "evcc 0.321.1",
+  "source": "container",
+  "answers": {
+    "/api/state?jq=%7Bversion,pvPower,homePower,grid,n:(.loadpoints%7Clength)%7D": {
+      "grid": {
+        "name": "db:10",
+        "power": 0
+      },
+      "homePower": 628.307,
+      "n": 3,
+      "pvPower": 0,
+      "version": "0.321.1"
+    }
+  },
+  "values": [
+    "Solar (W)=0",
+    "Home (W)=628.3",
+    "Grid (W)=0",
+    "Charge points=3"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "music-assistant",
+  "name": "Music Assistant",
+  "category": "smartHome",
+  "description": "Plays your music on any speaker at home.",
+  "ports": [8095],
+  "fingerprints": [{"title": "Music Assistant"}],
+  "health": "/info",
+  "version": {"path": "/info", "field": "server_version"}
+}

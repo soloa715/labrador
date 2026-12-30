@@ -1,0 +1,21 @@
+{
+  "id": "emqx",
+  "name": "EMQX",
+  "category": "smartHome",
+  "description": "An MQTT broker for smart devices.",
+  "ports": [18083],
+  "fingerprints": [{"title": "EMQX Dashboard"}],
+  "health": "/api/v5/status",
+  "auth": {
+    "type": "basic",
+    "usernameLabel": "API key",
+    "label": "Secret key",
+    "hint": "In EMQX: System > API Key > Create, with the Viewer role."
+  },
+  "stats": [
+    {"label": "Clients online", "path": "/api/v5/monitor_current", "field": "live_connections"},
+    {"label": "Topics", "path": "/api/v5/monitor_current", "field": "topics"},
+    {"label": "Subscriptions", "path": "/api/v5/monitor_current", "field": "subscriptions"},
+    {"label": "Messages in per second", "path": "/api/v5/monitor_current", "field": "received_msg_rate"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "app": "EMQX 6.3.4",
+  "source": "container",
+  "answers": {
+    "/api/v5/monitor_current": {
+      "topics": 0,
+      "subscriptions": 0,
+      "connections": 0,
+      "license_quota": 10000000,
+      "live_connections": 0,
+      "disconnected_durable_sessions": 0,
+      "received_msg_rate": 0
+    }
+  },
+  "values": [
+    "Clients online=0",
+    "Topics=0",
+    "Subscriptions=0",
+    "Messages in per second=0"
+  ]
+}

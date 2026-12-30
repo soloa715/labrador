@@ -1,0 +1,14 @@
+{
+  "app": "Kimai 2.78.0",
+  "source": "container",
+  "answers": {
+    "/api/timesheets/active": [],
+    "/api/projects": [],
+    "/api/customers": []
+  },
+  "values": [
+    "Timers running=0",
+    "Projects=0",
+    "Customers=0"
+  ]
+}

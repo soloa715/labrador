@@ -1,0 +1,20 @@
+{
+  "id": "lubelogger",
+  "name": "LubeLogger",
+  "category": "other",
+  "description": "Service and fuel records for your vehicles.",
+  "ports": [8080],
+  "fingerprints": [{"title": "- LubeLogger"}, {"path": "/health", "contains": "\"name\":\"LubeLogger"}],
+  "health": "/health",
+  "version": {"path": "/health", "field": "version"},
+  "auth": {
+    "type": "header",
+    "header": "x-api-key",
+    "hint": "In LubeLogger, open the user menu, then your account > Manage API Keys > Create API Key, with the Viewer role."
+  },
+  "stats": [
+    {"label": "Vehicles", "path": "/api/vehicles", "field": "length"},
+    {"label": "Reminders past due", "path": "/api/vehicle/reminders/all?urgencies=PastDue", "field": "length"},
+    {"label": "Reminders", "path": "/api/vehicle/reminders/all", "field": "length"}
+  ]
+}

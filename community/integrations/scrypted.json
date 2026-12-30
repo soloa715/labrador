@@ -1,0 +1,10 @@
+{
+  "id": "scrypted",
+  "name": "Scrypted",
+  "category": "smartHome",
+  "description": "Connects cameras to smart home apps.",
+  "ports": [10443],
+  "https": true,
+  "fingerprints": [{"path": "/login", "contains": "\"hasLogin\":"}],
+  "health": "/login"
+}

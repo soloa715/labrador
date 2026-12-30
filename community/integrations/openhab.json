@@ -1,0 +1,20 @@
+{
+  "id": "openhab",
+  "name": "openHAB",
+  "category": "smartHome",
+  "description": "Runs your smart home from one place.",
+  "ports": [8080],
+  "fingerprints": [{"title": "openHAB"}],
+  "health": "/rest/",
+  "version": {"path": "/rest/", "field": "runtimeInfo.version"},
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In openHAB, click your user at the bottom left > Create new API token. Use an administrator; the token has full access."
+  },
+  "stats": [
+    {"label": "Things", "path": "/rest/things?summary=true", "field": "length"},
+    {"label": "Items", "path": "/rest/items?fields=name", "field": "length"},
+    {"label": "Rules", "path": "/rest/rules?summary=true", "field": "length"}
+  ]
+}

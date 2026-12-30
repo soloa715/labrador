@@ -1,0 +1,20 @@
+{
+  "id": "wger",
+  "name": "wger",
+  "category": "other",
+  "description": "Workout, weight and nutrition log.",
+  "ports": [80, 8000],
+  "fingerprints": [{"title": "wger Workout Manager"}],
+  "health": "/api/v2/version/",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token ",
+    "hint": "In wger, open the user menu > API key > Generate new API key. The key has full access."
+  },
+  "stats": [
+    {"label": "Workouts logged", "path": "/api/v2/workoutsession/?limit=1", "field": "count"},
+    {"label": "Weight entries", "path": "/api/v2/weightentry/?limit=1", "field": "count"},
+    {"label": "Nutrition plans", "path": "/api/v2/nutritionplan/?limit=1", "field": "count"}
+  ]
+}

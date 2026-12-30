@@ -1,0 +1,14 @@
+{
+  "app": "openHAB 5.3.0",
+  "source": "container",
+  "answers": {
+    "/rest/things?summary=true": [],
+    "/rest/items?fields=name": [],
+    "/rest/rules?summary=true": []
+  },
+  "values": [
+    "Things=0",
+    "Items=0",
+    "Rules=0"
+  ]
+}

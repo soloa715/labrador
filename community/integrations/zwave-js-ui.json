@@ -1,0 +1,10 @@
+{
+  "id": "zwave-js-ui",
+  "name": "Z-Wave JS UI",
+  "category": "smartHome",
+  "description": "Manages a Z-Wave network.",
+  "ports": [8091],
+  "fingerprints": [{"title": "Z-Wave JS UI"}],
+  "health": "/version",
+  "version": {"path": "/version", "field": "appVersion"}
+}

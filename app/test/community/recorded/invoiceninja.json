@@ -1,0 +1,41 @@
+{
+  "app": "Invoice Ninja 5.14.3",
+  "source": "container",
+  "answers": {
+    "/api/v1/invoices?client_status=overdue&per_page=1": {
+      "meta": {
+        "pagination": {
+          "total": 0,
+          "count": 0,
+          "per_page": 1,
+          "current_page": 1
+        }
+      }
+    },
+    "/api/v1/invoices?client_status=unpaid&per_page=1": {
+      "meta": {
+        "pagination": {
+          "total": 0,
+          "count": 0,
+          "per_page": 1,
+          "current_page": 1
+        }
+      }
+    },
+    "/api/v1/clients?per_page=1": {
+      "meta": {
+        "pagination": {
+          "total": 0,
+          "count": 0,
+          "per_page": 1,
+          "current_page": 1
+        }
+      }
+    }
+  },
+  "values": [
+    "Overdue invoices=0",
+    "Unpaid invoices=0",
+    "Clients=0"
+  ]
+}
