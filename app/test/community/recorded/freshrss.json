@@ -1,0 +1,22 @@
+{
+  "app": "FreshRSS 1.31.1, one feed",
+  "source": "container",
+  "answers": {
+    "/api/greader.php/reader/api/0/unread-count?output=json": {
+      "max": 0
+    },
+    "/api/greader.php/reader/api/0/subscription/list?output=json": {
+      "subscriptions": [
+        {
+          "id": "feed/1",
+          "title": "FreshRSS releases",
+          "url": "https://github.com/FreshRSS/FreshRSS/releases.atom"
+        }
+      ]
+    }
+  },
+  "values": [
+    "Unread=0",
+    "Feeds=1"
+  ]
+}
