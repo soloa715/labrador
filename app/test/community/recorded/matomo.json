@@ -10,7 +10,13 @@
         "visitsConverted": 0
       }
     ],
-    "/index.php?module=API&format=JSON&idSite=1&method=VisitsSummary.get&period=day&date=today": []
+    "/index.php?module=API&format=JSON&idSite=1&method=VisitsSummary.get&period=day&date=today": {
+      "nb_uniq_visitors": 0,
+      "nb_users": 0,
+      "nb_visits": 0,
+      "nb_actions": 0,
+      "nb_visits_converted": 0
+    }
   },
   "values": [
     "Visitors, last 30 min=0",
