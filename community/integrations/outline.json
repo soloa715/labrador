@@ -1,0 +1,9 @@
+{
+  "id": "outline",
+  "name": "Outline",
+  "category": "other",
+  "description": "A shared knowledge base for a team.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Outline"}],
+  "health": "/_health"
+}

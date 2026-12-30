@@ -42,6 +42,18 @@
     "description": "IPTV streams, channels and guide data in one place."
   },
   {
+    "id": "docmost",
+    "name": "Docmost",
+    "category": "other",
+    "description": "A shared wiki with spaces and comments."
+  },
+  {
+    "id": "docuseal",
+    "name": "DocuSeal",
+    "category": "other",
+    "description": "Fills in and signs documents online."
+  },
+  {
     "id": "duplicati",
     "name": "Duplicati",
     "category": "files",
@@ -52,6 +64,12 @@
     "name": "ErsatzTV",
     "category": "media",
     "description": "Live TV channels from your own library."
+  },
+  {
+    "id": "etherpad",
+    "name": "Etherpad",
+    "category": "other",
+    "description": "Text documents written together, live."
   },
   {
     "id": "excalidraw",
@@ -72,6 +90,12 @@
     "description": "A web page for rTorrent, qBittorrent and Transmission."
   },
   {
+    "id": "freshrss",
+    "name": "FreshRSS",
+    "category": "other",
+    "description": "Reads your news feeds."
+  },
+  {
     "id": "funkwhale",
     "name": "Funkwhale",
     "category": "media",
@@ -82,6 +106,12 @@
     "name": "Gokapi",
     "category": "files",
     "description": "Shares files through links that expire."
+  },
+  {
+    "id": "hedgedoc",
+    "name": "HedgeDoc",
+    "category": "other",
+    "description": "Markdown notes written together, live."
   },
   {
     "id": "homarr",
@@ -114,6 +144,12 @@
     "description": "Watch statistics for Jellyfin."
   },
   {
+    "id": "joplin-server",
+    "name": "Joplin Server",
+    "category": "other",
+    "description": "Syncs Joplin notes between devices."
+  },
+  {
     "id": "koel",
     "name": "Koel",
     "category": "media",
@@ -138,6 +174,12 @@
     "description": "Rules that clean up unwatched media."
   },
   {
+    "id": "memos",
+    "name": "Memos",
+    "category": "other",
+    "description": "Short notes on a private timeline."
+  },
+  {
     "id": "metube",
     "name": "MeTube",
     "category": "downloads",
@@ -148,6 +190,12 @@
     "name": "Ombi",
     "category": "mediaAutomation",
     "description": "Film, series and music requests."
+  },
+  {
+    "id": "outline",
+    "name": "Outline",
+    "category": "other",
+    "description": "A shared knowledge base for a team."
   },
   {
     "id": "owncloud",
@@ -204,6 +252,18 @@
     "description": "Private meta search engine."
   },
   {
+    "id": "shiori",
+    "name": "Shiori",
+    "category": "other",
+    "description": "Keeps bookmarks and copies of their pages."
+  },
+  {
+    "id": "silverbullet",
+    "name": "SilverBullet",
+    "category": "other",
+    "description": "Markdown notes you can script."
+  },
+  {
     "id": "slskd",
     "name": "slskd",
     "category": "downloads",
@@ -234,6 +294,12 @@
     "description": "M3U proxy for Plex, Jellyfin and Emby live TV."
   },
   {
+    "id": "trilium",
+    "name": "Trilium Notes",
+    "category": "other",
+    "description": "Notes arranged in a deep tree."
+  },
+  {
     "id": "tubearchivist",
     "name": "Tube Archivist",
     "category": "media",
@@ -250,6 +316,12 @@
     "name": "Unmanic",
     "category": "mediaAutomation",
     "description": "Keeps a media library in the formats you choose."
+  },
+  {
+    "id": "wallabag",
+    "name": "wallabag",
+    "category": "other",
+    "description": "Saves web pages to read later."
   },
   {
     "id": "wikijs",

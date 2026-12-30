@@ -1,0 +1,9 @@
+{
+  "id": "joplin-server",
+  "name": "Joplin Server",
+  "category": "other",
+  "description": "Syncs Joplin notes between devices.",
+  "ports": [22300],
+  "fingerprints": [{"path": "/api/ping", "contains": "Joplin Server is running"}],
+  "health": "/api/ping"
+}

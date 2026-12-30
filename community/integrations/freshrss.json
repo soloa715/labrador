@@ -1,0 +1,20 @@
+{
+  "id": "freshrss",
+  "name": "FreshRSS",
+  "category": "other",
+  "description": "Reads your news feeds.",
+  "ports": [80],
+  "fingerprints": [{"title": "FreshRSS"}],
+  "health": "/api/greader.php",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "GoogleLogin auth=",
+    "label": "API token",
+    "hint": "In FreshRSS, turn on Authentication > Allow API access and set an API password in your profile. Then open /api/greader.php/accounts/ClientLogin?Email=USER&Passwd=API_PASSWORD and copy what follows Auth=."
+  },
+  "stats": [
+    {"label": "Unread", "path": "/api/greader.php/reader/api/0/unread-count?output=json", "field": "max"},
+    {"label": "Feeds", "path": "/api/greader.php/reader/api/0/subscription/list?output=json", "field": "subscriptions.length"}
+  ]
+}

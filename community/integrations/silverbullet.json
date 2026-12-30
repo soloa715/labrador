@@ -1,0 +1,10 @@
+{
+  "id": "silverbullet",
+  "name": "SilverBullet",
+  "category": "other",
+  "description": "Markdown notes you can script.",
+  "ports": [3000],
+  "fingerprints": [{"title": "SilverBullet"}],
+  "health": "/.instance",
+  "version": {"path": "/.instance", "field": "version"}
+}

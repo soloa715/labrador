@@ -1,0 +1,10 @@
+{
+  "id": "shiori",
+  "name": "Shiori",
+  "category": "other",
+  "description": "Keeps bookmarks and copies of their pages.",
+  "ports": [8080],
+  "fingerprints": [{"title": "Shiori"}],
+  "health": "/system/liveness",
+  "version": {"path": "/system/liveness", "field": "message.version"}
+}

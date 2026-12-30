@@ -1,0 +1,27 @@
+{
+  "app": "Trilium Notes 0.109.0",
+  "source": "container",
+  "answers": {
+    "/etapi/metrics?format=json": {
+      "database": {
+        "totalNotes": 353,
+        "deletedNotes": 0,
+        "activeNotes": 353,
+        "protectedNotes": 0,
+        "activeAttachments": 22
+      },
+      "statistics": {
+        "oldestNote": "2026-12-30 19:03:40.365Z",
+        "newestNote": "2026-12-30 19:03:41.264Z",
+        "lastModified": "2026-12-30 19:03:41.334Z",
+        "databaseSizeBytes": 2924544
+      },
+      "timestamp": "2026-12-30T19:06:52.614Z"
+    }
+  },
+  "values": [
+    "Notes=353",
+    "Attachments=22",
+    "Database=2.8 MB"
+  ]
+}

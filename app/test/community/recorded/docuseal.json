@@ -1,0 +1,24 @@
+{
+  "app": "DocuSeal 3.4.5",
+  "source": "container",
+  "answers": {
+    "/api/submissions?status=pending&limit=100": {
+      "pagination": {
+        "count": 0,
+        "next": null,
+        "prev": null
+      }
+    },
+    "/api/templates?limit=100": {
+      "pagination": {
+        "count": 0,
+        "next": null,
+        "prev": null
+      }
+    }
+  },
+  "values": [
+    "Waiting, last 100=0",
+    "Templates, first 100=0"
+  ]
+}

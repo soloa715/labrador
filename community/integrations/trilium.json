@@ -1,0 +1,20 @@
+{
+  "id": "trilium",
+  "name": "Trilium Notes",
+  "category": "other",
+  "description": "Notes arranged in a deep tree.",
+  "ports": [8080],
+  "fingerprints": [{"title": "Trilium"}],
+  "health": "/api/health-check",
+  "version": {"path": "/etapi/app-info", "field": "appVersion", "needsAuth": true},
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "hint": "In Trilium: Options > ETAPI > Create new ETAPI token. The token has full access."
+  },
+  "stats": [
+    {"label": "Notes", "path": "/etapi/metrics?format=json", "field": "database.activeNotes"},
+    {"label": "Attachments", "path": "/etapi/metrics?format=json", "field": "database.activeAttachments"},
+    {"label": "Database", "path": "/etapi/metrics?format=json", "field": "statistics.databaseSizeBytes", "format": "bytes"}
+  ]
+}
