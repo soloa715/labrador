@@ -1,0 +1,20 @@
+{
+  "id": "kimai",
+  "name": "Kimai",
+  "category": "other",
+  "description": "Time tracking for people and teams.",
+  "ports": [8001],
+  "fingerprints": [{"title": "Kimai"}],
+  "health": "/api/ping",
+  "version": {"path": "/api/version", "field": "version", "needsAuth": true},
+  "auth": {
+    "type": "bearer",
+    "label": "API token",
+    "hint": "In Kimai, open the user menu > API Access and create a token. It can do what that user can do."
+  },
+  "stats": [
+    {"label": "Timers running", "path": "/api/timesheets/active", "field": "length"},
+    {"label": "Projects", "path": "/api/projects", "field": "length"},
+    {"label": "Customers", "path": "/api/customers", "field": "length"}
+  ]
+}

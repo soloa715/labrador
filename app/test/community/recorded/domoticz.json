@@ -1,0 +1,39 @@
+{
+  "app": "Domoticz 2026.4",
+  "source": "container",
+  "answers": {
+    "/json.htm?type=command&param=getdevices&used=true": {
+      "ActTime": 1798658162,
+      "app_version": "2026.4 (build 18827)",
+      "result": [
+        {
+          "AddjMulti": 1.0,
+          "AddjMulti2": 1.0,
+          "AddjValue": 0.0
+        },
+        {
+          "AddjMulti": 1.0,
+          "AddjMulti2": 1.0,
+          "AddjValue": 0.0
+        }
+      ],
+      "status": "OK"
+    },
+    "/json.htm?type=command&param=getscenes": {
+      "ActTime": 1798658162,
+      "AllowWidgetOrdering": true,
+      "result": [
+        {
+          "Description": "",
+          "Favorite": 0,
+          "LastUpdate": "2026-12-30 20:13:17"
+        }
+      ],
+      "status": "OK"
+    }
+  },
+  "values": [
+    "Devices=2",
+    "Scenes=1"
+  ]
+}

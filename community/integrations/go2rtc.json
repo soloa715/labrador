@@ -1,0 +1,17 @@
+{
+  "id": "go2rtc",
+  "name": "go2rtc",
+  "category": "smartHome",
+  "description": "Shares camera streams with other apps.",
+  "ports": [1984],
+  "fingerprints": [{"title": "go2rtc"}],
+  "health": "/api",
+  "version": {"path": "/api", "field": "version"},
+  "auth": {
+    "type": "basic",
+    "hint": "Only needed if username and password are set under api in go2rtc.yaml."
+  },
+  "stats": [
+    {"label": "Streams", "path": "/api/streams", "field": "length"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ghostfolio",
+  "name": "Ghostfolio",
+  "category": "other",
+  "description": "Follows your investments.",
+  "ports": [3333],
+  "fingerprints": [{"title": "Ghostfolio"}],
+  "health": "/api/v1/health"
+}

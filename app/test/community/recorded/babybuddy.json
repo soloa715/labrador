@@ -1,0 +1,32 @@
+{
+  "app": "Baby Buddy 2.11.0",
+  "source": "container",
+  "answers": {
+    "/api/timers/?active=true&limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    },
+    "/api/feedings/?limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    },
+    "/api/changes/?limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    },
+    "/api/sleep/?limit=1": {
+      "count": 0,
+      "next": null,
+      "previous": null
+    }
+  },
+  "values": [
+    "Timers running=0",
+    "Feedings=0",
+    "Changes=0",
+    "Sleeps=0"
+  ]
+}

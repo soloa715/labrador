@@ -1,0 +1,10 @@
+{
+  "id": "kitchenowl",
+  "name": "KitchenOwl",
+  "category": "other",
+  "description": "Shared shopping lists and recipes.",
+  "ports": [8080, 80],
+  "fingerprints": [{"title": "KitchenOwl"}],
+  "health": "/api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V",
+  "version": {"path": "/api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V", "field": "version"}
+}

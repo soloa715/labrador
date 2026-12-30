@@ -1,0 +1,19 @@
+{
+  "app": "Dawarich 1.26.6",
+  "source": "container",
+  "answers": {
+    "/api/v1/stats": {
+      "totalDistanceKm": 0,
+      "totalPointsTracked": 0,
+      "totalReverseGeocodedPoints": 0,
+      "totalCountriesVisited": 0,
+      "totalCitiesVisited": 0
+    }
+  },
+  "values": [
+    "Distance (km)=0",
+    "Points=0",
+    "Countries=0",
+    "Cities=0"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "app": "go2rtc 1.11.0",
+  "source": "container",
+  "answers": {
+    "/api/streams": {
+      "test": {
+        "consumers": null
+      }
+    }
+  },
+  "values": [
+    "Streams=1"
+  ]
+}

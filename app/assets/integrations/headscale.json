@@ -8,7 +8,7 @@
   "fingerprints": [
     {
       "path": "/health",
-      "contains": "\"status\":\"pass\""
+      "contains": "{\"status\":\"pass\"}"
     }
   ],
   "health": "/health",
