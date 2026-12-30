@@ -1,0 +1,19 @@
+{
+  "id": "pelican",
+  "name": "Pelican Panel",
+  "category": "other",
+  "description": "Runs game servers on your own machines.",
+  "ports": [80, 443],
+  "fingerprints": [{"path": "/up", "contains": "<title>Pelican"}],
+  "health": "/up",
+  "auth": {
+    "type": "bearer",
+    "label": "Application API key",
+    "hint": "In the Pelican admin area: API Keys > create a key with Read on servers, nodes and users, and None on the rest."
+  },
+  "stats": [
+    {"label": "Servers", "path": "/api/application/servers?per_page=1", "field": "meta.pagination.total"},
+    {"label": "Nodes", "path": "/api/application/nodes?per_page=1", "field": "meta.pagination.total"},
+    {"label": "Users", "path": "/api/application/users?per_page=1", "field": "meta.pagination.total"}
+  ]
+}

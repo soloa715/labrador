@@ -1,0 +1,26 @@
+{
+  "app": "LiteLLM main-stable",
+  "source": "container",
+  "answers": {
+    "/v1/models": {
+      "data": [],
+      "object": "list"
+    },
+    "/key/list?size=1": {
+      "total_count": 1,
+      "current_page": 1,
+      "total_pages": 1
+    },
+    "/user/list?page_size=1": {
+      "total": 1,
+      "page": 1,
+      "page_size": 1,
+      "total_pages": 1
+    }
+  },
+  "values": [
+    "Models=0",
+    "Keys=1",
+    "Users=1"
+  ]
+}

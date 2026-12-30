@@ -1,0 +1,18 @@
+{
+  "app": "Langflow 1.14.1",
+  "source": "container",
+  "answers": {
+    "/api/v1/flows/?get_all=true&header_flows=true&remove_example_flows=true": [],
+    "/api/v1/projects/": [
+      {
+        "name": "Starter Project",
+        "description": "Manage your own flows. Download and upload projects.",
+        "auth_settings": null
+      }
+    ]
+  },
+  "values": [
+    "Flows=0",
+    "Projects=1"
+  ]
+}

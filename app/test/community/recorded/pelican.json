@@ -1,0 +1,44 @@
+{
+  "app": "Pelican Panel 1.0.1",
+  "source": "container",
+  "answers": {
+    "/api/application/servers?per_page=1": {
+      "object": "list",
+      "meta": {
+        "pagination": {
+          "total": 0,
+          "count": 0,
+          "per_page": 1,
+          "current_page": 1
+        }
+      }
+    },
+    "/api/application/nodes?per_page=1": {
+      "object": "list",
+      "meta": {
+        "pagination": {
+          "total": 0,
+          "count": 0,
+          "per_page": 1,
+          "current_page": 1
+        }
+      }
+    },
+    "/api/application/users?per_page=1": {
+      "object": "list",
+      "meta": {
+        "pagination": {
+          "total": 1,
+          "count": 1,
+          "per_page": 1,
+          "current_page": 1
+        }
+      }
+    }
+  },
+  "values": [
+    "Servers=0",
+    "Nodes=0",
+    "Users=1"
+  ]
+}

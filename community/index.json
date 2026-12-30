@@ -12,6 +12,12 @@
     "description": "Streams your music and video collection."
   },
   {
+    "id": "anythingllm",
+    "name": "AnythingLLM",
+    "category": "other",
+    "description": "Chats with your documents using AI."
+  },
+  {
     "id": "arcane",
     "name": "Arcane",
     "category": "containers",
@@ -84,6 +90,18 @@
     "description": "VS Code in your browser."
   },
   {
+    "id": "comfyui",
+    "name": "ComfyUI",
+    "category": "other",
+    "description": "Creates images and video with AI models."
+  },
+  {
+    "id": "crafty",
+    "name": "Crafty Controller",
+    "category": "other",
+    "description": "Runs and manages Minecraft servers."
+  },
+  {
     "id": "dashy",
     "name": "Dashy",
     "category": "other",
@@ -94,6 +112,12 @@
     "name": "Dawarich",
     "category": "other",
     "description": "A private history of where you have been."
+  },
+  {
+    "id": "discourse",
+    "name": "Discourse",
+    "category": "other",
+    "description": "A forum for your community."
   },
   {
     "id": "dispatcharr",
@@ -190,6 +214,12 @@
     "name": "Funkwhale",
     "category": "media",
     "description": "Music and podcasts, shared with other servers."
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "category": "other",
+    "description": "Publishes blogs and newsletters."
   },
   {
     "id": "ghostfolio",
@@ -342,16 +372,34 @@
     "description": "Fast, encrypted snapshots of your folders."
   },
   {
+    "id": "langflow",
+    "name": "Langflow",
+    "category": "other",
+    "description": "Builds AI agents and workflows visually."
+  },
+  {
     "id": "librenms",
     "name": "LibreNMS",
     "category": "monitoring",
     "description": "Watches switches, routers and servers."
   },
   {
+    "id": "litellm",
+    "name": "LiteLLM",
+    "category": "other",
+    "description": "One address for many AI models."
+  },
+  {
     "id": "lldap",
     "name": "LLDAP",
     "category": "network",
     "description": "A small LDAP server for your users."
+  },
+  {
+    "id": "localai",
+    "name": "LocalAI",
+    "category": "other",
+    "description": "Runs AI models on your own hardware."
   },
   {
     "id": "lubelogger",
@@ -372,10 +420,22 @@
     "description": "Rules that clean up unwatched media."
   },
   {
+    "id": "mastodon",
+    "name": "Mastodon",
+    "category": "other",
+    "description": "Your own server on the social web."
+  },
+  {
     "id": "matomo",
     "name": "Matomo",
     "category": "monitoring",
     "description": "Detailed website statistics you own."
+  },
+  {
+    "id": "mattermost",
+    "name": "Mattermost",
+    "category": "other",
+    "description": "Team chat you host yourself."
   },
   {
     "id": "memos",
@@ -450,6 +510,12 @@
     "description": "A password manager for teams."
   },
   {
+    "id": "pelican",
+    "name": "Pelican Panel",
+    "category": "other",
+    "description": "Runs game servers on your own machines."
+  },
+  {
     "id": "photoprism",
     "name": "PhotoPrism",
     "category": "photos",
@@ -490,6 +556,18 @@
     "name": "qui",
     "category": "downloads",
     "description": "One page for all your qBittorrent clients."
+  },
+  {
+    "id": "rocketchat",
+    "name": "Rocket.Chat",
+    "category": "other",
+    "description": "Team chat with calls and customer support."
+  },
+  {
+    "id": "romm",
+    "name": "RomM",
+    "category": "media",
+    "description": "Browses and plays your game collection."
   },
   {
     "id": "rutorrent",
@@ -556,6 +634,12 @@
     "name": "Stump",
     "category": "media",
     "description": "Reads comics, manga and e-books."
+  },
+  {
+    "id": "synapse",
+    "name": "Matrix Synapse",
+    "category": "other",
+    "description": "A server for Matrix chat."
   },
   {
     "id": "threadfin",
@@ -652,6 +736,12 @@
     "name": "Woodpecker CI",
     "category": "other",
     "description": "Builds and tests your code on every push."
+  },
+  {
+    "id": "wordpress",
+    "name": "WordPress",
+    "category": "other",
+    "description": "Runs websites and blogs."
   },
   {
     "id": "zabbix",

@@ -1,0 +1,19 @@
+{
+  "id": "mattermost",
+  "name": "Mattermost",
+  "category": "other",
+  "description": "Team chat you host yourself.",
+  "ports": [8065],
+  "fingerprints": [{"title": "Mattermost"}],
+  "health": "/api/v4/system/ping",
+  "auth": {
+    "type": "bearer",
+    "label": "Personal access token",
+    "hint": "In Mattermost, open your profile > Security > Personal Access Tokens. A system admin must first allow them in System Console > Integrations. The token has the access of its user."
+  },
+  "stats": [
+    {"label": "Users", "path": "/api/v4/users/stats", "field": "total_users_count"},
+    {"label": "Teams", "path": "/api/v4/teams?include_total_count=true&per_page=1", "field": "total_count"},
+    {"label": "Channels", "path": "/api/v4/channels?include_total_count=true&per_page=1", "field": "total_count"}
+  ]
+}

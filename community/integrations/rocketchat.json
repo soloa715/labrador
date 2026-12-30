@@ -1,0 +1,10 @@
+{
+  "id": "rocketchat",
+  "name": "Rocket.Chat",
+  "category": "other",
+  "description": "Team chat with calls and customer support.",
+  "ports": [3000],
+  "fingerprints": [{"title": "Rocket.Chat"}],
+  "health": "/readyz",
+  "version": {"path": "/api/info", "field": "version"}
+}

@@ -1,0 +1,25 @@
+{
+  "app": "Crafty Controller 4.11.2",
+  "source": "container",
+  "answers": {
+    "/api/v2/servers": {
+      "status": "ok",
+      "data": []
+    },
+    "/api/v2/crafty/stats": {
+      "status": "ok",
+      "data": {
+        "id": 13,
+        "time": "2026-12-30T21:42:20.574735",
+        "boot_time": "2026-12-30 21:21:46+00:00",
+        "cpu_usage": 6.78,
+        "mem_percent": 39.2
+      }
+    }
+  },
+  "values": [
+    "Servers=0",
+    "CPU=6.8%",
+    "Memory=39%"
+  ]
+}

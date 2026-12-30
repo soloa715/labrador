@@ -1,0 +1,21 @@
+{
+  "app": "Mastodon 5.0.4",
+  "source": "container",
+  "answers": {
+    "/api/v1/instance": {
+      "uri": "lab.test",
+      "title": "Mastodon",
+      "short_description": "",
+      "stats": {
+        "user_count": 0,
+        "status_count": 0,
+        "domain_count": 0
+      }
+    }
+  },
+  "values": [
+    "Users=0",
+    "Posts=0",
+    "Known servers=0"
+  ]
+}

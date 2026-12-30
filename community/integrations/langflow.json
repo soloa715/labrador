@@ -1,0 +1,18 @@
+{
+  "id": "langflow",
+  "name": "Langflow",
+  "category": "other",
+  "description": "Builds AI agents and workflows visually.",
+  "ports": [7860],
+  "fingerprints": [{"path": "/api/v1/version", "contains": "\"package\":\"Langflow"}],
+  "health": "/health_check",
+  "version": {"path": "/api/v1/version", "field": "version"},
+  "auth": {
+    "type": "apiKeyHeader",
+    "hint": "In Langflow: Settings > Langflow API Keys > Add New. The key has the access of its user."
+  },
+  "stats": [
+    {"label": "Flows", "path": "/api/v1/flows/?get_all=true&header_flows=true&remove_example_flows=true", "field": "length"},
+    {"label": "Projects", "path": "/api/v1/projects/", "field": "length"}
+  ]
+}
