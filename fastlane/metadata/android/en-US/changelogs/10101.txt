@@ -1,0 +1,1 @@
+Labrador 1.1.1: Scryer's tile shows its numbers (missing, in queue, titles) with an API key that has no admin rights.
