@@ -265,22 +265,20 @@ query Subtitles($id: ID!) {
       ScryerEvent(e.str('message'), e.str('severity'), e.date('occurredAt')),
   ];
 
-  /// Missing, queued and total titles in one request.
+  /// Missing, queued and total titles in one request. Scryer's
+  /// `dashboardSummary` has the titles too, but only for keys that may
+  /// manage its system settings.
   Future<({int missing, int queued, int titles})> counts() async {
     final d = await _q('''
 query Counts {
   wantedItems(wantedKind: MISSING, limit: 1) { totalCount }
   downloadQueuePage(limit: 1, scryerSubmittedOnly: false) { totalCount }
-  dashboardSummary { titlesMovie titlesSeries titlesAnime }
+  titles(limit: 1) { totalCount }
 }''');
-    final t = d.obj('dashboardSummary');
     return (
       missing: d.obj('wantedItems').integer('totalCount'),
       queued: d.obj('downloadQueuePage').integer('totalCount'),
-      titles:
-          t.integer('titlesMovie') +
-          t.integer('titlesSeries') +
-          t.integer('titlesAnime'),
+      titles: d.obj('titles').integer('totalCount'),
     );
   }
 }

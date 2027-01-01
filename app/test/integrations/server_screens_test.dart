@@ -6,12 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labrador/data/secrets.dart';
 import 'package:labrador/design/widgets.dart' show DangerButton;
 import 'package:labrador/integrations/api.dart';
+import 'package:labrador/integrations/catalog.dart';
 import 'package:labrador/integrations/integration.dart';
 import 'package:labrador/integrations/komodo/komodo.dart';
 import 'package:labrador/integrations/pterodactyl/pterodactyl.dart';
+import 'package:labrador/integrations/scryer/scryer.dart';
 import 'package:labrador/integrations/synology/synology.dart';
 import 'package:labrador/integrations/unifi/unifi.dart';
 import 'package:labrador/model/service.dart';
+import 'package:labrador/state/services.dart' as services;
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fakes.dart';
@@ -46,16 +49,24 @@ void see(String s, [int n = 1]) =>
 
 Object? scryer(ApiRequest r) {
   final q = (body(r)! as Map)['query'] as String;
+  // What a key without MANAGE_SYSTEM_SETTINGS gets (0.24).
+  if (q.contains('dashboardSummary')) {
+    return {
+      'data': null,
+      'errors': [
+        {
+          'message':
+              'unauthorized: You do not have permission to perform this action',
+        },
+      ],
+    };
+  }
   if (q.contains('query Counts')) {
     return {
       'data': {
         'wantedItems': {'totalCount': 3},
         'downloadQueuePage': {'totalCount': 1},
-        'dashboardSummary': {
-          'titlesMovie': 1,
-          'titlesSeries': 1,
-          'titlesAnime': 0,
-        },
+        'titles': {'totalCount': 2},
       },
     };
   }
@@ -413,6 +424,20 @@ Object? unraid(ApiRequest r) {
 void main() {
   group('Scryer', () {
     final s = svc('s', 'scryer', 'Scryer', 'http://nas:8080');
+
+    test('the counts work with a key that has no admin rights', () async {
+      final api = services.apiFor(
+        manifestFor('scryer'),
+        base: 'http://nas:8080',
+        transport: FakeTransport({'POST /graphql': scryer}),
+        key: 'key-s',
+      );
+      final m = await ScryerIntegration().dashboard(api);
+      expect(
+        [for (final x in m) (x.value, x.label)],
+        [('3', 'Missing'), ('1', 'In queue'), ('2', 'Titles')],
+      );
+    });
 
     testWidgets('queue, missing, titles; pause and best release', (t) async {
       final f = FakeTransport({'POST /graphql': scryer});
